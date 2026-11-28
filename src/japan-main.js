@@ -126,7 +126,7 @@ function drawMap(){
  if (drawCache !== key) {
   drawCache = key;
   railLayer.clearLayers();
-  const spacing = (weight + 1.25) * Math.max(0, Math.min(1, (zoom - 7) / 3));
+  const spacing = zoom < 10 ? 0 : (weight + 1.25) * Math.min(1, 1.28 * 2 ** (zoom - 13));
   drawnPaths = layoutJapanLines(display, spacing, project, point => {
    const {lat, lng} = unproject(point);
    return [lat, lng];
@@ -146,7 +146,7 @@ function drawMap(){
  if(activeCache!==selectedKey){
   activeCache=selectedKey;routeLayer.clearLayers();chips.clearLayers();
   if(journey)for(const leg of journey.legs){
-   const paths=leg.path.map(([g])=>drawnPaths[g].get(leg.line) || geometry[g].points);
+   const paths=leg.path.map(([g])=>drawnPaths[display.aliases.get(g)?.id ?? g].get(leg.line) || geometry[g].points);
    L.polyline(paths,{renderer:routeRenderer,color:dark?'#18232c':'#fff',weight:weight+5,opacity:1,interactive:false}).addTo(routeLayer);
    L.polyline(paths,{renderer:routeRenderer,color:lineColor(network.lines[leg.line]),weight:weight+1.5,opacity:1,interactive:false}).addTo(routeLayer);
   }

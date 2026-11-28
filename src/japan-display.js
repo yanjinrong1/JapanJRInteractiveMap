@@ -12,17 +12,38 @@ export function prepareJapanDisplay(network, geometry) {
   const stops = network.stations.map(() => new Map());
   const platforms = network.stations.map(() => new Map());
 
+  // N02 can list the very same centerline under two legal railway names.
+  // Only exact matches used by service overlays share display geometry.
+  const aliases = new Map();
+  const centerlines = new Map();
+  for (const edge of network.edges) {
+    if (!network.lines[edge.line].service) continue;
+    for (const [id] of edge.path) {
+      if (aliases.has(id)) continue;
+      const points = geometry[id].points;
+      const forward = points.map(endpointKey).join(';');
+      const backward = points.toReversed().map(endpointKey).join(';');
+      const match = centerlines.get(forward);
+      aliases.set(id, match || {id, reversed: false});
+      if (!match) {
+        centerlines.set(forward, {id, reversed: false});
+        if (backward !== forward) centerlines.set(backward, {id, reversed: true});
+      }
+    }
+  }
+
   for (const edge of network.edges) {
     if (!edge.path.length) continue;
     const service = network.lines[edge.line].service;
-    if (service) for (const [id] of edge.path) owners[id].add(edge.line);
+    if (service) for (const [id] of edge.path) owners[aliases.get(id).id].add(edge.line);
 
     for (const [station, [id, forward], isStart] of [
       [edge.a, edge.path[0], true],
       [edge.b, edge.path.at(-1), false]
     ]) {
-      const end = forward === isStart ? 0 : 1;
-      const key = id * 2 + end;
+      const alias = service ? aliases.get(id) : {id, reversed: false};
+      const end = (forward !== alias.reversed) === isStart ? 0 : 1;
+      const key = alias.id * 2 + end;
       const entries = service ? stops[station] : platforms[station];
       if (!entries.has(key)) entries.set(key, new Set());
       entries.get(key).add(edge.line);
@@ -81,7 +102,7 @@ export function prepareJapanDisplay(network, geometry) {
     if (!joins.has(id)) joins.set(id, []);
     joins.get(id).push(key);
   }
-  return {segments, stops, platforms, joins: [...joins.values()], joinId: new Map([...parents.keys()].map(key => [key, root(key)]))};
+  return {segments, stops, platforms, aliases, joins: [...joins.values()], joinId: new Map([...parents.keys()].map(key => [key, root(key)]))};
 }
 
 function unitTangent(points, end) {
@@ -94,7 +115,7 @@ function unitTangent(points, end) {
   return {x: x / length * (forward ? 1 : -1), y: y / length * (forward ? 1 : -1)};
 }
 
-export function layoutJapanLines({segments, joins}, spacing, project, unproject) {
+export function layoutJapanLines({segments, joins, aliases}, spacing, project, unproject) {
   const screen = new Map();
   const projected = id => {
     if (!screen.has(id)) screen.set(id, segments[id].points.map(project));
@@ -158,7 +179,8 @@ export function layoutJapanLines({segments, joins}, spacing, project, unproject)
     }));
   }
 
-  return segments.map(({points, lanes, service}, id) => {
+  const paths = segments.map(({points, lanes, service}, id) => {
+    if (aliases.has(id) && aliases.get(id).id !== id) return new Map();
     if (!service) return new Map([[lanes[0].line, points]]);
     const source = projected(id);
     const projectedFirst = source[0], projectedLast = source.at(-1);
@@ -172,12 +194,16 @@ export function layoutJapanLines({segments, joins}, spacing, project, unproject)
         if (reverse) path.reverse();
       }
       const start = startJoint.positions?.get(line), end = endJoint.positions?.get(line);
-      return [line, easeJapanEndpoints(path, start, end).map(unproject)];
+      // An approaching branch can run alongside the trunk before actually
+      // curving away. Hold the outside lane through that shallow transition.
+      const hold = joint => lanes.length === 1 && joint.positions?.size > 1;
+      return [line, easeJapanEndpoints(path, start, end, hold(startJoint), hold(endJoint)).map(unproject)];
     }));
   });
+  return paths;
 }
 
-function easeJapanEndpoints(path, start, end) {
+function easeJapanEndpoints(path, start, end, holdStart, holdEnd) {
   const a = path[0], b = path.at(-1);
   const from = start ? {x: start.x - a.x, y: start.y - a.y} : {x: 0, y: 0};
   const to = end ? {x: end.x - b.x, y: end.y - b.y} : {x: 0, y: 0};
@@ -191,9 +217,14 @@ function easeJapanEndpoints(path, start, end) {
   });
   const reach = Math.min(length / 2, Math.max(12, displacement * 2.5));
   if (!reach) return [start || a, end || b];
-  const samples = [...new Set([...distances, reach / 2, reach, length - reach, length - reach / 2])].sort((x, y) => x - y);
-  const taper = distance => {
-    const t = Math.max(0, 1 - distance / reach);
+  const startReach = holdStart ? (holdEnd ? length / 2 : length) : reach;
+  const endReach = holdEnd ? (holdStart ? length / 2 : length) : reach;
+  const startHold = holdStart ? startReach / 3 : 0;
+  const endHold = holdEnd ? endReach / 3 : 0;
+  const samples = [...new Set([...distances, startHold, (startHold + startReach) / 2, startReach,
+    length - endReach, length - (endHold + endReach) / 2, length - endHold])].sort((x, y) => x - y);
+  const taper = (distance, extent, hold) => {
+    const t = Math.max(0, 1 - Math.max(0, distance - hold) / (extent - hold));
     return t * t * (3 - 2 * t);
   };
   let i = 1;
@@ -201,7 +232,7 @@ function easeJapanEndpoints(path, start, end) {
     while (distances[i] < distance) i++;
     const p = path[i - 1], q = path[i];
     const ratio = (distance - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
-    const f = taper(distance), t = taper(length - distance);
+    const f = taper(distance, startReach, startHold), t = taper(length - distance, endReach, endHold);
     return {
       x: p.x + (q.x - p.x) * ratio + from.x * f + to.x * t,
       y: p.y + (q.y - p.y) * ratio + from.y * f + to.y * t

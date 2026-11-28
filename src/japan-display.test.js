@@ -72,3 +72,33 @@ test('Tokyo through services keep separate lanes while Kanda platforms stay at t
  assert.ok(sharedStationSpan(display, paths, kanda, toScreen, 5, jr.stops));
  assert.equal(sharedStationSpan(display, paths, kanda, toScreen, 5, metro.stops), null);
 });
+
+
+test('Kanda west branch stays outside the Ueno–Tokyo Line in both line styles', () => {
+ const read = name => JSON.parse(readFileSync(new URL(`../public-japan/japan/${name}.json`, import.meta.url)));
+ const network = read('network'), geometry = read('geometry');
+ const display = prepareJapanDisplay(network, geometry);
+ const rapid = network.lines.findIndex(line => line.code === 'JC');
+ const ueno = network.lines.findIndex(line => line.code === 'JU / JT');
+ const nearby = ([lat, lng]) => lat > 35.688 && lat < 35.704 && lng > 139.758 && lng < 139.783;
+ const orient = (a, b, c) => (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]);
+ const crosses = (a, b, c, d) => orient(a, b, c) * orient(a, b, d) < 0 && orient(c, d, a) * orient(c, d, b) < 0;
+
+ for (let zoom = 10; zoom <= 18; zoom++) {
+  const radians = Math.PI / 180, scale = 256 * 2 ** zoom / (2 * Math.PI);
+  const toScreen = ([lat, lng]) => ({x: lng * radians * scale, y: -Math.asinh(Math.tan(lat * radians)) * scale});
+  const toMap = ({x, y}) => [Math.atan(Math.sinh(-y / scale)) / radians, x / scale / radians];
+  for (const width of [2.5, 5]) {
+   const paths = layoutJapanLines(display, (width + 1.25) * Math.min(1, 1.28 * 2 ** (zoom - 13)), toScreen, toMap);
+   const localEdges = line => paths.flatMap((lanes, id) => {
+    const path = lanes.get(line);
+    return path && geometry[id].points.some(nearby)
+     ? path.slice(1).map((point, i) => [path[i], point]).filter(edge => edge.every(nearby))
+     : [];
+   });
+   const branch = localEdges(rapid), trunk = localEdges(ueno);
+   assert.ok(branch.length && trunk.length);
+   assert.equal(branch.some(([a, b]) => trunk.some(([c, d]) => crosses(a, b, c, d))), false, `zoom ${zoom}, width ${width}`);
+  }
+ }
+});
