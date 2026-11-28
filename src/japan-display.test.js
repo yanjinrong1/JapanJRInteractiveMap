@@ -1,6 +1,7 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, priorityJapanStations} from './japan-display.js';
+import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, priorityJapanStations} from './japan-display.js';
 
 const project = ([y, x]) => ({x, y});
 const unproject = ({x, y}) => [y, x];
@@ -32,4 +33,42 @@ test('station thinning keeps the first ranked stop and allows overlapping itiner
   {id: 2, x: 20, y: 0},
   {id: 3, x: 29, y: 0}
  ], 7), [4, 8, 1, 3]);
+});
+
+
+test('Tokyo through services keep separate lanes while Kanda platforms stay at their own locations', () => {
+ const read = name => JSON.parse(readFileSync(new URL(`../public-japan/japan/${name}.json`, import.meta.url)));
+ const network = read('network'), geometry = read('geometry');
+ const display = prepareJapanDisplay(network, geometry);
+ const radians = Math.PI / 180, scale = 256 * 2 ** 15 / (2 * Math.PI);
+ const toScreen = ([lat, lng]) => ({x: lng * radians * scale, y: -Math.asinh(Math.tan(lat * radians)) * scale});
+ const toMap = ({x, y}) => [Math.atan(Math.sinh(-y / scale)) / radians, x / scale / radians];
+ const paths = layoutJapanLines(display, 6.25, toScreen, toMap);
+
+ const tokyo = network.stations.findIndex(s => s.id === '003766');
+ const ends = ['JY', 'JK', 'JU / JT'].map(code => {
+  const line = network.lines.findIndex(l => l.code === code);
+  const endpoints = [...display.stops[tokyo]].filter(([, stops]) => stops.has(line)).map(([key]) => {
+   const path = paths[Math.floor(key / 2)].get(line);
+   return key % 2 ? path.at(-1) : path[0];
+  });
+  assert.equal(endpoints.length, 2);
+  assert.deepEqual(endpoints[0], endpoints[1]);
+  return toScreen(endpoints[0]);
+ });
+ for (let i = 1; i < ends.length; i++) {
+  assert.ok(Math.hypot(ends[i].x - ends[i - 1].x, ends[i].y - ends[i - 1].y) > 6);
+ }
+ const tokyoPlatforms = stationPlatformGroups(display, network, tokyo);
+ assert.equal(tokyoPlatforms.filter(group => sharedStationSpan(display, paths, tokyo, toScreen, 5, group.stops)).length, 1);
+
+ const kanda = network.stations.findIndex(s => s.id === '003677');
+ const groups = stationPlatformGroups(display, network, kanda);
+ assert.equal(groups.length, 2);
+ const jr = groups.find(group => group.operator === '東日本旅客鉄道');
+ const metro = groups.find(group => group.operator === '東京地下鉄');
+ assert.deepEqual(jr.point, [35.69177, 139.77087]);
+ assert.deepEqual(metro.point, [35.69371, 139.77089]);
+ assert.ok(sharedStationSpan(display, paths, kanda, toScreen, 5, jr.stops));
+ assert.equal(sharedStationSpan(display, paths, kanda, toScreen, 5, metro.stops), null);
 });

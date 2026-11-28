@@ -1,14 +1,21 @@
 import {offsetRoute} from './route-display.js';
 
 const endpointKey = point => point.join(',');
+const endpoint = (points, end) => end ? points.at(-1) : points[0];
+const metersBetween = (a, b) => Math.hypot(
+  (a[0] - b[0]) * 111320,
+  (a[1] - b[1]) * 111320 * Math.cos((a[0] + b[0]) * Math.PI / 360)
+);
 
 export function prepareJapanDisplay(network, geometry) {
   const owners = geometry.map(() => new Set());
   const stops = network.stations.map(() => new Map());
+  const platforms = network.stations.map(() => new Map());
 
   for (const edge of network.edges) {
-    if (!network.lines[edge.line].service || !edge.path.length) continue;
-    for (const [id] of edge.path) owners[id].add(edge.line);
+    if (!edge.path.length) continue;
+    const service = network.lines[edge.line].service;
+    if (service) for (const [id] of edge.path) owners[id].add(edge.line);
 
     for (const [station, [id, forward], isStart] of [
       [edge.a, edge.path[0], true],
@@ -16,57 +23,246 @@ export function prepareJapanDisplay(network, geometry) {
     ]) {
       const end = forward === isStart ? 0 : 1;
       const key = id * 2 + end;
-      if (!stops[station].has(key)) stops[station].set(key, new Set());
-      stops[station].get(key).add(edge.line);
+      const entries = service ? stops[station] : platforms[station];
+      if (!entries.has(key)) entries.set(key, new Set());
+      entries.get(key).add(edge.line);
     }
   }
 
   const segments = geometry.map((segment, id) => {
     const lines = owners[id].size ? [...owners[id]].sort((a, b) => a - b) : [segment.line];
-    return {points: segment.points, lanes: lines.map((line, i) => ({
+    return {points: segment.points, service: owners[id].size > 0, lanes: lines.map((line, i) => ({
       line,
       offset: i - (lines.length - 1) / 2
     }))};
   });
-  return {segments, stops};
-}
+  // Join endpoints only where at least one service continues through both.
+  const parents = new Map();
+  const root = key => {
+    if (!parents.has(key)) parents.set(key, key);
+    let parent = key;
+    while (parents.get(parent) !== parent) parent = parents.get(parent);
+    return parent;
+  };
+  const join = (a, b) => {
+    const left = root(a), right = root(b);
+    if (left !== right) parents.set(right, left);
+  };
+  const pointAt = key => endpoint(segments[Math.floor(key / 2)].points, key % 2);
 
-export function layoutJapanLines({segments}, spacing, project, unproject) {
-  const joins = new Map();
-  const paths = segments.map(({points, lanes}) => {
-    const first = points[0], last = points.at(-1);
-    const reverse = first[1] > last[1] || (first[1] === last[1] && first[0] < last[0]);
-    return new Map(lanes.map(({line, offset}) => {
-      let path = points.slice();
-      if (offset && spacing) {
-        path = offsetRoute(points, offset * spacing, project, unproject);
-        if (reverse) path.reverse();
-      }
-      for (const index of [0, path.length - 1]) {
-        const source = index === 0 ? first : last;
-        const key = line + ':' + endpointKey(source);
-        if (!joins.has(key)) joins.set(key, []);
-        joins.get(key).push({path, index, fixed: !offset || !spacing});
-      }
-      return [line, path];
-    }));
+  const atCoordinate = new Map();
+  segments.forEach(({service, lanes}, id) => {
+    if (!service) return;
+    for (const end of [0, 1]) for (const {line} of lanes) {
+      const key = id * 2 + end;
+      root(key);
+      const coordinate = line + ':' + endpointKey(pointAt(key));
+      if (atCoordinate.has(coordinate)) join(atCoordinate.get(coordinate), key);
+      else atCoordinate.set(coordinate, key);
+    }
   });
 
-  for (const entries of joins.values()) {
-    if (entries.length < 2 || entries.every(entry => entry.fixed)) continue;
-    const fixed = entries.find(entry => entry.fixed);
-    const point = fixed ? fixed.path[fixed.index] : [
-      entries.reduce((sum, {path, index}) => sum + path[index][0], 0) / entries.length,
-      entries.reduce((sum, {path, index}) => sum + path[index][1], 0) / entries.length
-    ];
-    for (const {path, index} of entries) path[index] = point;
+  for (const entries of stops) {
+    const byLine = new Map();
+    for (const [key, lines] of entries) for (const line of lines) {
+      if (!byLine.has(line)) byLine.set(line, []);
+      byLine.get(line).push(key);
+    }
+    for (const keys of byLine.values()) {
+      if (keys.length === 2 && metersBetween(pointAt(keys[0]), pointAt(keys[1])) <= 250) {
+        join(...keys);
+      }
+    }
   }
-  return paths;
+
+  const joins = new Map();
+  for (const key of parents.keys()) {
+    const id = root(key);
+    if (!joins.has(id)) joins.set(id, []);
+    joins.get(id).push(key);
+  }
+  return {segments, stops, platforms, joins: [...joins.values()], joinId: new Map([...parents.keys()].map(key => [key, root(key)]))};
 }
 
-export function sharedStationSpan(display, paths, station, project, minSpan) {
+function unitTangent(points, end) {
+  const origin = endpoint(points, end);
+  const interior = (end ? points.findLast(p => p !== origin && Math.hypot(p.x - origin.x, p.y - origin.y) > 1e-6)
+    : points.find(p => Math.hypot(p.x - origin.x, p.y - origin.y) > 1e-6)) || origin;
+  const x = interior.x - origin.x, y = interior.y - origin.y;
+  const length = Math.hypot(x, y) || 1;
+  const forward = Math.abs(y) > Math.abs(x) ? y >= 0 : x >= 0;
+  return {x: x / length * (forward ? 1 : -1), y: y / length * (forward ? 1 : -1)};
+}
+
+export function layoutJapanLines({segments, joins}, spacing, project, unproject) {
+  const screen = new Map();
+  const projected = id => {
+    if (!screen.has(id)) screen.set(id, segments[id].points.map(project));
+    return screen.get(id);
+  };
+  const joints = [];
+  const jointAt = new Map();
+  for (const keys of joins) {
+    const ends = keys.map(key => {
+      const id = Math.floor(key / 2), end = key % 2, points = projected(id);
+      return {key, id, point: endpoint(points, end), tangent: unitTangent(points, end)};
+    });
+    const center = {
+      x: ends.reduce((sum, e) => sum + e.point.x, 0) / ends.length,
+      y: ends.reduce((sum, e) => sum + e.point.y, 0) / ends.length
+    };
+    const direction = ends[0].tangent;
+    let dx = 0, dy = 0;
+    for (const {tangent} of ends) {
+      const sign = tangent.x * direction.x + tangent.y * direction.y < 0 ? -1 : 1;
+      dx += tangent.x * sign;
+      dy += tangent.y * sign;
+    }
+    const length = Math.hypot(dx, dy) || 1;
+    const joint = {ends, center, x: dx / length, y: dy / length, links: [], sign: 0};
+    joints.push(joint);
+    for (const {key} of ends) jointAt.set(key, joint);
+  }
+
+  // Carry the same lane ordering around curves and through station throats.
+  // A segment's forward direction can face opposite compass directions at its ends.
+  const agrees = (joint, from, to) => joint.x * (to.x - from.x) + joint.y * (to.y - from.y) >= 0 ? 1 : -1;
+  segments.forEach(({lanes}, id) => {
+    if (lanes.length < 2) return;
+    const points = projected(id), a = jointAt.get(id * 2), b = jointAt.get(id * 2 + 1);
+    const relation = agrees(a, points[0], points[1]) * agrees(b, points.at(-2), points.at(-1));
+    a.links.push([b, relation]);
+    b.links.push([a, relation]);
+  });
+  for (const first of joints) {
+    if (first.sign) continue;
+    first.sign = 1;
+    const queue = [first];
+    for (let i = 0; i < queue.length; i++) {
+      const joint = queue[i];
+      for (const [next, relation] of joint.links) {
+        if (next.sign) continue;
+        next.sign = joint.sign * relation;
+        queue.push(next);
+      }
+    }
+  }
+
+  for (const joint of joints) {
+    const {ends, center, x, y, sign} = joint;
+    if (ends.length < 2) continue;
+    const lines = [...new Set(ends.flatMap(({id}) => segments[id].lanes.map(lane => lane.line)))].sort((a, b) => a - b);
+    joint.positions = new Map(lines.map((line, i) => {
+      const offset = (i - (lines.length - 1) / 2) * spacing * sign;
+      return [line, {x: center.x - y * offset, y: center.y + x * offset}];
+    }));
+  }
+
+  return segments.map(({points, lanes, service}, id) => {
+    if (!service) return new Map([[lanes[0].line, points]]);
+    const source = projected(id);
+    const projectedFirst = source[0], projectedLast = source.at(-1);
+    const reverse = projectedFirst.x > projectedLast.x || (projectedFirst.x === projectedLast.x && projectedFirst.y > projectedLast.y);
+    const startJoint = jointAt.get(id * 2), endJoint = jointAt.get(id * 2 + 1);
+    const canonicalSign = (reverse ? -1 : 1) * startJoint.sign * agrees(startJoint, source[0], source[1]);
+    return new Map(lanes.map(({line, offset}) => {
+      let path = source;
+      if (offset && spacing) {
+        path = offsetRoute(source, offset * spacing * canonicalSign, point => point, point => point);
+        if (reverse) path.reverse();
+      }
+      const start = startJoint.positions?.get(line), end = endJoint.positions?.get(line);
+      return [line, easeJapanEndpoints(path, start, end).map(unproject)];
+    }));
+  });
+}
+
+function easeJapanEndpoints(path, start, end) {
+  const a = path[0], b = path.at(-1);
+  const from = start ? {x: start.x - a.x, y: start.y - a.y} : {x: 0, y: 0};
+  const to = end ? {x: end.x - b.x, y: end.y - b.y} : {x: 0, y: 0};
+  const displacement = Math.max(Math.hypot(from.x, from.y), Math.hypot(to.x, to.y));
+  if (displacement < 1e-6) return path;
+
+  let length = 0;
+  const distances = path.map((point, i) => {
+    if (i) length += Math.hypot(point.x - path[i - 1].x, point.y - path[i - 1].y);
+    return length;
+  });
+  const reach = Math.min(length / 2, Math.max(12, displacement * 2.5));
+  if (!reach) return [start || a, end || b];
+  const samples = [...new Set([...distances, reach / 2, reach, length - reach, length - reach / 2])].sort((x, y) => x - y);
+  const taper = distance => {
+    const t = Math.max(0, 1 - distance / reach);
+    return t * t * (3 - 2 * t);
+  };
+  let i = 1;
+  return samples.map(distance => {
+    while (distances[i] < distance) i++;
+    const p = path[i - 1], q = path[i];
+    const ratio = (distance - distances[i - 1]) / (distances[i] - distances[i - 1] || 1);
+    const f = taper(distance), t = taper(length - distance);
+    return {
+      x: p.x + (q.x - p.x) * ratio + from.x * f + to.x * t,
+      y: p.y + (q.y - p.y) * ratio + from.y * f + to.y * t
+    };
+  });
+}
+
+export function stationPlatformGroups(display, network, id) {
+  const groups = [];
+  const add = (point, lineId, serviceKey) => {
+    const line = network.lines[lineId];
+    const kind = line.category === '1' ? 'shinkansen' : 'other';
+    const threshold = serviceKey === undefined ? 40 : 130;
+    const nearby = groups.filter(group => group.operator === line.operator && group.kind === kind)
+      .map(group => ({group, distance: metersBetween(group.point, point)}))
+      .sort((a, b) => a.distance - b.distance)[0];
+    let group = nearby?.distance <= threshold ? nearby.group : null;
+    if (!group) {
+      group = {point, operator: line.operator, kind, lines: new Set(), stops: new Map()};
+      groups.push(group);
+    }
+    group.lines.add(lineId);
+    if (serviceKey !== undefined) {
+      if (!group.stops.has(serviceKey)) group.stops.set(serviceKey, new Set());
+      group.stops.get(serviceKey).add(lineId);
+    }
+  };
+  for (const [key, lines] of display.platforms[id]) {
+    const point = endpoint(display.segments[Math.floor(key / 2)].points, key % 2);
+    for (const line of lines) add(point, line);
+  }
+  for (const [key, lines] of display.stops[id]) {
+    const point = endpoint(display.segments[Math.floor(key / 2)].points, key % 2);
+    for (const line of lines) add(point, line, key);
+  }
+  // The same through platforms may have separate N02 points at either end.
+  for (let i = 0; i < groups.length; i++) {
+    const a = groups[i];
+    for (let j = groups.length - 1; j > i; j--) {
+      const b = groups[j];
+      if (a.operator !== b.operator || a.kind !== b.kind) continue;
+      const samePlatforms = [...a.stops].some(([aKey, aLines]) => [...b.stops].some(([bKey, bLines]) =>
+        display.joinId.has(aKey) && display.joinId.get(aKey) === display.joinId.get(bKey) &&
+        [...aLines].filter(line => bLines.has(line)).length >= 2
+      ));
+      if (!samePlatforms) continue;
+      for (const line of b.lines) a.lines.add(line);
+      for (const [key, lines] of b.stops) a.stops.set(key, lines);
+      groups.splice(j, 1);
+    }
+  }
+  if (!groups.length) {
+    const {lat, lng} = network.stations[id];
+    groups.push({point: [lat, lng], operator: '', lines: new Set(), stops: new Map()});
+  }
+  return groups.sort((a, b) => b.lines.size - a.lines.size);
+}
+
+export function sharedStationSpan(display, paths, station, project, minSpan, stops = display.stops[station]) {
   let best = null;
-  for (const [key, served] of display.stops[station]) {
+  for (const [key, served] of stops) {
     const id = Math.floor(key / 2), end = key % 2;
     const {lanes} = display.segments[id];
     let first = null;
