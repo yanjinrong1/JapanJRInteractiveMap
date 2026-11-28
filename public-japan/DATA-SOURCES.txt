@@ -1,0 +1,22 @@
+Railways and stations: Ministry of Land, Infrastructure, Transport and Tourism,
+National Land Numerical Information, N02-22, reference date 2022-12-31.
+https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html
+Download: https://nlftp.mlit.go.jp/ksj/gml/data/N02/N02-22/N02-22_GML.zip
+Terms: https://nlftp.mlit.go.jp/ksj/other/agreement.html
+Derived data: station centroids, same-line topology, station-group transfers,
+geographic edge lengths and passenger-system overlays. No timetable data.
+
+JR East and JR West passenger-system colors reference official maps:
+https://www.jreast.co.jp/map/
+https://www.jr-odekake.net/route/
+https://www.westjr.co.jp/press/article/2014/08/page_5993.html
+Web HEX references are not claimed to be published official RGB standards.
+Unverified lines use neutral gray; Shinkansen uses reference blue.
+
+JR East symbol, provisional independent-project branding:
+https://commons.wikimedia.org/wiki/File:JR_logo_(east).svg
+Source: JR Group / Monaneko; Wikimedia PD-textlogo; trademarks remain with owners.
+
+Basemap: OpenFreeMap / OpenMapTiles / OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+MapLibre Leaflet bridge license: /MAPLIBRE-LEAFLET-LICENSE.txt

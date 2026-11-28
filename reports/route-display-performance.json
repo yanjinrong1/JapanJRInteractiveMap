@@ -1,0 +1,60 @@
+{
+  "measurementScope": "Display vertex counts on current snapshot, Guangzhou Baiyun reachable network; original paths and timetable unchanged.",
+  "corridorToleranceMeters": 400,
+  "corridors": [
+    {
+      "stations": [
+        "天水南",
+        "宝鸡南"
+      ],
+      "sourceVariants": 4,
+      "displayVariants": 1
+    },
+    {
+      "stations": [
+        "兰州西",
+        "定西北"
+      ],
+      "sourceVariants": 4,
+      "displayVariants": 1
+    },
+    {
+      "stations": [
+        "宝鸡南",
+        "西安北"
+      ],
+      "sourceVariants": 5,
+      "displayVariants": 1
+    }
+  ],
+  "levels": [
+    {
+      "zoom": 4,
+      "tolerancePixels": 1.5,
+      "beforeVertices": 28585,
+      "afterVertices": 6058,
+      "reductionPercent": 78.8
+    },
+    {
+      "zoom": 7,
+      "tolerancePixels": 1,
+      "beforeVertices": 28585,
+      "afterVertices": 8423,
+      "reductionPercent": 70.5
+    },
+    {
+      "zoom": 10,
+      "tolerancePixels": 0.3,
+      "beforeVertices": 28585,
+      "afterVertices": 27889,
+      "reductionPercent": 2.4
+    },
+    {
+      "zoom": 13,
+      "tolerancePixels": 0,
+      "beforeVertices": 28585,
+      "afterVertices": 28010,
+      "reductionPercent": 2
+    }
+  ]
+}
