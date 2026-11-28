@@ -26,7 +26,7 @@ const vector = (a, b) => [b[0] - a[0], b[1] - a[1]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const clamp = t => Math.max(0, Math.min(1, t));
-const pointKey = p => p.map(x => Math.round(x * 4)).join(',');
+const pointKey = p => p.join(',');
 const ordered = [...rawOwners].map(([id, lines]) => {
  const services = [...lines].filter(line => network.lines[line].service);
  return {id, lines: services.length ? services : [...lines], priority: services.length};
@@ -40,18 +40,15 @@ for (const line of network.lines) {
 ordered.sort((a, b) => b.priority - a.priority || a.id - b.id);
 
 const index = new Map();
-const references = [];
 const cell = 100;
 const tolerance = 78;
-const endpointMatches = new Map();
-const bridges = [];
+const traces = new Map();
 
-// Every reference can accept multiple overlapping route intervals. Intervals are
-// split once at the end so all routes in a corridor literally share its shape.
+// Every reference can accept multiple overlapping routes. Membership provides
+// lane order for the source-ordered traces along that corridor.
 function insert(a, b, lines, source) {
  const delta = vector(a, b), size = length(a, b);
  const ref = {a, b, delta, size, source, intervals:[[0, 1, lines]]};
- references.push(ref);
  for (let x = Math.floor(Math.min(a[0], b[0]) / cell); x <= Math.floor(Math.max(a[0], b[0]) / cell); x++) {
   for (let y = Math.floor(Math.min(a[1], b[1]) / cell); y <= Math.floor(Math.max(a[1], b[1]) / cell); y++) {
    const key = x + ':' + y;
@@ -103,211 +100,169 @@ function match(a, b, source) {
  return parts;
 }
 
-function bridge(a, b, lines) {
- const distance = length(a, b);
- if (distance >= .25 && distance <= tolerance * 1.4) bridges.push([a,b,lines]);
-}
-
+// Record each reference sample in its original travel order. Conflation
+// defines the view, while N02 defines which samples can make a continuous line.
 for (const {id, lines} of ordered) {
- const points = geometry[id].points.map(project);
- let previous, first;
- for (let i = 1; i < points.length; i++) {
-  const p = points[i-1], q = points[i];
-  const count = Math.ceil(length(p, q) / 80);
+ const path = geometry[id].points.map(project);
+ const trace = [];
+ for (let i = 1; i < path.length; i++) {
+  const p = path[i-1], q = path[i];
+  const count = Math.ceil(length(p, q) / 60);
   for (let j = 0; j < count; j++) {
    const a = lerp(p, q, j / count), b = lerp(p, q, (j+1) / count);
-   for (const {lo, hi, option} of match(a, b, id)) {
-    let start, end;
-    if (option) {
-     const {ref, start:from, change} = option;
-     const x = clamp(from + change * lo), y = clamp(from + change * hi);
-     ref.intervals.push([Math.min(x,y),Math.max(x,y),lines]);
-     start = lerp(ref.a,ref.b,x); end = lerp(ref.a,ref.b,y);
+   const parts = match(a, b, id);
+   const supported = parts.filter(part=>part.option).reduce((sum,part)=>sum+part.hi-part.lo,0);
+   for (const {lo, hi, option} of parts) {
+    const rawStart=lerp(a,b,lo),rawEnd=lerp(a,b,hi);
+    if (length(rawStart,rawEnd)<.5) continue;
+    if (option && supported >= .48) {
+     const {ref, start, change} = option;
+     const from = clamp(start + change * lo), to = clamp(start + change * hi);
+     ref.intervals.push([Math.min(from,to),Math.max(from,to),lines]);
+     trace.push({ref,from,to,direction:vector(rawStart,rawEnd)});
     } else {
-     start = lerp(a,b,lo); end = lerp(a,b,hi);
-     if (length(start,end) >= .25) insert(start,end,lines,id);
-    }
-    if (previous) bridge(previous,start,lines);
-    first ??= start;
-    previous = end;
-   }
-  }
- }
- if (!first) continue;
- for (const [original, mapped] of [[points[0],first],[points.at(-1),previous]]) {
-  for (const line of lines) {
-   const key = line + ':' + pointKey(original);
-   if (endpointMatches.has(key)) bridge(endpointMatches.get(key),mapped,[line]);
-   else endpointMatches.set(key,mapped);
-  }
- }
-}
-
-const graph = new Map();
-function edge(a,b,lines,connector=false) {
- const ka = pointKey(a), kb = pointKey(b);
- if (ka === kb) return;
- const key = ka < kb ? ka + ';' + kb : kb + ';' + ka;
- let item = graph.get(key);
- if (!item) {
-  item = {keys:[ka,kb], points:[ka,kb].map(key=>key.split(',').map(x=>Number(x)/4)), lines:new Set(),connectorLines:new Set()};
-  graph.set(key,item);
- }
- for (const line of lines) {
-  if (connector && !item.lines.has(line)) item.connectorLines.add(line);
-  item.lines.add(line);
- }
-}
-
-for (const ref of references) {
- const size = ref.size;
- const quantize = t => clamp(Math.round(t * size * 4) / (size * 4));
- const spans = ref.intervals.map(([a,b,lines])=>[a===0?0:quantize(a),b===1?1:quantize(b),lines]);
- const keys = [...new Set(spans.flatMap(([a,b])=>[a,b]))].sort((a,b)=>a-b);
- for (let i=1;i<keys.length;i++) {
-  const lo=keys[i-1],hi=keys[i],mid=(lo+hi)/2;
-  const lines=new Set(spans.filter(([a,b])=>a<=mid&&mid<=b).flatMap(([, , routes])=>routes));
-  for (const service of [...lines]) for (const physical of inferredBacking.get(service) || []) lines.delete(physical);
-  if (lines.size) edge(lerp(ref.a,ref.b,lo),lerp(ref.a,ref.b,hi),lines);
- }
-}
-for (const [a,b,lines] of bridges) edge(a,b,lines,true);
-
-const neighborsByRoute = new Map();
-for (const edge of network.edges) {
- if (!neighborsByRoute.has(edge.line)) neighborsByRoute.set(edge.line,new Map());
- const neighbors=neighborsByRoute.get(edge.line);
- for(const [a,b] of [[edge.a,edge.b],[edge.b,edge.a]]){
-  if(!neighbors.has(a))neighbors.set(a,new Set());
-  neighbors.get(a).add(b);
- }
-}
-const terminalPoints = new Map([...neighborsByRoute].map(([line, neighbors])=>[
- line,[...neighbors].filter(([, links])=>links.size===1).map(([id])=>{
-  const {lat,lng}=network.stations[id];
-  return project([lat,lng]);
- })
-]));
-
-function cleanLocalGeometry() {
- const routes = new Map();
- for (const item of graph.values()) {
-  item.length=length(...item.points);
-  for (const line of item.lines) {
-   if (!routes.has(line)) routes.set(line, []);
-   routes.get(line).push(item);
-  }
- }
-
- for (const [line,items] of routes) {
-  const at=new Map();
-  for(const item of items)for(const key of item.keys){
-   if(!at.has(key))at.set(key,new Set());
-   at.get(key).add(item);
-  }
-  const terminals=terminalPoints.get(line)||[];
-  const pointFor = key => key.split(',').map(value=>Number(value)/4);
-  const closeToTerminal = key => terminals.some(point=>length(point,pointFor(key))<=40);
-  const other = (item,key) => item.keys[Number(item.keys[0]===key)];
-  const remove = item => {
-   item.lines.delete(line);
-   for(const key of item.keys)at.get(key).delete(item);
-  };
-  // A short projected connector is redundant if its route already has
-  // a nearby way around it. This removes little loops at overlap transitions.
-  for(const item of items.filter(item=>item.connectorLines.has(line)).sort((a,b)=>b.length-a.length)){
-   const [start,end]=item.keys;
-   const visited=new Map([[start,0]]);
-   const queue=[[start,0]];
-   let linked=false;
-   for(let i=0;i<queue.length&&!linked;i++){
-    const [key,distance]=queue[i];
-    for(const candidate of at.get(key)){
-     if(candidate===item)continue;
-     const next=other(candidate,key),total=distance+candidate.length;
-     if(total>260||total>=(visited.get(next)??Infinity))continue;
-     if(next===end){linked=true;break;}
-     visited.set(next,total);queue.push([next,total]);
+     const ref = insert(rawStart,rawEnd,lines,id);
+     trace.push({ref,from:0,to:1,direction:ref.delta});
     }
    }
-   if(linked)remove(item);
-  }
-  // Discard small isolated pieces when the same line has a substantial
-  // component. These are usually gap fragments from switching reference ways.
-  const seen=new Set(), components=[];
-  for(const first of items){
-   if(seen.has(first)||!first.lines.has(line))continue;
-   const component=[first];
-   seen.add(first);
-   let meters=0;
-   for(let i=0;i<component.length;i++){
-    const item=component[i];
-    meters+=item.length;
-    for(const key of item.keys)for(const next of at.get(key)){
-     if(!seen.has(next)){seen.add(next);component.push(next);}
-    }
-   }
-   components.push({component,meters});
-  }
-  if(components.some(({meters})=>meters>1000)){
-   for(const {component,meters} of components)if(meters<170&&!component.some(item=>item.keys.some(closeToTerminal)))for(const item of component)remove(item);
-  }
-  // Projection boundaries can leave a tiny unserved spur alongside the
-  // through line. Drop it only if there is a junction at the other end.
-  const leaves=[...at].filter(([,items])=>items.size===1).map(([key])=>key);
-  for(const leaf of leaves){
-   if(at.get(leaf).size!==1||closeToTerminal(leaf))continue;
-   let key=leaf,previous,total=0;
-   const spur=[];
-   while(total<=125){
-    const choices=at.get(key);
-    if(choices.size>2){
-     if(spur.length)for(const item of spur)remove(item);
-     break;
-    }
-    const next=[...choices].find(item=>item!==previous);
-    if(!next)break;
-    total+=next.length;spur.push(next);key=other(next,key);previous=next;
-   }
   }
  }
- for(const [key,item] of graph)if(!item.lines.size)graph.delete(key);
+ if (trace.length)traces.set(id,{trace,lines});
 }
-cleanLocalGeometry();
 
-const adjacency = new Map();
-for (const item of graph.values()) {
- item.routes = [...item.lines].sort((a,b)=>a-b);
- item.group = item.routes.join(',');
- for (const key of item.keys) {
-  if (!adjacency.has(key)) adjacency.set(key,[]);
-  adjacency.get(key).push(item);
+function rankedLanes(ref,t) {
+ const lines = new Set(ref.intervals.filter(([a,b])=>t>=a-1e-7&&t<=b+1e-7).flatMap(([, ,routes])=>routes));
+ for(const service of [...lines])for(const line of inferredBacking.get(service)||[])lines.delete(line);
+ return [...lines];
+}
+
+function sampleTrace(trace,line) {
+ const points=[];
+ for(const {ref,from,to,direction} of trace){
+  const [x,y]=ref.delta;
+  const forward=Math.abs(y)>=Math.abs(x)?y>=0:x>=0;
+  const along=(dot(direction,ref.delta)>=0)===forward;
+  const lanes=rankedLanes(ref,(from+to)/2);
+  if(!lanes.includes(line))lanes.push(line);
+  lanes.sort((a,b)=>b-a);
+  const slot=(lanes.indexOf(line)-(lanes.length-1)/2)*(along?1:-1);
+  // Bound the transition to one vertex at each source position, even when two
+  // close parallel reference ways touch at slightly different coordinates.
+  const start = lerp(ref.a,ref.b,from), end = lerp(ref.a,ref.b,to);
+  if(points.length){
+   const previous=points.at(-1);
+   previous.point=lerp(previous.point,start,.5);
+   previous.slot=(previous.slot+slot)/2;
+  }else points.push({point:start,slot});
+  points.push({point:end,slot});
+ }
+ return points;
+}
+
+const byLine=new Map();
+for(const [id,{lines,trace}] of traces){
+ for(const line of lines){
+  if(!byLine.has(line))byLine.set(line,new Map());
+  byLine.get(line).set(id,sampleTrace(trace,line));
  }
 }
-const merged = [];
-const used = new Set();
-for (const item of graph.values()) {
- if (used.has(item)) continue;
- used.add(item);
- const points = item.points.slice();
- const extend = (initial, head) => {
-  let key = initial;
-  for (;;) {
-   const incident = adjacency.get(key);
-   if (incident.length !== 2) break;
-   const next = incident.find(candidate=>!used.has(candidate)&&candidate.group===item.group);
-   if (!next) break;
-   used.add(next);
-   const end = Number(next.keys[0]===key);
-   if (head) points.push(next.points[end]);
-   else points.unshift(next.points[end]);
-   key=next.keys[end];
-  }
+const sourceEdges = Map.groupBy(network.edges, edge=>edge.line);
+let joinedStationGroups=0;
+const routes=[];
+for(const [line,pieces] of byLine){
+ const parents=new Map();
+ const root=key=>{
+  let current=key;
+  while(parents.get(current)!==current)current=parents.get(current);
+  while(key!==current){const next=parents.get(key);parents.set(key,current);key=next;}
+  return current;
  };
- extend(item.keys[1],true);
- extend(item.keys[0],false);
- merged.push([item.routes,points.map(unproject)]);
+ const join=(a,b)=>parents.set(root(b),root(a));
+ const originals=new Map();
+ for(const id of pieces.keys())for(const end of [0,1]){
+  const key=id*2+end;
+  parents.set(key,key);
+  const raw=geometry[id].points;
+  const point=pointKey(end?raw.at(-1):raw[0]);
+  if(originals.has(point))join(originals.get(point),key);
+  else originals.set(point,key);
+ }
+
+ const stops=new Map();
+ for(const edge of sourceEdges.get(line)||[]){
+  const ids=edge.path.map(([raw,forward])=>{
+   const alias=network.lines[line].service?display.aliases.get(raw):null;
+   const id=alias?.id??raw, start=Number(forward===Boolean(alias?.reversed));
+   return pieces.has(id)?[id*2+start,id*2+1-start]:null;
+  });
+  for(let i=1;i<ids.length;i++)if(ids[i-1]&&ids[i])join(ids[i-1][1],ids[i][0]);
+  for(const [station,key] of [[edge.a,ids[0]?.[0]],[edge.b,ids.at(-1)?.[1]]]){
+   if(key===undefined)continue;
+   if(!stops.has(station))stops.set(station,new Set());
+   stops.get(station).add(key);
+  }
+ }
+ const position = key=>{
+  const points=pieces.get(key>>1);
+  return (key%2?points.at(-1):points[0]).point;
+ };
+ // A through service's incoming and outgoing N02 legal lines can use
+ // different platform coordinates at the same station, including Tokyo.
+ for(const ends of stops.values()){
+  const keys=[...ends];
+  let changed=false;
+  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+   if(root(keys[i])===root(keys[j])||length(position(keys[i]),position(keys[j]))>400)continue;
+   join(keys[i],keys[j]);changed=true;
+  }
+  if(changed)joinedStationGroups++;
+ }
+
+ const around=new Map();
+ for(const key of parents.keys()){
+  const node=root(key);
+  if(!around.has(node))around.set(node,[]);
+  around.get(node).push(key);
+ }
+ const continuation=new Map();
+ const anchor=new Map();
+ for(const [node,keys] of around){
+  const center=keys.map(position).reduce(([x,y],[a,b])=>[x+a/keys.length,y+b/keys.length],[0,0]);
+  anchor.set(node,center);
+  if(keys.length===2&&(keys[0]>>1)!==(keys[1]>>1)){
+   continuation.set(keys[0],keys[1]);
+   continuation.set(keys[1],keys[0]);
+  }
+ }
+
+ const used=new Set();
+ const starts=[...parents.keys()].sort((a,b)=>Number(continuation.has(a))-Number(continuation.has(b)));
+ for(const start of starts){
+  if(used.has(start>>1))continue;
+  const points=[];
+  let endNode=root(start);
+  for(let key=start;key!==undefined&&!used.has(key>>1);){
+   const id=key>>1,end=key%2;
+   used.add(id);
+   const trace=pieces.get(id);
+   const path=end?trace.toReversed():trace;
+   const other=id*2+1-end;
+   endNode=root(other);
+   for(const [i,{point,slot}] of path.entries()){
+    const offset=end?-slot:slot;
+    const center=i===0?anchor.get(root(key)):i===path.length-1?anchor.get(endNode):point;
+    if(i===0&&points.length)points.at(-1).slot=(points.at(-1).slot+offset)/2;
+    else points.push({point:center,slot:offset});
+   }
+   key=continuation.get(other);
+  }
+  if(points.length<2)continue;
+  const begin=root(start);
+  const encoded=points.map(({point,slot})=>[...unproject(point),slot]);
+  routes.push([line,begin,endNode,encoded]);
+ }
 }
-const payload = {version:1, source:'N02-22 and documented passenger service overlays', corridors:merged};
+
+const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes};
 writeFileSync(new URL('diagram.json',data),JSON.stringify(payload));
-console.log(JSON.stringify({lines:new Set(merged.flatMap(([lines])=>lines)).size,corridors:merged.length,shared:merged.filter(([lines])=>lines.length>1).length}));
+console.log(JSON.stringify({routes:byLine.size,shapes:routes.length,joinedStationGroups}));

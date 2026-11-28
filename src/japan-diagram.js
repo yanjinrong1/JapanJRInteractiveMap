@@ -11,51 +11,40 @@ export function diagramColor(line) {
  return palette[hash%palette.length];
 }
 
-export function indexJapanDiagram(corridors) {
- return corridors.map(([lines,points])=>{
-  const extent = [Infinity,Infinity,-Infinity,-Infinity];
-  for (const [lat,lng] of points) {
+export function indexJapanDiagram(routes) {
+ return routes.map(([line,begin,end,points])=>{
+  const extent=[Infinity,Infinity,-Infinity,-Infinity];
+  for(const [lat,lng] of points){
    extent[0]=Math.min(extent[0],lat);extent[1]=Math.min(extent[1],lng);
    extent[2]=Math.max(extent[2],lat);extent[3]=Math.max(extent[3],lng);
   }
-  return {lines,points,extent};
+  return {line,begin,end,points,extent};
  });
 }
 
-export function selectJapanDiagram(index, bounds) {
- const {getSouth,getWest,getNorth,getEast}=bounds;
- const south=getSouth.call(bounds), west=getWest.call(bounds), north=getNorth.call(bounds), east=getEast.call(bounds);
- const segments=[];
- const parents=[];
- const endpointByLine=new Map();
- const find=key=>{
-  let root=key;
-  while(parents[root]!==root)root=parents[root];
-  while(key!==root){const sibling=parents[key];parents[key]=root;key=sibling;}
-  return root;
- };
- for(const {lines,points,extent} of index){
-  if(extent[2]<south||extent[3]<west||extent[0]>north||extent[1]>east)continue;
-  const id=segments.length;
-  segments.push({points,service:true,lanes:lines.map((line,i)=>({line,offset:i-(lines.length-1)/2}))});
-  for(const [end,point] of [[0,points[0]],[1,points.at(-1)]]){
-   const key=id*2+end;
-   parents[key]=key;
-   const coordinate=point.join(',');
-   for(const line of lines){
-    const lookup=line+':'+coordinate;
-    if(endpointByLine.has(lookup))parents[find(key)]=find(endpointByLine.get(lookup));
-    else endpointByLine.set(lookup,key);
-   }
+export function selectJapanDiagram(index,bounds) {
+ const south=bounds.getSouth(),west=bounds.getWest(),north=bounds.getNorth(),east=bounds.getEast();
+ const overlaps=([a,b,c,d])=>c>=south&&d>=west&&a<=north&&b<=east;
+ const selected=[];
+ for(const route of index){
+  if(!overlaps(route.extent))continue;
+  if(route.points.length<500 || (route.extent[2]-route.extent[0]<.9&&route.extent[3]-route.extent[1]<.9)){
+   selected.push(route);continue;
+  }
+  // Split work at viewport boundaries only, never within the visible area.
+  let start=-1;
+  const points=route.points;
+  for(let i=1;i<=points.length;i++){
+   const a=points[i-1],b=points[i];
+   const visible=b&&overlaps([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);
+   if(visible&&start<0)start=i-1;
+   if(visible||start<0)continue;
+   const from=Math.max(0,start-6),to=Math.min(points.length,i+6);
+   selected.push({...route,begin:from===0?route.begin:null,end:to===points.length?route.end:null,points:points.slice(from,to)});
+   start=-1;
   }
  }
- const joins=new Map();
- for(const key of parents.keys()){
-  const root=find(key);
-  if(!joins.has(root))joins.set(root,[]);
-  joins.get(root).push(key);
- }
- return {segments,joins:[...joins.values()],aliases:new Map()};
+ return selected;
 }
 
 export function diagramStationShapes(byLine, weight, project) {
@@ -105,124 +94,43 @@ export function diagramStationShapes(byLine, weight, project) {
  };
 }
 
-// Draw each route as continuous chains. Slot changes are interpolated along
-// the chain, and share the same tangent through a bundled corridor.
-export function layoutJapanDiagram(scene, gap, project, unproject) {
- const projected = scene.segments.map(({points})=>points.map(project));
- const outward = (id,end)=>{
-  const path=projected[id], origin=end?path.at(-1):path[0];
-  const points=end?path.toReversed():path;
-  const other=points.find(point=>Math.hypot(point.x-origin.x,point.y-origin.y)>1e-5) || origin;
-  const x=other.x-origin.x,y=other.y-origin.y,n=Math.hypot(x,y)||1;
-  return {x:x/n,y:y/n};
- };
- const tangent=projected.map((_,id)=>[outward(id,0),outward(id,1)]);
- const alignment=(a,b)=>a.x*b.x+a.y*b.y;
- const links=projected.map(()=>[]);
- for(const joint of scene.joins)for(let i=0;i<joint.length;i++)for(let j=i+1;j<joint.length;j++){
-  const a=joint[i]>>1,b=joint[j]>>1,ae=joint[i]%2,be=joint[j]%2;
-  const score=-alignment(tangent[a][ae],tangent[b][be]);
-  if(a===b||score<.57)continue;
-  const common=scene.segments[a].lanes.filter(l=>scene.segments[b].lanes.some(p=>p.line===l.line)).length;
-  if(!common)continue;
-  const relation=ae===be?-1:1;
-  const priority=common*2+score;
-  links[a].push({id:b,relation,priority});
-  links[b].push({id:a,relation,priority});
+// Preserve the source route's topology. Geographic matching supplies center
+// points and lane slots, and cannot split the route being drawn.
+export function layoutJapanDiagram(routes,gap,project,unproject) {
+ const paths=new Map(),junctions=new Map();
+ const first=routes[0]?.points[0];
+ const radius=first?Math.max(3*gap,Math.abs(project([first[0],first[1]+.0014]).x-project(first).x)):16;
+ for(const {line,begin,end,points} of routes){
+  if(!paths.has(line))paths.set(line,[]);
+  if(!gap){paths.get(line).push(points.map(([lat,lng])=>[lat,lng]));continue;}
+  const projected=points.map(([lat,lng,slot])=>({...project([lat,lng]),slot:slot*gap}));
+  const linePath=smoothDiagramChain(projected,radius,begin!==null&&begin===end);
+  paths.get(line).push(linePath);
+  for(const [node,side] of [[begin,0],[end,1]]){
+   if(node===null)continue;
+   const key=line+':'+node;
+   if(!junctions.has(key))junctions.set(key,[]);
+   junctions.get(key).push({path:linePath,side});
+  }
  }
- const direction=[];
- for(let i=0;i<projected.length;i++){
-  if(direction[i])continue;
-  const lane=projected[i],a=lane[0],b=lane.at(-1);
-  direction[i]=Math.abs(b.y-a.y)>Math.abs(b.x-a.x)?Math.sign(b.y-a.y)||1:Math.sign(b.x-a.x)||1;
-  const queue=[i];
-  for(let j=0;j<queue.length;j++){
-   const id=queue[j];
-   for(const next of links[id].sort((a,b)=>b.priority-a.priority)){
-    if(direction[next.id])continue;
-    direction[next.id]=direction[id]*next.relation;
-    queue.push(next.id);
+ if(!gap)return paths;
+ for(const approaches of junctions.values()){
+  if(approaches.length<2)continue;
+  const ends=approaches.map(({path,side})=>side?path.at(-1):path[0]);
+  const center={x:0,y:0};
+  for(const point of ends){center.x+=point.x/ends.length;center.y+=point.y/ends.length;}
+  for(const [{path,side},origin] of approaches.map((approach,i)=>[approach,ends[i]])){
+   let distance=0;
+   for(let i=0;i<path.length;i++){
+    const index=side?path.length-1-i:i,point=path[index];
+    if(i){const previous=side?path[index+1]:path[index-1];distance+=Math.hypot(point.x-previous.x,point.y-previous.y);}
+    const influence=Math.max(0,1-distance/(radius*.6));
+    if(!influence)break;
+    path[index]={x:point.x+(center.x-origin.x)*influence,y:point.y+(center.y-origin.y)*influence};
    }
   }
  }
-
- const byRoute=new Map();
- scene.segments.forEach(({lanes},id)=>lanes.forEach(({line,offset})=>{
-  if(!byRoute.has(line))byRoute.set(line,new Map());
-  byRoute.get(line).set(id,offset);
- }));
- const endpointNodes=[];
- scene.joins.forEach((keys,node)=>keys.forEach(key=>{endpointNodes[key]=node;}));
- const first=scene.segments[0]?.points[0];
- const radius=first?Math.max(3*gap,Math.abs(project([first[0],first[1]+.00165]).x-project(first).x)):16;
- const result=new Map();
- for(const [line,members] of byRoute){
-  const incident=new Map();
-  for(const id of members.keys())for(const end of [0,1]){
-   const node=endpointNodes[id*2+end];
-   if(!incident.has(node))incident.set(node,[]);
-   incident.get(node).push({id,end});
-  }
-  const continuations=new Map();
-  for(const peers of incident.values()){
-   // At a junction the straightest approach is the main continuation.
-   const pairs=[];
-   for(let i=0;i<peers.length;i++)for(let j=i+1;j<peers.length;j++){
-    const a=peers[i],b=peers[j];
-    const score=-alignment(tangent[a.id][a.end],tangent[b.id][b.end]);
-    if(score>-.2) pairs.push({a,b,score});
-   }
-   for(const {a,b} of pairs.sort((x,y)=>y.score-x.score)){
-    const left=a.id*2+a.end,right=b.id*2+b.end;
-    if(continuations.has(left)||continuations.has(right))continue;
-    continuations.set(left,b);
-    continuations.set(right,a);
-   }
-  }
-
-  const used=new Set(), chains=[];
-  const starts=[...members.keys()].flatMap(id=>[0,1].map(end=>({id,end})));
-  starts.sort((a,b)=>Number(continuations.has(a.id*2+a.end))-Number(continuations.has(b.id*2+b.end)));
-  for(const start of starts){
-   if(used.has(start.id))continue;
-   const points=[],begin=endpointNodes[start.id*2+start.end];
-   let node=begin, step=start;
-   while(step&&!used.has(step.id)){
-    const {id,end}=step;
-    used.add(id);
-    const path=end?projected[id].toReversed():projected[id];
-    const slot=members.get(id)*gap*direction[id]*(end?-1:1);
-    for(const [i,p] of path.entries()){
-     const prev=points.at(-1);
-     if(i===0&&prev&&Math.hypot(p.x-prev.x,p.y-prev.y)<1e-5){
-      prev.slot=(prev.slot+slot)/2;
-      continue;
-     }
-     points.push({...p,slot});
-    }
-    node=endpointNodes[id*2+(1-end)];
-    step=continuations.get(id*2+(1-end));
-   }
-   const smooth=smoothDiagramChain(points,radius,node===begin);
-   if(smooth.length>1)chains.push({points:smooth,begin,end:node});
-  }
-  const ends=new Map();
-  for(const chain of chains)for(const [node,point] of [[chain.begin,chain.points[0]],[chain.end,chain.points.at(-1)]]){
-   if(!ends.has(node))ends.set(node,[]);
-   ends.get(node).push(point);
-  }
-  for(const chain of chains)for(const [node,end] of [[chain.begin,0],[chain.end,1]]){
-   const peers=ends.get(node);
-   if(peers.length<2)continue;
-   const index=end?chain.points.length-1:0;
-   chain.points[index]={
-    x:peers.reduce((sum,p)=>sum+p.x,0)/peers.length,
-    y:peers.reduce((sum,p)=>sum+p.y,0)/peers.length
-   };
-  }
-  result.set(line,chains.map(chain=>chain.points.map(unproject)));
- }
- return result;
+ return new Map([...paths].map(([line,chains])=>[line,chains.map(path=>path.map(unproject))]));
 }
 
 function smoothDiagramChain(points, radius, closed) {

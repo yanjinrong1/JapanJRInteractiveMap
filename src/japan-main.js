@@ -117,7 +117,7 @@ function renderRailSource() {
  $('.japan-legend h4:last-of-type').textContent=showingOsm()?t('轨道配色','Track colors'):t('都市圈服务系统','Metropolitan systems');
  $('.japan-legend p').textContent=showingOsm()?t('颜色按轨道名称和类型分组。','Colors group tracks by name and type.'):t('每条客运线路一条线，平行线共用走廊。','One stroke per route, parallel strokes share a corridor.');
 }
-const regions=[['全国','Japan',[37,137.2],5],['东京','Tokyo',[35.69,139.76],12],['神田','Kanda',[35.6923,139.7697],16],['新宿','Shinjuku',[35.6905,139.7005],16],['大阪','Osaka',[34.69,135.5],11],['名古屋','Nagoya',[35.17,136.89],11],['福冈','Fukuoka',[33.59,130.42],11],['札幌','Sapporo',[43.07,141.35],11]];
+const regions=[['全国','Japan',[37,137.2],5],['东京','Tokyo',[35.69,139.76],12],['神田','Kanda',[35.6923,139.7697],16],['上野','Ueno',[35.705,139.7744],16],['新宿','Shinjuku',[35.6905,139.7005],16],['大阪','Osaka',[34.69,135.5],11],['名古屋','Nagoya',[35.17,136.89],11],['福冈','Fukuoka',[33.59,130.42],11],['札幌','Sapporo',[43.07,141.35],11]];
 function resetView(){if(network)map.fitBounds(L.latLngBounds(network.stations.map(s=>[s.lat,s.lng])),{padding:[28,28],maxZoom:6});else map.setView([37,137.2],5);}
 function stationName(i){return network.stations[i].name;}
 function linePill(id){const line=network.lines[id];return `<span class="jp-line-pill"><b style="background:${showingDiagram()?diagramColor(line):lineColor(line)}"></b>${escape(line.code?line.code+' · ':'')}${escape(line.name)}</span>`;}
@@ -213,11 +213,7 @@ function drawMap(){
    const scene=selectJapanDiagram(japanDiagram,bounds.pad(.4));
    const spacing=zoom>=9 ? (weight+2.4)*Math.min(1,(zoom-8)/3) : 0;
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
-   const byLine=spacing?layoutJapanDiagram(scene,spacing,project,unpack):new Map();
-   if(!spacing)for(const {lanes,points} of scene.segments)for(const {line} of lanes){
-    if(!byLine.has(line))byLine.set(line,[]);
-    byLine.get(line).push(points);
-   }
+   const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
    diagramStations=spacing?diagramStationShapes(byLine,weight,project):null;
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    for(const [id,paths] of byLine){
@@ -350,12 +346,12 @@ setBasemap(initialBasemap);refreshIcons();
 async function loadNetwork(){
  $('#panel').innerHTML='<p class="jp-empty" role="status">正在加载日本全国铁路与车站…</p>';
  try{
-  const diagramRequest=fetch('/japan/diagram.json').then(response=>{if(!response.ok)throw Error('Diagram unavailable');return response.json();}).catch(error=>{console.warn(error);return null;});
+  const diagramRequest=fetch('/japan/diagram.json?v=2').then(response=>{if(!response.ok)throw Error('Diagram unavailable');return response.json();}).catch(error=>{console.warn(error);return null;});
   const responses=await Promise.all([fetch('/japan/network.json'),fetch('/japan/geometry.json')]);
   if(responses.some(r=>!r.ok))throw Error('铁路数据下载失败');
   [network,geometry]=await Promise.all(responses.map(r=>r.json()));adjacency=buildAdjacency(network);display=prepareJapanDisplay(network,geometry);
   const payload=await diagramRequest;
-  japanDiagram=payload?indexJapanDiagram(payload.corridors):null;
+  japanDiagram=payload?.version===2?indexJapanDiagram(payload.routes):null;
   if(!japanDiagram) railSource='n02';
   $('#station-count').textContent=network.stations.length.toLocaleString();
   const sourceSelect=$('#snapshot-select');
@@ -374,7 +370,7 @@ async function loadNetwork(){
   });
   renderPanel();
   const area=new URLSearchParams(location.search).get('area');
-  if(area==='kanda'||area==='shinjuku'){
+  if(area==='kanda'||area==='shinjuku'||area==='ueno'){
    const [, , center, zoom]=regions.find(region=>region[1].toLowerCase()===area);
    map.setView(center,zoom);
   }else resetView();

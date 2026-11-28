@@ -12,3 +12,7 @@ python scripts/export-japan-gtfs.py
 ```
 
 Sources: [MLIT N02-22](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html) and the documented passenger service mappings in `scripts/build-japan-network.py`. Geometry is the shared geographic spine, before the browser adds parallel screen-space offsets.
+
+Shape continuity follows consecutive N02 route segments and explicit same-route
+station connections. Corridor matching adjusts geographic samples and parallel
+line positions but does not determine connectivity or split a through line.

@@ -31,50 +31,23 @@ def table(archive, name, columns, rows):
     archive.writestr(entry, out.getvalue().encode('utf-8'))
 
 
-def chains(sections):
-    """Join consecutive sections of each line. Leave real branches as separate shapes."""
-    nodes = {}
-    for i, section in enumerate(sections):
-        for end, point in enumerate((section[0], section[-1])):
-            nodes.setdefault(tuple(point), []).append((i, end))
-    used = set()
-    terminals = [(i, end) for members in nodes.values() if len(members) != 2 for i, end in members]
-    for index, end in terminals + [(i, 0) for i in range(len(sections))]:
-        if index in used:
-            continue
-        path = []
-        while index not in used:
-            used.add(index)
-            section = sections[index][::-1] if end else sections[index]
-            path.extend(section[1:] if path else section)
-            incident = nodes[tuple(path[-1])]
-            if len(incident) != 2:
-                break
-            next_step = next(((candidate, side) for candidate, side in incident if candidate not in used), None)
-            if not next_step:
-                break
-            index, end = next_step
-        yield path
-
-
 def main():
     network = read('network.json')
     diagram = read('diagram.json')
     source_colors = {row['id']: row['color'] for row in read('colors.json')['lines']}
     source_colors.update({354: '#246bb4', 435: '#15a38a', 408: '#6d79bd', 449: '#385d92', 588: '#385d92'})
     by_line = {}
-    for lines, points in diagram['corridors']:
-        for line in lines:
-            by_line.setdefault(line, []).append(points)
+    for line, _, _, points in diagram['routes']:
+        by_line.setdefault(line, []).append(points)
     lines = [line for line in network['lines'] if line['id'] in by_line]
     operators = {operator: f'jp-agency-{i}' for i, operator in enumerate(sorted({line['operator'] for line in lines}))}
     shapes = []
     shape_rows = []
     for line, sections in sorted(by_line.items()):
-        for i, path in enumerate(chains(sections)):
+        for i, path in enumerate(sections):
             shape = f'{route_id(line)}-shape-{i}'
             shapes.append((route_id(line), shape))
-            shape_rows.extend((shape, lat, lng, seq) for seq, (lat, lng) in enumerate(path, 1))
+            shape_rows.extend((shape, lat, lng, seq) for seq, (lat, lng, _) in enumerate(path, 1))
 
     def route_color(line):
         color = source_colors[line['id']]
