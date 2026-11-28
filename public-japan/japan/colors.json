@@ -1,0 +1,4891 @@
+{
+  "note": "HEX values are web display references to official passenger maps, not verified official RGB standards. Neutral gray marks unverified lines; Shinkansen uses reference blue.",
+  "sources": {
+    "east": "https://www.jreast.co.jp/map/",
+    "west": "https://www.jr-odekake.net/route/",
+    "westAnnouncement": "https://www.westjr.co.jp/press/article/2014/08/page_5993.html"
+  },
+  "lines": [
+    {
+      "id": 0,
+      "name": "沖縄都市モノレール線",
+      "operator": "沖縄都市モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 1,
+      "name": "いわて銀河鉄道線",
+      "operator": "アイジーアールいわて銀河鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 2,
+      "name": "いすみ線",
+      "operator": "いすみ鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 3,
+      "name": "三国芦原線",
+      "operator": "えちぜん鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 4,
+      "name": "勝山永平寺線",
+      "operator": "えちぜん鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 5,
+      "name": "湯前線",
+      "operator": "くま川鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 6,
+      "name": "しなの鉄道線",
+      "operator": "しなの鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 7,
+      "name": "広島短距離交通瀬野線",
+      "operator": "スカイレールサービス",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 8,
+      "name": "七尾線",
+      "operator": "のと鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 9,
+      "name": "わたらせ渓谷線",
+      "operator": "わたらせ渓谷鐵道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 10,
+      "name": "阿佐東線",
+      "operator": "阿佐海岸鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 11,
+      "name": "阿武隈急行線",
+      "operator": "阿武隈急行",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 12,
+      "name": "愛知環状鉄道線",
+      "operator": "愛知環状鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 13,
+      "name": "東部丘陵線",
+      "operator": "愛知高速交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 14,
+      "name": "鞍馬山鋼索鉄道",
+      "operator": "鞍馬寺",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 15,
+      "name": "伊勢線",
+      "operator": "伊勢鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 16,
+      "name": "伊豆急行線",
+      "operator": "伊豆急行",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 17,
+      "name": "十国鋼索線",
+      "operator": "十国峠",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 18,
+      "name": "駿豆線",
+      "operator": "伊豆箱根鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 19,
+      "name": "大雄山線",
+      "operator": "伊豆箱根鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 20,
+      "name": "横河原線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 21,
+      "name": "花園線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 22,
+      "name": "郡中線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 23,
+      "name": "高浜線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 24,
+      "name": "城南線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 25,
+      "name": "連絡線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 26,
+      "name": "城北線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 27,
+      "name": "大手町線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 28,
+      "name": "本町線",
+      "operator": "伊予鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 29,
+      "name": "井原線",
+      "operator": "井原鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 30,
+      "name": "大社線",
+      "operator": "一畑電車",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 31,
+      "name": "北松江線",
+      "operator": "一畑電車",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 32,
+      "name": "鞍馬線",
+      "operator": "叡山電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 33,
+      "name": "叡山本線",
+      "operator": "叡山電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 34,
+      "name": "鉄道線",
+      "operator": "遠州鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 35,
+      "name": "みなとみらい21線",
+      "operator": "横浜高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 36,
+      "name": "1号線",
+      "operator": "横浜市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 37,
+      "name": "3号線",
+      "operator": "横浜市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 38,
+      "name": "金沢シーサイドライン",
+      "operator": "横浜シーサイドライン",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 39,
+      "name": "清輝橋線",
+      "operator": "岡山電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 40,
+      "name": "東山本線",
+      "operator": "岡山電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 41,
+      "name": "会津線",
+      "operator": "会津鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 42,
+      "name": "岳南線",
+      "operator": "岳南電車",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 43,
+      "name": "甘木線",
+      "operator": "甘木鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 44,
+      "name": "常総線",
+      "operator": "関東鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 45,
+      "name": "竜ヶ崎線",
+      "operator": "関東鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 46,
+      "name": "紀州鉄道線",
+      "operator": "紀州鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 47,
+      "name": "井の頭線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 48,
+      "name": "京王線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 49,
+      "name": "競馬場線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 50,
+      "name": "高尾線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 51,
+      "name": "相模原線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 52,
+      "name": "動物園線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 53,
+      "name": "宇治線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 54,
+      "name": "鴨東線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 55,
+      "name": "京阪本線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 56,
+      "name": "京津線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 57,
+      "name": "交野線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 58,
+      "name": "鋼索線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 59,
+      "name": "石山坂本線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 60,
+      "name": "押上線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 61,
+      "name": "金町線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 62,
+      "name": "千原線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 63,
+      "name": "千葉線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 64,
+      "name": "東成田線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 65,
+      "name": "本線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 66,
+      "name": "烏丸線",
+      "operator": "京都市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 67,
+      "name": "東西線",
+      "operator": "京都市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 68,
+      "name": "久里浜線",
+      "operator": "京浜急行電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 69,
+      "name": "空港線",
+      "operator": "京浜急行電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 70,
+      "name": "逗子線",
+      "operator": "京浜急行電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 71,
+      "name": "大師線",
+      "operator": "京浜急行電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 72,
+      "name": "本線",
+      "operator": "京浜急行電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 73,
+      "name": "鋼索線",
+      "operator": "京福電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 74,
+      "name": "北野線",
+      "operator": "京福電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 75,
+      "name": "嵐山本線",
+      "operator": "京福電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 76,
+      "name": "錦川清流線",
+      "operator": "錦川鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 77,
+      "name": "橿原線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 78,
+      "name": "吉野線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 79,
+      "name": "京都線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 80,
+      "name": "御所線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 81,
+      "name": "山田線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 82,
+      "name": "志摩線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 83,
+      "name": "信貴線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 84,
+      "name": "生駒鋼索線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 85,
+      "name": "生駒線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 86,
+      "name": "西信貴鋼索線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 87,
+      "name": "大阪線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 88,
+      "name": "長野線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 89,
+      "name": "鳥羽線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 90,
+      "name": "天理線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 91,
+      "name": "田原本線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 92,
+      "name": "湯の山線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 93,
+      "name": "道明寺線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 94,
+      "name": "奈良線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 95,
+      "name": "内部線",
+      "operator": "四日市あすなろう鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 96,
+      "name": "南大阪線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 97,
+      "name": "難波線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 98,
+      "name": "阪神なんば線",
+      "operator": "阪神電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 99,
+      "name": "八王子線",
+      "operator": "四日市あすなろう鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 100,
+      "name": "名古屋線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 101,
+      "name": "鈴鹿線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 102,
+      "name": "多賀線",
+      "operator": "近江鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 103,
+      "name": "八日市線",
+      "operator": "近江鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 104,
+      "name": "本線",
+      "operator": "近江鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 105,
+      "name": "吉都線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 106,
+      "name": "久大線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 107,
+      "name": "宮崎空港線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 108,
+      "name": "九州新幹線",
+      "operator": "九州旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 109,
+      "name": "後藤寺線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 110,
+      "name": "香椎線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 111,
+      "name": "佐世保線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 112,
+      "name": "三角線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 113,
+      "name": "山陽線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 114,
+      "name": "指宿枕崎線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 115,
+      "name": "鹿児島線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 116,
+      "name": "篠栗線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 117,
+      "name": "大村線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 118,
+      "name": "筑肥線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 119,
+      "name": "筑豊線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 120,
+      "name": "長崎線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 121,
+      "name": "唐津線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 122,
+      "name": "日田彦山線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 123,
+      "name": "日南線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 124,
+      "name": "日豊線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 125,
+      "name": "肥薩線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 126,
+      "name": "豊肥線",
+      "operator": "九州旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 127,
+      "name": "幹線",
+      "operator": "熊本市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 128,
+      "name": "健軍線",
+      "operator": "熊本市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 129,
+      "name": "上熊本線",
+      "operator": "熊本市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 130,
+      "name": "水前寺線",
+      "operator": "熊本市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 131,
+      "name": "田崎線",
+      "operator": "熊本市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 132,
+      "name": "菊池線",
+      "operator": "熊本電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 133,
+      "name": "藤崎線",
+      "operator": "熊本電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 134,
+      "name": "ケーブルカー",
+      "operator": "御岳登山鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 135,
+      "name": "広島新交通1号線",
+      "operator": "広島高速交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 136,
+      "name": "宇品線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 137,
+      "name": "横川線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 138,
+      "name": "皆実線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 139,
+      "name": "宮島線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 140,
+      "name": "江波線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 141,
+      "name": "白島線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 142,
+      "name": "本線",
+      "operator": "広島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 143,
+      "name": "弘南線",
+      "operator": "弘南鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 144,
+      "name": "大鰐線",
+      "operator": "弘南鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 145,
+      "name": "江ノ島電鉄線",
+      "operator": "江ノ島電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 146,
+      "name": "琴平線",
+      "operator": "高松琴平電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 147,
+      "name": "志度線",
+      "operator": "高松琴平電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 148,
+      "name": "長尾線",
+      "operator": "高松琴平電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 149,
+      "name": "高尾鋼索線",
+      "operator": "高尾登山電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 150,
+      "name": "本線",
+      "operator": "黒部峡谷鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 151,
+      "name": "嵯峨野観光線",
+      "operator": "嵯峨野観光鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 152,
+      "name": "伊丹線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 153,
+      "name": "京都線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 154,
+      "name": "甲陽線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 155,
+      "name": "今津線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 156,
+      "name": "神戸高速線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 157,
+      "name": "神戸線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 158,
+      "name": "千里線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 159,
+      "name": "宝塚線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 160,
+      "name": "箕面線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 161,
+      "name": "嵐山線",
+      "operator": "阪急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 162,
+      "name": "阪堺線",
+      "operator": "阪堺電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 163,
+      "name": "上町線",
+      "operator": "阪堺電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 164,
+      "name": "神戸高速線",
+      "operator": "阪神電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 165,
+      "name": "武庫川線",
+      "operator": "阪神電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 166,
+      "name": "本線",
+      "operator": "阪神電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 167,
+      "name": "埼玉高速鉄道線",
+      "operator": "埼玉高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 168,
+      "name": "伊奈線",
+      "operator": "埼玉新都市交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 169,
+      "name": "1条線",
+      "operator": "一般社団法人札幌市交通事業振興公社",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 170,
+      "name": "山鼻西線",
+      "operator": "一般社団法人札幌市交通事業振興公社",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 171,
+      "name": "山鼻線",
+      "operator": "一般社団法人札幌市交通事業振興公社",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 172,
+      "name": "東西線",
+      "operator": "札幌市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 173,
+      "name": "東豊線",
+      "operator": "札幌市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 174,
+      "name": "南北線",
+      "operator": "札幌市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 175,
+      "name": "近鉄連絡線",
+      "operator": "三岐鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 176,
+      "name": "三岐線",
+      "operator": "三岐鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 177,
+      "name": "北勢線",
+      "operator": "三岐鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 178,
+      "name": "リアス線",
+      "operator": "三陸鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 179,
+      "name": "釜石線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 180,
+      "name": "フラワー長井線",
+      "operator": "山形鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 181,
+      "name": "ユーカリが丘線",
+      "operator": "山万",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 182,
+      "name": "本線",
+      "operator": "山陽電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 183,
+      "name": "網干線",
+      "operator": "山陽電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 184,
+      "name": "八栗ケーブル",
+      "operator": "四国ケーブル",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 185,
+      "name": "高徳線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 186,
+      "name": "土讃線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 187,
+      "name": "徳島線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 188,
+      "name": "内子線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 189,
+      "name": "本四備讃線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 190,
+      "name": "牟岐線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 191,
+      "name": "鳴門線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 192,
+      "name": "予讃線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 193,
+      "name": "予土線",
+      "operator": "四国旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 194,
+      "name": "第一期線",
+      "operator": "鹿児島市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 195,
+      "name": "第二期線",
+      "operator": "鹿児島市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 196,
+      "name": "谷山線",
+      "operator": "鹿児島市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 197,
+      "name": "唐湊線",
+      "operator": "鹿児島市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 198,
+      "name": "大洗鹿島線",
+      "operator": "鹿島臨海鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 199,
+      "name": "芝山鉄道線",
+      "operator": "芝山鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 200,
+      "name": "若桜線",
+      "operator": "若桜鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 201,
+      "name": "常磐新線",
+      "operator": "首都圏新都市鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 202,
+      "name": "秋田内陸線",
+      "operator": "秋田内陸縦貫鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 203,
+      "name": "江ノ島線",
+      "operator": "小田急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 204,
+      "name": "小田原線",
+      "operator": "小田急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 205,
+      "name": "多摩線",
+      "operator": "小田急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 206,
+      "name": "小湊鐵道線",
+      "operator": "小湊鐵道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 207,
+      "name": "西九州線",
+      "operator": "松浦鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 208,
+      "name": "上高地線",
+      "operator": "アルピコ交通",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 209,
+      "name": "江の島線",
+      "operator": "湘南モノレール",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 210,
+      "name": "上信線",
+      "operator": "上信電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 211,
+      "name": "別所線",
+      "operator": "上田電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 212,
+      "name": "上毛線",
+      "operator": "上毛電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 213,
+      "name": "信楽線",
+      "operator": "信楽高原鐵道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 214,
+      "name": "新京成線",
+      "operator": "新京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 215,
+      "name": "真岡線",
+      "operator": "真岡鐵道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 216,
+      "name": "海岸線",
+      "operator": "神戸市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 217,
+      "name": "山手線",
+      "operator": "神戸市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 218,
+      "name": "西神延伸線",
+      "operator": "神戸市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 219,
+      "name": "西神線",
+      "operator": "神戸市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 220,
+      "name": "摩耶ケーブル線",
+      "operator": "一般社団法人神戸住環境整備公社",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 221,
+      "name": "六甲アイランド線",
+      "operator": "神戸新交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 222,
+      "name": "粟生線",
+      "operator": "神戸電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 223,
+      "name": "公園都市線",
+      "operator": "神戸電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 224,
+      "name": "三田線",
+      "operator": "神戸電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 225,
+      "name": "神戸高速線",
+      "operator": "神戸電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 226,
+      "name": "有馬線",
+      "operator": "神戸電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 227,
+      "name": "水間線",
+      "operator": "水間鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 228,
+      "name": "水島本線",
+      "operator": "水島臨海鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 229,
+      "name": "甘木線",
+      "operator": "西日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 230,
+      "name": "貝塚線",
+      "operator": "西日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 231,
+      "name": "太宰府線",
+      "operator": "西日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 232,
+      "name": "天神大牟田線",
+      "operator": "西日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 233,
+      "name": "JR東西線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#f06292",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 234,
+      "name": "因美線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 235,
+      "name": "宇部線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 236,
+      "name": "宇野線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 237,
+      "name": "越美北線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 238,
+      "name": "加古川線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 239,
+      "name": "可部線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 240,
+      "name": "関西空港線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#0072bc",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 241,
+      "name": "関西線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 242,
+      "name": "岩徳線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 243,
+      "name": "紀勢線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 244,
+      "name": "吉備線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 245,
+      "name": "境線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 246,
+      "name": "芸備線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 247,
+      "name": "湖西線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#00a8e3",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 248,
+      "name": "呉線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 249,
+      "name": "高山線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 250,
+      "name": "阪和線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#f7931d",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 251,
+      "name": "桜井線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#a30b6b",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 252,
+      "name": "桜島線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#173b8f",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 253,
+      "name": "山陰線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 254,
+      "name": "山口線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 255,
+      "name": "山陽新幹線",
+      "operator": "西日本旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 256,
+      "name": "山陽線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 257,
+      "name": "七尾線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 258,
+      "name": "小浜線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 259,
+      "name": "小野田線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 260,
+      "name": "城端線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 261,
+      "name": "赤穂線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 262,
+      "name": "草津線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#72bc4a",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 263,
+      "name": "大阪環状線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#e80000",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 264,
+      "name": "大糸線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 265,
+      "name": "津山線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 266,
+      "name": "東海道線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 267,
+      "name": "奈良線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#b67c2b",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 268,
+      "name": "播但線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 269,
+      "name": "伯備線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 270,
+      "name": "博多南線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 271,
+      "name": "美祢線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 272,
+      "name": "姫新線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 273,
+      "name": "氷見線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 274,
+      "name": "舞鶴線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 275,
+      "name": "福塩線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 276,
+      "name": "福知山線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 277,
+      "name": "片町線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#f06292",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 278,
+      "name": "日本海ひすいライン",
+      "operator": "えちごトキめき鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 279,
+      "name": "妙高はねうまライン",
+      "operator": "えちごトキめき鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 280,
+      "name": "あいの風とやま鉄道線",
+      "operator": "あいの風とやま鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 281,
+      "name": "IRいしかわ鉄道線",
+      "operator": "IRいしかわ鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 282,
+      "name": "北陸線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 283,
+      "name": "本四備讃線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 284,
+      "name": "木次線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 285,
+      "name": "和歌山線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#ed6d46",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 286,
+      "name": "狭山線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 287,
+      "name": "国分寺線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 288,
+      "name": "山口線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 289,
+      "name": "新宿線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 290,
+      "name": "西武園線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 291,
+      "name": "西武秩父線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 292,
+      "name": "西武有楽町線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 293,
+      "name": "多摩湖線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 294,
+      "name": "多摩川線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 295,
+      "name": "池袋線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 296,
+      "name": "拝島線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 297,
+      "name": "豊島線",
+      "operator": "西武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 298,
+      "name": "青い森鉄道線",
+      "operator": "青い森鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 299,
+      "name": "静岡清水線",
+      "operator": "静岡鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 300,
+      "name": "南北線",
+      "operator": "仙台市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 301,
+      "name": "1号線",
+      "operator": "千葉都市モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 302,
+      "name": "2号線",
+      "operator": "千葉都市モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 303,
+      "name": "いずみ野線",
+      "operator": "相模鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 304,
+      "name": "本線",
+      "operator": "相模鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 305,
+      "name": "流山線",
+      "operator": "流鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 306,
+      "name": "多摩都市モノレール線",
+      "operator": "多摩都市モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 307,
+      "name": "井川線",
+      "operator": "大井川鐵道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 308,
+      "name": "大井川本線",
+      "operator": "大井川鐵道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 309,
+      "name": "国際文化公園都市モノレール線（彩都線）",
+      "operator": "大阪モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 310,
+      "name": "大阪モノレール線",
+      "operator": "大阪モノレール",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 311,
+      "name": "1号線(御堂筋線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 312,
+      "name": "2号線(谷町線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 313,
+      "name": "3号線(四つ橋線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 314,
+      "name": "4号線(中央線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 315,
+      "name": "5号線(千日前線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 316,
+      "name": "6号線(堺筋線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 317,
+      "name": "7号線(長堀鶴見緑地線)",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 318,
+      "name": "南港ポートタウン線",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 319,
+      "name": "泉北高速鉄道線",
+      "operator": "泉北高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 320,
+      "name": "大山鋼索線",
+      "operator": "大山観光電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 321,
+      "name": "樽見線",
+      "operator": "樽見鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 322,
+      "name": "天橋立鋼索鉄道",
+      "operator": "丹後海陸交通",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 323,
+      "name": "智頭線",
+      "operator": "智頭急行",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 324,
+      "name": "筑波山鋼索鉄道線",
+      "operator": "筑波観光鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 325,
+      "name": "筑豊電気鉄道線",
+      "operator": "筑豊電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 326,
+      "name": "秩父本線",
+      "operator": "秩父鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 327,
+      "name": "銚子電気鉄道線",
+      "operator": "銚子電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 328,
+      "name": "蛍茶屋支線",
+      "operator": "長崎電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 329,
+      "name": "桜町支線",
+      "operator": "長崎電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 330,
+      "name": "赤迫支線",
+      "operator": "長崎電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 331,
+      "name": "大浦支線",
+      "operator": "長崎電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 332,
+      "name": "本線",
+      "operator": "長崎電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 333,
+      "name": "長野線",
+      "operator": "長野電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 334,
+      "name": "越美南線",
+      "operator": "長良川鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 335,
+      "name": "津軽鉄道線",
+      "operator": "津軽鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 336,
+      "name": "天竜浜名湖線",
+      "operator": "天竜浜名湖鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 337,
+      "name": "阿佐線",
+      "operator": "土佐くろしお鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 338,
+      "name": "宿毛線",
+      "operator": "土佐くろしお鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 339,
+      "name": "中村線",
+      "operator": "土佐くろしお鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 340,
+      "name": "伊野線",
+      "operator": "とさでん交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 341,
+      "name": "後免線",
+      "operator": "とさでん交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 342,
+      "name": "桟橋線",
+      "operator": "とさでん交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 343,
+      "name": "駅前線",
+      "operator": "とさでん交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 344,
+      "name": "島原鉄道線",
+      "operator": "島原鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 345,
+      "name": "城北線",
+      "operator": "東海交通事業",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 346,
+      "name": "関西線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 347,
+      "name": "紀勢線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 348,
+      "name": "御殿場線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 349,
+      "name": "高山線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 350,
+      "name": "参宮線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 351,
+      "name": "身延線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 352,
+      "name": "太多線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 353,
+      "name": "中央線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 354,
+      "name": "東海道新幹線",
+      "operator": "東海旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 355,
+      "name": "東海道線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 356,
+      "name": "飯田線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 357,
+      "name": "武豊線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 358,
+      "name": "名松線",
+      "operator": "東海旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 359,
+      "name": "東京モノレール羽田線",
+      "operator": "東京モノレール",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 360,
+      "name": "こどもの国線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 361,
+      "name": "世田谷線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 362,
+      "name": "大井町線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 363,
+      "name": "池上線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 364,
+      "name": "田園都市線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 365,
+      "name": "東横線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 366,
+      "name": "東急多摩川線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 367,
+      "name": "目黒線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 368,
+      "name": "2号線日比谷線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 369,
+      "name": "3号線銀座線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 370,
+      "name": "4号線丸ノ内線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 371,
+      "name": "4号線丸ノ内線分岐線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 372,
+      "name": "5号線東西線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 373,
+      "name": "7号線南北線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 374,
+      "name": "8号線有楽町線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 375,
+      "name": "13号線副都心線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 376,
+      "name": "9号線千代田線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 377,
+      "name": "11号線半蔵門線",
+      "operator": "東京地下鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 378,
+      "name": "1号線浅草線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 379,
+      "name": "6号線三田線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 380,
+      "name": "10号線新宿線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 381,
+      "name": "12号線大江戸線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 382,
+      "name": "荒川線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 383,
+      "name": "上野懸垂線",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 384,
+      "name": "りんかい線",
+      "operator": "東京臨海高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 385,
+      "name": "伊東線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 386,
+      "name": "烏山線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 387,
+      "name": "羽越線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 388,
+      "name": "越後線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 389,
+      "name": "奥羽線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 390,
+      "name": "横須賀線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#007ac0",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 391,
+      "name": "横浜線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#80c241",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 392,
+      "name": "花輪線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 393,
+      "name": "外房線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 394,
+      "name": "気仙沼線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 395,
+      "name": "久留里線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 396,
+      "name": "京葉線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#c9252f",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 397,
+      "name": "五日市線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 398,
+      "name": "五能線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 399,
+      "name": "吾妻線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 400,
+      "name": "高崎線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 401,
+      "name": "根岸線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#00b2e5",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 402,
+      "name": "左沢線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 403,
+      "name": "山手線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#80c241",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 404,
+      "name": "山田線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 405,
+      "name": "鹿島線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 406,
+      "name": "篠ノ井線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 407,
+      "name": "小海線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 408,
+      "name": "上越新幹線",
+      "operator": "東日本旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 409,
+      "name": "上越線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 410,
+      "name": "常磐線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 411,
+      "name": "信越線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 412,
+      "name": "北しなの線",
+      "operator": "しなの鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 413,
+      "name": "水郡線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 414,
+      "name": "水戸線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 415,
+      "name": "成田線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 416,
+      "name": "青梅線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 417,
+      "name": "石巻線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 418,
+      "name": "赤羽線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 419,
+      "name": "仙山線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 420,
+      "name": "仙石線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 421,
+      "name": "川越線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#00ac9a",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 422,
+      "name": "相模線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 423,
+      "name": "総武線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 424,
+      "name": "大糸線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 425,
+      "name": "大船渡線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 426,
+      "name": "大湊線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 427,
+      "name": "只見線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 428,
+      "name": "男鹿線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 429,
+      "name": "中央線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 430,
+      "name": "津軽線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 431,
+      "name": "鶴見線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#ffd400",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 432,
+      "name": "田沢湖線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 433,
+      "name": "東海道線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 434,
+      "name": "東金線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 435,
+      "name": "東北新幹線",
+      "operator": "東日本旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 436,
+      "name": "東北線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 437,
+      "name": "内房線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 438,
+      "name": "南武線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#ffd400",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 439,
+      "name": "日光線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 440,
+      "name": "白新線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 441,
+      "name": "八戸線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 442,
+      "name": "八高線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 443,
+      "name": "飯山線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 444,
+      "name": "磐越西線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 445,
+      "name": "磐越東線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 446,
+      "name": "武蔵野線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#f15a22",
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 447,
+      "name": "米坂線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 448,
+      "name": "北上線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 449,
+      "name": "北陸新幹線",
+      "operator": "東日本旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 450,
+      "name": "弥彦線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 451,
+      "name": "陸羽西線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 452,
+      "name": "陸羽東線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 453,
+      "name": "両毛線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 454,
+      "name": "伊勢崎線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 455,
+      "name": "宇都宮線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 456,
+      "name": "越生線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 457,
+      "name": "鬼怒川線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 458,
+      "name": "亀戸線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 459,
+      "name": "桐生線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 460,
+      "name": "佐野線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 461,
+      "name": "小泉線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 462,
+      "name": "大師線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 463,
+      "name": "東上本線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 464,
+      "name": "日光線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 465,
+      "name": "野田線",
+      "operator": "東武鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 466,
+      "name": "東葉高速線",
+      "operator": "東葉高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 467,
+      "name": "高森線",
+      "operator": "南阿蘇鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 468,
+      "name": "加太線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 469,
+      "name": "空港線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 470,
+      "name": "鋼索線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 471,
+      "name": "高師浜線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 472,
+      "name": "高野線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 473,
+      "name": "多奈川線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 474,
+      "name": "南海本線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 475,
+      "name": "和歌山港線",
+      "operator": "南海電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 476,
+      "name": "日生線",
+      "operator": "能勢電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 477,
+      "name": "鋼索線",
+      "operator": "能勢電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 478,
+      "name": "妙見線",
+      "operator": "能勢電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 479,
+      "name": "大森線",
+      "operator": "函館市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 480,
+      "name": "湯の川線",
+      "operator": "函館市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 481,
+      "name": "宝来・谷地頭線",
+      "operator": "函館市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 482,
+      "name": "本線",
+      "operator": "函館市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 483,
+      "name": "鋼索線",
+      "operator": "箱根登山鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 484,
+      "name": "鉄道線",
+      "operator": "箱根登山鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 485,
+      "name": "帆柱ケーブル線",
+      "operator": "皿倉登山鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 486,
+      "name": "比叡山鉄道線",
+      "operator": "比叡山鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 487,
+      "name": "肥薩おれんじ鉄道線",
+      "operator": "肥薩おれんじ鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 488,
+      "name": "安野屋線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 489,
+      "name": "呉羽線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 490,
+      "name": "支線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 491,
+      "name": "上滝線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 492,
+      "name": "不二越線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 493,
+      "name": "本線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 494,
+      "name": "立山線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 495,
+      "name": "河口湖線",
+      "operator": "富士山麓電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 496,
+      "name": "大月線",
+      "operator": "富士山麓電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 497,
+      "name": "ディズニーリゾートライン",
+      "operator": "舞浜リゾートライン",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 498,
+      "name": "福武線",
+      "operator": "福井鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 499,
+      "name": "1号線(空港線)",
+      "operator": "福岡市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 500,
+      "name": "2号線(箱崎線)",
+      "operator": "福岡市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 501,
+      "name": "3号線(七隈線)",
+      "operator": "福岡市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 502,
+      "name": "飯坂線",
+      "operator": "福島交通",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 503,
+      "name": "伊田線",
+      "operator": "平成筑豊鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 504,
+      "name": "糸田線",
+      "operator": "平成筑豊鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 505,
+      "name": "田川線",
+      "operator": "平成筑豊鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 506,
+      "name": "渥美線",
+      "operator": "豊橋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 507,
+      "name": "東田本線",
+      "operator": "豊橋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 508,
+      "name": "ほくほく線",
+      "operator": "北越急行",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 509,
+      "name": "海峡線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 510,
+      "name": "釧網線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 511,
+      "name": "道南いさりび鉄道線",
+      "operator": "道南いさりび鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 512,
+      "name": "根室線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 513,
+      "name": "札沼線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 514,
+      "name": "室蘭線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 515,
+      "name": "宗谷線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 516,
+      "name": "石勝線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 517,
+      "name": "石北線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 518,
+      "name": "千歳線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 519,
+      "name": "日高線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 520,
+      "name": "函館線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 521,
+      "name": "富良野線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 522,
+      "name": "留萌線",
+      "operator": "北海道旅客鉄道",
+      "category": "2",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 523,
+      "name": "宮津線",
+      "operator": "WILLER　TRAINS",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 524,
+      "name": "宮福線",
+      "operator": "WILLER　TRAINS",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 525,
+      "name": "小倉線",
+      "operator": "北九州高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 526,
+      "name": "北条線",
+      "operator": "北条鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 527,
+      "name": "北神線",
+      "operator": "神戸市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 528,
+      "name": "北総線",
+      "operator": "北総鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 529,
+      "name": "南北線",
+      "operator": "北大阪急行電鉄",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 530,
+      "name": "石川線",
+      "operator": "北陸鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 531,
+      "name": "浅野川線",
+      "operator": "北陸鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 532,
+      "name": "高岡軌道線",
+      "operator": "万葉線",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 533,
+      "name": "新湊港線",
+      "operator": "万葉線",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 534,
+      "name": "ガイドウェイバス志段味線",
+      "operator": "名古屋ガイドウェイバス",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 535,
+      "name": "1号線東山線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 536,
+      "name": "2号線名港線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 537,
+      "name": "2号線名城線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 538,
+      "name": "3号線鶴舞線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 539,
+      "name": "4号線名城線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 540,
+      "name": "6号線桜通線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 541,
+      "name": "上飯田線",
+      "operator": "名古屋市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 542,
+      "name": "羽島線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 543,
+      "name": "河和線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 544,
+      "name": "各務原線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 545,
+      "name": "蒲郡線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 546,
+      "name": "空港線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 547,
+      "name": "犬山線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 548,
+      "name": "広見線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 549,
+      "name": "三河線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 550,
+      "name": "小牧線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 551,
+      "name": "常滑線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 552,
+      "name": "瀬戸線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 553,
+      "name": "西尾線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 554,
+      "name": "知多新線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 555,
+      "name": "築港線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 556,
+      "name": "竹鼻線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 557,
+      "name": "津島線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 558,
+      "name": "尾西線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 559,
+      "name": "豊川線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 560,
+      "name": "豊田線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 561,
+      "name": "名古屋本線",
+      "operator": "名古屋鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 562,
+      "name": "西名古屋港線",
+      "operator": "名古屋臨海高速鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 563,
+      "name": "明知線",
+      "operator": "明知鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 564,
+      "name": "会津鬼怒川線",
+      "operator": "野岩鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 565,
+      "name": "鳥海山ろく線",
+      "operator": "由利高原鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 566,
+      "name": "鋼索線",
+      "operator": "立山黒部貫光",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 567,
+      "name": "無軌条電車線",
+      "operator": "立山黒部貫光",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 568,
+      "name": "六甲ケーブル線",
+      "operator": "六甲山観光",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 569,
+      "name": "貴志川線",
+      "operator": "和歌山電鐵",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 570,
+      "name": "東京臨海新交通臨海線",
+      "operator": "ゆりかもめ",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 571,
+      "name": "けいはんな線",
+      "operator": "近畿日本鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 572,
+      "name": "ポートアイランド線",
+      "operator": "神戸新交通",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 573,
+      "name": "富山港線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 574,
+      "name": "仙台空港線",
+      "operator": "仙台空港鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 575,
+      "name": "8号線（今里筋線）",
+      "operator": "大阪市高速電気軌道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 576,
+      "name": "中之島線",
+      "operator": "京阪電気鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 577,
+      "name": "富山都心線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 578,
+      "name": "門司港レトロ観光線",
+      "operator": "平成筑豊鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 579,
+      "name": "4号線",
+      "operator": "横浜市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 580,
+      "name": "日暮里・舎人ライナー",
+      "operator": "東京都",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 581,
+      "name": "おおさか東線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "color": "#4066b0",
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 582,
+      "name": "湊線",
+      "operator": "ひたちなか海浜鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 583,
+      "name": "成田空港線",
+      "operator": "京成電鉄",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 584,
+      "name": "養老線",
+      "operator": "養老鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 585,
+      "name": "別府ラクテンチケーブル線",
+      "operator": "ラクテンチ",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 586,
+      "name": "伊賀線",
+      "operator": "伊賀鉄道",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 587,
+      "name": "青函トンネル竜飛斜坑線",
+      "operator": "一般財団法人青函トンネル記念館",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 588,
+      "name": "北陸新幹線",
+      "operator": "西日本旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 589,
+      "name": "富山駅南北接続線",
+      "operator": "富山地方鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 590,
+      "name": "東西線",
+      "operator": "仙台市",
+      "category": "3",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 591,
+      "name": "都心線",
+      "operator": "一般社団法人札幌市交通事業振興公社",
+      "category": "5",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 592,
+      "name": "北海道新幹線",
+      "operator": "北海道旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 593,
+      "name": "相鉄新横浜線",
+      "operator": "相模鉄道",
+      "category": "4",
+      "color": "#7e8994",
+      "reference": null
+    },
+    {
+      "id": 594,
+      "name": "西九州新幹線",
+      "operator": "九州旅客鉄道",
+      "category": "1",
+      "color": "#306cb2",
+      "reference": null
+    },
+    {
+      "id": 595,
+      "name": "山手線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JY",
+      "color": "#80c241",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 596,
+      "name": "京浜東北線・根岸線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JK",
+      "color": "#00b2e5",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 597,
+      "name": "上野東京ライン",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JU / JT",
+      "color": "#f68b1e",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 598,
+      "name": "中央線快速",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JC",
+      "color": "#f15a22",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 599,
+      "name": "中央・総武線各駅停車",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JB",
+      "color": "#ffd400",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 600,
+      "name": "埼京線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JA",
+      "color": "#00ac9a",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 601,
+      "name": "横須賀線",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JO",
+      "color": "#007ac0",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 602,
+      "name": "総武線快速",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "code": "JO",
+      "color": "#007ac0",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jreast.co.jp/map/"
+    },
+    {
+      "id": 603,
+      "name": "JR京都線・琵琶湖線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "code": "JR-A",
+      "color": "#0072bc",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 604,
+      "name": "JR神戸線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "code": "JR-A",
+      "color": "#0072bc",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jr-odekake.net/route/"
+    },
+    {
+      "id": 605,
+      "name": "JR宝塚線",
+      "operator": "西日本旅客鉄道",
+      "category": "2",
+      "code": "JR-G",
+      "color": "#ffba00",
+      "source": "jr-east",
+      "service": true,
+      "reference": "https://www.jr-odekake.net/route/"
+    }
+  ]
+}

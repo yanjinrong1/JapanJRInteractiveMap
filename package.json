@@ -1,17 +1,17 @@
 {
-  "name": "china-rail-map",
+  "name": "japan-rail-map",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "node scripts/snapshot-history.mjs index && vite build && node scripts/package-route-assets.mjs",
+    "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test",
     "data:update": "python scripts/update-timetable.py && node scripts/fill-timetable-routes.mjs",
     "data:route": "python scripts/build-osm-inferred-routes.py",
     "test:routing": "python -m unittest discover -s scripts/railway -p \"test_*.py\"",
-    "deploy:pages": "npm run build && npx --yes wrangler@4 pages deploy dist --project-name=china-interactive-rail-map --branch=main"
+    "data:japan": "python3 scripts/build-japan-network.py"
   },
   "dependencies": {
     "leaflet": "1.9.4",
