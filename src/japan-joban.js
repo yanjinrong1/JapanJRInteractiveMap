@@ -88,6 +88,22 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
   block.b=project(target);
   if(name==='ueno'||name==='nippori')block.a=project(lanes.get(595)[nearest(section,point)]);
   if(name==='nippori')block.b=keiseiTarget;
+  if(name==='shinagawa'){
+   const station=project(shinagawa);
+   const stationIndex=nearest(section,shinagawa);
+   let above=spine[nearest(section,[shinagawa[0]+.0007,shinagawa[1]])];
+   let below=spine[nearest(section,[shinagawa[0]-.0007,shinagawa[1]])];
+   if(Math.hypot(below.x-above.x,below.y-above.y)<.001){
+    above=spine[Math.max(0,stationIndex-2)];
+    below=spine[Math.min(spine.length-1,stationIndex+2)];
+   }
+   const dx=below.x-above.x,dy=below.y-above.y,length=Math.hypot(dx,dy)||1;
+   const normal={x:-dy/length,y:dx/length};
+   for(const side of ['a','b']){
+    const distance=(block[side].x-station.x)*normal.x+(block[side].y-station.y)*normal.y;
+    block[side]={x:station.x+normal.x*distance,y:station.y+normal.y*distance};
+   }
+  }
   block.distance=Math.hypot(block.b.x-block.a.x,block.b.y-block.a.y);
  }
  const fragments=[];
