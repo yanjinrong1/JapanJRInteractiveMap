@@ -16,3 +16,36 @@
 .dark-map .jp-diagram-map{background:#101923}
 .jp-diagram-label{font:600 12px/16px system-ui,sans-serif;white-space:nowrap;color:#1f3442;text-shadow:1px 0 #f3f6f7,-1px 0 #f3f6f7,0 1px #f3f6f7,0 -1px #f3f6f7}
 .dark-map .jp-diagram-label{color:#f5f8fa;text-shadow:1px 0 #101923,-1px 0 #101923,0 1px #101923,0 -1px #101923}
+
+.jp-zoom-level {
+ display:grid;
+ place-items:center;
+ width:100%;
+ aspect-ratio:1;
+ box-sizing:border-box;
+ border-bottom:1px solid var(--control-border);
+}
+.jp-zoom-lens {
+ position:relative;
+ display:grid;
+ place-items:center;
+ width:23px;
+ height:23px;
+ box-sizing:border-box;
+ border:1.5px solid currentColor;
+ border-radius:50%;
+ font:650 11px/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ transform:translate(-1.5px,-1.5px);
+}
+.jp-zoom-lens::after {
+ content:"";
+ position:absolute;
+ width:7px;
+ height:1.5px;
+ right:-5px;
+ bottom:-2px;
+ border-radius:1px;
+ background:currentColor;
+ transform:rotate(45deg);
+}
