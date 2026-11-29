@@ -177,7 +177,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
    const tokyoBlock=showingDiagram()&&network.stations[id].name==='東京'&&isTokyoJr(group)&&span?.a;
-   if(tokyoBlock)diameter=Math.max(diameter,(span.distance+weight*1.1)*.65);
+   if(tokyoBlock)diameter=Math.max(diameter,(span.distance+weight*1.1)*.50);
    let symbolSpan=span;
    if(interchange && !span?.a){
     const center=span?.point || project(platformPoint(group));

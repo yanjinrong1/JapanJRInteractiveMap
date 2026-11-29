@@ -5,7 +5,7 @@ export function alignTokyoPlatform(byLine,gap,project,unproject){
  const center=project(tokyoPlatform),south=project([35.6801,139.7666]);
  const dx=south.x-center.x,dy=south.y-center.y,length=Math.hypot(dx,dy);
  const nx=-dy/length,ny=dx/length;
- const slots=new Map([[598,2.5],[597,1.5],[596,.5],[595,-.5],[354,-1.5],[435,-1.5],[601,-2.5],[602,-2.5]]);
+ const slots=new Map([[598,2.5],[601,1.5],[602,1.5],[597,.5],[596,-.5],[595,-1.5],[354,-2.5],[435,-2.5]]);
  for(const [line,slot]of slots){
   for(const path of byLine.get(line)||[]){
    const points=path.map(project);

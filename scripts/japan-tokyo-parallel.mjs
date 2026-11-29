@@ -11,7 +11,7 @@ export function parallelTokyoApproach(routes) {
  const baseline=reference.slice(Math.min(ti,si),Math.max(ti,si)+1).map(p=>p.slice(0,2));
  if(ti>si)baseline.reverse();
  const station=baseline[0];
- const slots=new Map([[598,2.5],[597,1.5],[596,.5],[595,-.5],[354,-1.5],[435,-1.5],[601,-2.5],[602,-2.5]]);
+ const slots=new Map([[598,2.5],[601,1.5],[602,1.5],[597,.5],[596,-.5],[595,-1.5],[354,-2.5],[435,-2.5]]);
  for(const route of routes){
   const slot=slots.get(route[0]);
   if(slot===undefined)continue;
