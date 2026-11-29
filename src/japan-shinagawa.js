@@ -1,3 +1,15 @@
+function transition(a,b,from,to){
+ const length=Math.hypot(b.x-a.x,b.y-a.y);
+ const fromLength=Math.hypot(from.x,from.y)||1,toLength=Math.hypot(to.x,to.y)||1;
+ const c={x:a.x+from.x/fromLength*length/3,y:a.y+from.y/fromLength*length/3};
+ const d={x:b.x-to.x/toLength*length/3,y:b.y-to.y/toLength*length/3};
+ const count=Math.max(8,Math.ceil(length/3));
+ return Array.from({length:count+1},(_,i)=>{
+  const t=i/count,u=1-t;
+  return {x:u*u*u*a.x+3*u*u*t*c.x+3*u*t*t*d.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c.y+3*u*t*t*d.y+t*t*t*b.y};
+ });
+}
+const direction=(a,b)=>({x:b.x-a.x,y:b.y-a.y});
 const lineOrder=[72,601,597,596,595,354];
 export function alignShinagawa(byLine,gap,project,unproject){
  const station=[35.62768,139.737982];
@@ -43,13 +55,16 @@ export function alignShinagawa(byLine,gap,project,unproject){
    });
    if(lane.length<2)continue;
    const endpointNorth=points[north],endpointSouth=points[south];
-   // Blend at corridor boundaries, keeping the station and crossing deterministic.
-   for(const p of lane){
-    const top=Math.max(0,Math.min(1,(p.lat-35.6335)/.003));
-    const bottom=line===72?Math.max(0,Math.min(1,(35.6233-p.lat)/.00086)):Math.max(0,Math.min(1,(35.619-p.lat)/.002));
-    if(top){p.x=p.x*(1-top)+endpointNorth.x*top;p.y=p.y*(1-top)+endpointNorth.y*top;}
-    if(bottom){p.x=p.x*(1-bottom)+endpointSouth.x*bottom;p.y=p.y*(1-bottom)+endpointSouth.y*bottom;}
-   }
+   const topEnd=lane.findIndex(p=>p.lat<=35.6335);
+   const bottomStart=lane.findIndex(p=>p.lat<=(line===72?35.6245:35.6195));
+   if(topEnd<1||bottomStart<=topEnd||bottomStart>=lane.length-1)continue;
+   const step=forward?1:-1;
+   const beforeNorth=points[Math.max(0,Math.min(points.length-1,north-step))];
+   const afterSouth=points[Math.max(0,Math.min(points.length-1,south+step))];
+   const top=transition(endpointNorth,lane[topEnd],direction(beforeNorth,endpointNorth),direction(lane[topEnd],lane[topEnd+1]));
+   const bottom=transition(lane[bottomStart],endpointSouth,direction(lane[bottomStart-1],lane[bottomStart]),direction(endpointSouth,afterSouth));
+   lane.splice(bottomStart,lane.length-bottomStart,...bottom);
+   lane.splice(0,topEnd+1,...top);
    if(line===72)kita={point:endpointSouth};
    const replacement=lane.map(unproject);
    if(!forward)replacement.reverse();
