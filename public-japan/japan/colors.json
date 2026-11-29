@@ -4521,10 +4521,10 @@
       "name": "常磐線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "code": "",
-      "symbol": "rail",
-      "color": "#3333ff",
-      "diagramColor": "#3333ff",
+      "code": "JJ",
+      "symbol": "square",
+      "color": "#00b261",
+      "diagramColor": "#00b261",
       "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
