@@ -150,13 +150,15 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
    L.marker(item.anchor,{icon:L.divIcon({className:'jp-route-label',html:item.html.cloneNode(true),iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(layer);
    taken.push([p.x-width/2-18,p.y-width/2-18,p.x+width/2+18,p.y+width/2+18]);
   }
+  const anchors=visible.map(item=>map.latLngToContainerPoint(item.anchor));
   const candidates=routeCandidates(byLine.get(id), map, size, width, tolerance);
   let placed = visible.length>0;
   for (const {x, y, angle, saved} of candidates) {
+   if(anchors.some(p=>Math.hypot(p.x-x,p.y-y)<650))continue;
    const cos = Math.cos(angle), sin = Math.sin(angle);
    const halfX = (Math.abs(cos) * width + Math.abs(sin) * height) / 2;
    const halfY = (Math.abs(sin) * width + Math.abs(cos) * height) / 2;
-   for (const sign of [-1, 1]) {
+   for (const sign of [-1]) {
     const offset = saved ? 0 : sign * (height / 2 + (detailed ? 4 : 3));
     const cx = x - sin * offset, cy = y + cos * offset;
     const box = [cx-halfX-padding, cy-halfY-padding, cx+halfX+padding, cy+halfY+padding];
@@ -178,14 +180,16 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
      const reverse=(after.x-before.x)*Math.cos(angle)+(after.y-before.y)*Math.sin(angle)<0?-1:1;
      const letters=Array.from(name),advance=nameWidth/letters.length;
      title.textContent='';
-     title.style.cssText='position:relative;display:inline-block;width:'+nameWidth+'px;height:20px';
+     title.style.cssText='position:absolute;left:0;top:0;width:'+width+'px;height:20px';
      const badge=html.querySelector('b');
      if(badge){
       const d=Math.max(0,Math.min(path.at(-1).length,distance+(-width/2+12)*reverse));
       const p=atDistance(path,d),a=atDistance(path,Math.max(0,d-3)),b=atDistance(path,Math.min(path.at(-1).length,d+3));
       let tangent=Math.atan2(b.y-a.y,b.x-a.x);
       if(Math.cos(tangent)<0)tangent+=Math.PI;
-      const dx=p.x-x,dy=p.y-y;
+      // Follow the normal at this point, including on a bend.
+      const normalX=-Math.sin(tangent),normalY=Math.cos(tangent);
+      const dx=p.x+normalX*offset-cx,dy=p.y+normalY*offset-cy;
       badge.style.cssText='position:absolute;left:'+(width/2+dx*Math.cos(angle)+dy*Math.sin(angle))+'px;top:'+(10-dx*Math.sin(angle)+dy*Math.cos(angle))+'px;transform:translate(-50%,-50%) rotate('+(tangent-angle)+'rad)';
      }
      letters.forEach((letter,i)=>{
@@ -193,13 +197,16 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
       const p=atDistance(path,d),a=atDistance(path,Math.max(0,d-3)),b=atDistance(path,Math.min(path.at(-1).length,d+3));
       let tangent=Math.atan2(b.y-a.y,b.x-a.x);
       if(Math.cos(tangent)<0)tangent+=Math.PI;
-      const dx=p.x-x,dy=p.y-y;
+      // Follow the normal at this point, including on a bend.
+      const normalX=-Math.sin(tangent),normalY=Math.cos(tangent);
+      const dx=p.x+normalX*offset-cx,dy=p.y+normalY*offset-cy;
       const glyph=document.createElement('span');
       glyph.textContent=letter;
-      glyph.style.cssText='position:absolute;left:'+(nameWidth/2+dx*Math.cos(angle)+dy*Math.sin(angle))+'px;top:'+(2-dx*Math.sin(angle)+dy*Math.cos(angle))+'px;transform:translateX(-50%) rotate('+(tangent-angle)+'rad)';
+      glyph.style.cssText='position:absolute;left:'+(width/2+dx*Math.cos(angle)+dy*Math.sin(angle))+'px;top:'+(2-dx*Math.sin(angle)+dy*Math.cos(angle))+'px;transform:translateX(-50%) rotate('+(tangent-angle)+'rad)';
       title.append(glyph);
      });
     }
+    anchors.push({x:cx,y:cy});
     stored.push({anchor:map.containerPointToLatLng([cx,cy]),html:html.cloneNode(true)});
     anchoredLabels.set(cacheKey,stored.slice(-160));
     const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
