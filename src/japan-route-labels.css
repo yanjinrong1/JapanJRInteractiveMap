@@ -1,0 +1,61 @@
+.jp-route-label {
+ pointer-events:none;
+}
+.jp-route-label-content {
+ --label-ink:#223440;
+ --label-halo:#f7fafb;
+ position:absolute;
+ display:flex;
+ gap:4px;
+ align-items:center;
+ justify-content:center;
+ color:var(--label-ink);
+ white-space:nowrap;
+ font:650 12px/16px system-ui,sans-serif;
+ text-shadow:1px 1px 1px var(--label-halo),-1px -1px 1px var(--label-halo),
+             -1px 1px 1px var(--label-halo),1px -1px 1px var(--label-halo);
+}
+.dark-map .jp-route-label-content {
+ --label-ink:#f5f8fa;
+ --label-halo:#101923;
+}
+.jp-route-badge {
+ display:inline-grid;
+ place-items:center;
+ min-width:20px;
+ height:20px;
+ box-sizing:border-box;
+ border:3px solid var(--route-color);
+ border-radius:3px;
+ padding:0 1px;
+ background:#fff;
+ color:#17232a;
+ font:800 10px/1 system-ui,sans-serif;
+ text-shadow:none;
+ box-shadow:0 0 0 1px var(--label-halo);
+}
+.jp-route-ring {border-radius:50%}
+.jp-route-unlettered::after {
+ content:'';
+ width:9px;
+ height:9px;
+ box-sizing:border-box;
+ border-inline:2px solid var(--route-color);
+ background:repeating-linear-gradient(to bottom,transparent 0 2px,var(--route-color) 2px 4px);
+}
+.jp-route-badge.jp-route-image {
+ display:block;
+ min-width:20px;
+ border:0;
+ padding:0;
+ background:none;
+ box-shadow:none;
+ font-size:0;
+ line-height:0;
+}
+.jp-route-image::after {display:none}
+.jp-route-image img {
+ display:block;
+ max-width:none;
+ object-fit:contain;
+}

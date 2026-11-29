@@ -9,7 +9,6 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'public-japan/japan'
 TARGET = ROOT / 'data/gtfs/japan-rail-geography.zip'
-FALLBACK_COLORS = ('#7762b0','#26a597','#b26961','#4086b3','#ad733c','#a55485','#55884f','#766942')
 N02_URL = 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html'
 
 
@@ -34,8 +33,7 @@ def table(archive, name, columns, rows):
 def main():
     network = read('network.json')
     diagram = read('diagram.json')
-    source_colors = {row['id']: row['color'] for row in read('colors.json')['lines']}
-    source_colors.update({354: '#246bb4', 435: '#15a38a', 408: '#6d79bd', 449: '#385d92', 588: '#385d92'})
+    identities = {line['id']: line for line in read('colors.json')['lines']}
     by_line = {}
     for line, _, _, points in diagram['routes']:
         by_line.setdefault(line, []).append(points)
@@ -48,15 +46,6 @@ def main():
             shape = f'{route_id(line)}-shape-{i}'
             shapes.append((route_id(line), shape))
             shape_rows.extend((shape, lat, lng, seq) for seq, (lat, lng, _) in enumerate(path, 1))
-
-    def route_color(line):
-        color = source_colors[line['id']]
-        if color == '#7e8994':
-            value = 0
-            for char in line['operator'] + ':' + line['name']:
-                value = (value * 31 + ord(char)) & 0xffffffff
-            color = FALLBACK_COLORS[value % len(FALLBACK_COLORS)]
-        return color.lstrip('#').upper()
 
     def route_type(line):
         if ('地下鉄' in line['operator'] or line['operator'] in {
@@ -78,8 +67,8 @@ def main():
         table(archive, 'agency.txt', ('agency_id','agency_name','agency_url','agency_timezone','agency_lang'),
               ((identifier, operator, N02_URL, 'Asia/Tokyo', 'ja') for operator, identifier in operators.items()))
         table(archive, 'routes.txt', ('route_id','agency_id','route_short_name','route_long_name','route_type','route_color'),
-              ((route_id(line['id']), operators[line['operator']], line.get('code',''), line['name'],
-                route_type(line), route_color(line)) for line in lines))
+              ((route_id(line['id']), operators[line['operator']], identities[line['id']]['code'], line['name'],
+                route_type(line), identities[line['id']]['diagramColor'].lstrip('#').upper()) for line in lines))
         table(archive, 'stops.txt', ('stop_id','stop_name','stop_lat','stop_lon'),
               ((station['id'],station['name'],station['lat'],station['lng']) for station in network['stations']))
         table(archive, 'shapes.txt', ('shape_id','shape_pt_lat','shape_pt_lon','shape_pt_sequence'), shape_rows)

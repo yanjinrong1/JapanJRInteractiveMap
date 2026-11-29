@@ -1,8 +1,11 @@
+import {routeIdentity} from './japan-route-identity.js';
 import {lineColor} from './japan-colors.js';
 
 const palette = ['#7762b0','#26a597','#b26961','#4086b3','#ad733c','#a55485','#55884f','#766942'];
 
 export function diagramColor(line) {
+ const identity=routeIdentity(line);
+ if(identity.color) return identity.color;
  const highSpeed = {'東海道新幹線':'#246bb4','東北新幹線':'#15a38a','上越新幹線':'#6d79bd','北陸新幹線':'#385d92'};
  if (line.category === '1' && highSpeed[line.name]) return highSpeed[line.name];
  const known = lineColor(line);
@@ -48,7 +51,8 @@ export function selectJapanDiagram(index,bounds) {
 }
 
 export function diagramStationShapes(byLine, weight, project) {
- const pitch=24;
+ const scale=Math.max(1,weight/5);
+ const pitch=24*scale;
  const tracks=new Map();
  for(const [line,paths] of byLine){
   const cells=new Map();
@@ -75,7 +79,7 @@ export function diagramStationShapes(byLine, weight, project) {
   for(const line of serving){
    const cells=tracks.get(line);
    if(!cells)continue;
-   let nearest, distance=19;
+   let nearest, distance=19*scale;
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const {a,dx,dy,size} of cells.get((column+i)+':'+(row+j))||[]){
     const t=Math.max(0,Math.min(1,((target.x-a.x)*dx+(target.y-a.y)*dy)/size));
     const x=a.x+t*dx,y=a.y+t*dy;
@@ -88,7 +92,7 @@ export function diagramStationShapes(byLine, weight, project) {
   for(let i=0;i<stops.length;i++)for(let j=i+1;j<stops.length;j++){
    const a=stops[i],b=stops[j],distance=Math.hypot(a.x-b.x,a.y-b.y);
    const alignment=Math.abs(a.dx*b.dx+a.dy*b.dy)/(Math.hypot(a.dx,a.dy)*Math.hypot(b.dx,b.dy));
-   if(alignment>.94&&distance>=weight&&distance<=42&&(!best||distance>best.distance))best={a,b,distance};
+   if(alignment>.94&&distance>=weight&&distance<=42*scale&&(!best||distance>best.distance))best={a,b,distance};
   }
   return best || (stops.length ? {point:stops.sort((a,b)=>a.distance-b.distance)[0]} : undefined);
  };

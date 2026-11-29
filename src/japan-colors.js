@@ -1,3 +1,4 @@
+import {routeIdentity} from './japan-route-identity.js';
 // Display RGB values referenced to official passenger maps, not a claimed JR RGB standard.
 export const officialSources={
  east:'https://www.jreast.co.jp/map/',
@@ -14,6 +15,8 @@ export const colors={
  '湖西線':'#00a8e3','草津線':'#72bc4a','桜井線':'#a30b6b','和歌山線':'#ed6d46'
 };
 export function lineColor(line){
+ const identity=routeIdentity(line);
+ if(identity.color)return identity.color;
  if(line.color)return line.color;
  if(colors[line.name]&&/旅客鉄道/.test(line.operator))return colors[line.name];
  // N02 legal line names can span several passenger systems. Do not assign one official color.

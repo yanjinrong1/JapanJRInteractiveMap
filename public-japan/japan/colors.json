@@ -1,5 +1,5 @@
 {
-  "note": "HEX values are web display references to official passenger maps, not verified official RGB standards. Neutral gray marks unverified lines; Shinkansen uses reference blue.",
+  "note": "Passenger line identities and schematic display colors. Routes without an identified line code use a generic rail symbol.",
   "sources": {
     "east": "https://www.jreast.co.jp/map/",
     "west": "https://www.jr-odekake.net/route/",
@@ -11,7 +11,10 @@
       "name": "沖縄都市モノレール線",
       "operator": "沖縄都市モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -19,7 +22,10 @@
       "name": "いわて銀河鉄道線",
       "operator": "アイジーアールいわて銀河鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -27,7 +33,10 @@
       "name": "いすみ線",
       "operator": "いすみ鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -35,7 +44,10 @@
       "name": "三国芦原線",
       "operator": "えちぜん鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -43,7 +55,10 @@
       "name": "勝山永平寺線",
       "operator": "えちぜん鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -51,7 +66,10 @@
       "name": "湯前線",
       "operator": "くま川鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -59,7 +77,10 @@
       "name": "しなの鉄道線",
       "operator": "しなの鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -67,7 +88,10 @@
       "name": "広島短距離交通瀬野線",
       "operator": "スカイレールサービス",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -75,7 +99,10 @@
       "name": "七尾線",
       "operator": "のと鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -83,7 +110,10 @@
       "name": "わたらせ渓谷線",
       "operator": "わたらせ渓谷鐵道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -91,7 +121,10 @@
       "name": "阿佐東線",
       "operator": "阿佐海岸鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -99,7 +132,10 @@
       "name": "阿武隈急行線",
       "operator": "阿武隈急行",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -107,7 +143,10 @@
       "name": "愛知環状鉄道線",
       "operator": "愛知環状鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -115,7 +154,10 @@
       "name": "東部丘陵線",
       "operator": "愛知高速交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -123,7 +165,10 @@
       "name": "鞍馬山鋼索鉄道",
       "operator": "鞍馬寺",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -131,7 +176,10 @@
       "name": "伊勢線",
       "operator": "伊勢鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -139,7 +187,10 @@
       "name": "伊豆急行線",
       "operator": "伊豆急行",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -147,7 +198,10 @@
       "name": "十国鋼索線",
       "operator": "十国峠",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -155,7 +209,10 @@
       "name": "駿豆線",
       "operator": "伊豆箱根鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -163,7 +220,10 @@
       "name": "大雄山線",
       "operator": "伊豆箱根鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -171,7 +231,10 @@
       "name": "横河原線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -179,7 +242,10 @@
       "name": "花園線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -187,7 +253,10 @@
       "name": "郡中線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -195,7 +264,10 @@
       "name": "高浜線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -203,7 +275,10 @@
       "name": "城南線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -211,7 +286,10 @@
       "name": "連絡線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -219,7 +297,10 @@
       "name": "城北線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -227,7 +308,10 @@
       "name": "大手町線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -235,7 +319,10 @@
       "name": "本町線",
       "operator": "伊予鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -243,7 +330,10 @@
       "name": "井原線",
       "operator": "井原鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -251,7 +341,10 @@
       "name": "大社線",
       "operator": "一畑電車",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -259,7 +352,10 @@
       "name": "北松江線",
       "operator": "一畑電車",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -267,7 +363,10 @@
       "name": "鞍馬線",
       "operator": "叡山電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -275,7 +374,10 @@
       "name": "叡山本線",
       "operator": "叡山電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -283,7 +385,10 @@
       "name": "鉄道線",
       "operator": "遠州鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -291,7 +396,10 @@
       "name": "みなとみらい21線",
       "operator": "横浜高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -299,23 +407,32 @@
       "name": "1号線",
       "operator": "横浜市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "B",
+      "symbol": "ring",
+      "color": "#2f56a5",
+      "diagramColor": "#2f56a5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 37,
       "name": "3号線",
       "operator": "横浜市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "B",
+      "symbol": "ring",
+      "color": "#2f56a5",
+      "diagramColor": "#2f56a5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 38,
       "name": "金沢シーサイドライン",
       "operator": "横浜シーサイドライン",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -323,7 +440,10 @@
       "name": "清輝橋線",
       "operator": "岡山電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -331,7 +451,10 @@
       "name": "東山本線",
       "operator": "岡山電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -339,7 +462,10 @@
       "name": "会津線",
       "operator": "会津鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -347,7 +473,10 @@
       "name": "岳南線",
       "operator": "岳南電車",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -355,7 +484,10 @@
       "name": "甘木線",
       "operator": "甘木鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -363,7 +495,10 @@
       "name": "常総線",
       "operator": "関東鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -371,7 +506,10 @@
       "name": "竜ヶ崎線",
       "operator": "関東鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -379,7 +517,10 @@
       "name": "紀州鉄道線",
       "operator": "紀州鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -387,215 +528,296 @@
       "name": "井の頭線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "IN",
+      "symbol": "square",
+      "color": "#1a417b",
+      "diagramColor": "#1a417b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 48,
       "name": "京王線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 49,
       "name": "競馬場線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 50,
       "name": "高尾線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 51,
       "name": "相模原線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 52,
       "name": "動物園線",
       "operator": "京王電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 53,
       "name": "宇治線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KH",
+      "symbol": "square",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 54,
       "name": "鴨東線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KH",
+      "symbol": "square",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 55,
       "name": "京阪本線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KH",
+      "symbol": "square",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 56,
       "name": "京津線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OT",
+      "symbol": "square",
+      "color": "#aace24",
+      "diagramColor": "#aace24",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 57,
       "name": "交野線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KH",
+      "symbol": "square",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 58,
       "name": "鋼索線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 59,
       "name": "石山坂本線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OT",
+      "symbol": "square",
+      "color": "#70c8e0",
+      "diagramColor": "#70c8e0",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 60,
       "name": "押上線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 61,
       "name": "金町線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 62,
       "name": "千原線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 63,
       "name": "千葉線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 64,
       "name": "東成田線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 65,
       "name": "本線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#011a68",
+      "diagramColor": "#011a68",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 66,
       "name": "烏丸線",
       "operator": "京都市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "K",
+      "symbol": "ring",
+      "color": "#3cb371",
+      "diagramColor": "#3cb371",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
     },
     {
       "id": 67,
       "name": "東西線",
       "operator": "京都市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#ff4500",
+      "diagramColor": "#ff4500",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
     },
     {
       "id": 68,
       "name": "久里浜線",
       "operator": "京浜急行電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KK",
+      "symbol": "square",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 69,
       "name": "空港線",
       "operator": "京浜急行電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KK",
+      "symbol": "square",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 70,
       "name": "逗子線",
       "operator": "京浜急行電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KK",
+      "symbol": "square",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 71,
       "name": "大師線",
       "operator": "京浜急行電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KK",
+      "symbol": "square",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 72,
       "name": "本線",
       "operator": "京浜急行電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KK",
+      "symbol": "square",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 73,
       "name": "鋼索線",
       "operator": "京福電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -603,7 +825,10 @@
       "name": "北野線",
       "operator": "京福電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -611,7 +836,10 @@
       "name": "嵐山本線",
       "operator": "京福電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -619,7 +847,10 @@
       "name": "錦川清流線",
       "operator": "錦川鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -627,7 +858,10 @@
       "name": "橿原線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -635,7 +869,10 @@
       "name": "吉野線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -643,7 +880,10 @@
       "name": "京都線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -651,7 +891,10 @@
       "name": "御所線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -659,7 +902,10 @@
       "name": "山田線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -667,7 +913,10 @@
       "name": "志摩線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -675,7 +924,10 @@
       "name": "信貴線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -683,7 +935,10 @@
       "name": "生駒鋼索線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -691,7 +946,10 @@
       "name": "生駒線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -699,7 +957,10 @@
       "name": "西信貴鋼索線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -707,7 +968,10 @@
       "name": "大阪線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -715,7 +979,10 @@
       "name": "長野線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -723,7 +990,10 @@
       "name": "鳥羽線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -731,7 +1001,10 @@
       "name": "天理線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -739,7 +1012,10 @@
       "name": "田原本線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -747,7 +1023,10 @@
       "name": "湯の山線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -755,7 +1034,10 @@
       "name": "道明寺線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -763,15 +1045,21 @@
       "name": "奈良線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
-      "reference": "https://www.jreast.co.jp/map/"
+      "diagramColor": "#a55485",
+      "reference": null
     },
     {
       "id": 95,
       "name": "内部線",
       "operator": "四日市あすなろう鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -779,7 +1067,10 @@
       "name": "南大阪線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -787,7 +1078,10 @@
       "name": "難波線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -795,15 +1089,21 @@
       "name": "阪神なんば線",
       "operator": "阪神電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HS",
+      "symbol": "square",
+      "color": "#1f64b1",
+      "diagramColor": "#1f64b1",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 99,
       "name": "八王子線",
       "operator": "四日市あすなろう鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -811,7 +1111,10 @@
       "name": "名古屋線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -819,7 +1122,10 @@
       "name": "鈴鹿線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -827,7 +1133,10 @@
       "name": "多賀線",
       "operator": "近江鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -835,7 +1144,10 @@
       "name": "八日市線",
       "operator": "近江鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -843,7 +1155,10 @@
       "name": "本線",
       "operator": "近江鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -851,7 +1166,10 @@
       "name": "吉都線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -859,7 +1177,10 @@
       "name": "久大線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -867,7 +1188,10 @@
       "name": "宮崎空港線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -875,15 +1199,21 @@
       "name": "九州新幹線",
       "operator": "九州旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#e50012",
+      "diagramColor": "#e50012",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 109,
       "name": "後藤寺線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -891,7 +1221,10 @@
       "name": "香椎線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -899,7 +1232,10 @@
       "name": "佐世保線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -907,7 +1243,10 @@
       "name": "三角線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -915,7 +1254,10 @@
       "name": "山陽線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -923,7 +1265,10 @@
       "name": "指宿枕崎線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -931,7 +1276,10 @@
       "name": "鹿児島線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -939,7 +1287,10 @@
       "name": "篠栗線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -947,7 +1298,10 @@
       "name": "大村線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -955,7 +1309,10 @@
       "name": "筑肥線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -963,7 +1320,10 @@
       "name": "筑豊線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -971,7 +1331,10 @@
       "name": "長崎線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -979,7 +1342,10 @@
       "name": "唐津線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -987,7 +1353,10 @@
       "name": "日田彦山線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -995,7 +1364,10 @@
       "name": "日南線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1003,7 +1375,10 @@
       "name": "日豊線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1011,7 +1386,10 @@
       "name": "肥薩線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1019,7 +1397,10 @@
       "name": "豊肥線",
       "operator": "九州旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1027,7 +1408,10 @@
       "name": "幹線",
       "operator": "熊本市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1035,7 +1419,10 @@
       "name": "健軍線",
       "operator": "熊本市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1043,7 +1430,10 @@
       "name": "上熊本線",
       "operator": "熊本市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1051,7 +1441,10 @@
       "name": "水前寺線",
       "operator": "熊本市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1059,7 +1452,10 @@
       "name": "田崎線",
       "operator": "熊本市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1067,7 +1463,10 @@
       "name": "菊池線",
       "operator": "熊本電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1075,7 +1474,10 @@
       "name": "藤崎線",
       "operator": "熊本電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1083,7 +1485,10 @@
       "name": "ケーブルカー",
       "operator": "御岳登山鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1091,7 +1496,10 @@
       "name": "広島新交通1号線",
       "operator": "広島高速交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1099,7 +1507,10 @@
       "name": "宇品線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1107,7 +1518,10 @@
       "name": "横川線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1115,7 +1529,10 @@
       "name": "皆実線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1123,7 +1540,10 @@
       "name": "宮島線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1131,7 +1551,10 @@
       "name": "江波線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1139,7 +1562,10 @@
       "name": "白島線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1147,7 +1573,10 @@
       "name": "本線",
       "operator": "広島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1155,7 +1584,10 @@
       "name": "弘南線",
       "operator": "弘南鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1163,7 +1595,10 @@
       "name": "大鰐線",
       "operator": "弘南鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1171,7 +1606,10 @@
       "name": "江ノ島電鉄線",
       "operator": "江ノ島電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1179,7 +1617,10 @@
       "name": "琴平線",
       "operator": "高松琴平電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1187,7 +1628,10 @@
       "name": "志度線",
       "operator": "高松琴平電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1195,7 +1639,10 @@
       "name": "長尾線",
       "operator": "高松琴平電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1203,7 +1650,10 @@
       "name": "高尾鋼索線",
       "operator": "高尾登山電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1211,7 +1661,10 @@
       "name": "本線",
       "operator": "黒部峡谷鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1219,7 +1672,10 @@
       "name": "嵯峨野観光線",
       "operator": "嵯峨野観光鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1227,87 +1683,120 @@
       "name": "伊丹線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#007ac2",
+      "diagramColor": "#007ac2",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 153,
       "name": "京都線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#34b580",
+      "diagramColor": "#34b580",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 154,
       "name": "甲陽線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#007ac2",
+      "diagramColor": "#007ac2",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 155,
       "name": "今津線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#007ac2",
+      "diagramColor": "#007ac2",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 156,
       "name": "神戸高速線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#1f64b1",
+      "diagramColor": "#1f64b1",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 157,
       "name": "神戸線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#007ac2",
+      "diagramColor": "#007ac2",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 158,
       "name": "千里線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#34b580",
+      "diagramColor": "#34b580",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 159,
       "name": "宝塚線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#f1662b",
+      "diagramColor": "#f1662b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 160,
       "name": "箕面線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#f1662b",
+      "diagramColor": "#f1662b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 161,
       "name": "嵐山線",
       "operator": "阪急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HK",
+      "symbol": "square",
+      "color": "#34b580",
+      "diagramColor": "#34b580",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 162,
       "name": "阪堺線",
       "operator": "阪堺電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1315,7 +1804,10 @@
       "name": "上町線",
       "operator": "阪堺電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1323,31 +1815,43 @@
       "name": "神戸高速線",
       "operator": "阪神電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HS",
+      "symbol": "square",
+      "color": "#1f64b1",
+      "diagramColor": "#1f64b1",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 165,
       "name": "武庫川線",
       "operator": "阪神電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HS",
+      "symbol": "square",
+      "color": "#1f64b1",
+      "diagramColor": "#1f64b1",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 166,
       "name": "本線",
       "operator": "阪神電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "HS",
+      "symbol": "square",
+      "color": "#1f64b1",
+      "diagramColor": "#1f64b1",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 167,
       "name": "埼玉高速鉄道線",
       "operator": "埼玉高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1355,7 +1859,10 @@
       "name": "伊奈線",
       "operator": "埼玉新都市交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1363,7 +1870,10 @@
       "name": "1条線",
       "operator": "一般社団法人札幌市交通事業振興公社",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1371,7 +1881,10 @@
       "name": "山鼻西線",
       "operator": "一般社団法人札幌市交通事業振興公社",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1379,7 +1892,10 @@
       "name": "山鼻線",
       "operator": "一般社団法人札幌市交通事業振興公社",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -1387,31 +1903,43 @@
       "name": "東西線",
       "operator": "札幌市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#ff9100",
+      "diagramColor": "#ff9100",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 173,
       "name": "東豊線",
       "operator": "札幌市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "H",
+      "symbol": "ring",
+      "color": "#0077dd",
+      "diagramColor": "#0077dd",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 174,
       "name": "南北線",
       "operator": "札幌市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "N",
+      "symbol": "ring",
+      "color": "#00947f",
+      "diagramColor": "#00947f",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 175,
       "name": "近鉄連絡線",
       "operator": "三岐鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1419,7 +1947,10 @@
       "name": "三岐線",
       "operator": "三岐鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1427,7 +1958,10 @@
       "name": "北勢線",
       "operator": "三岐鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1435,7 +1969,10 @@
       "name": "リアス線",
       "operator": "三陸鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1443,15 +1980,21 @@
       "name": "釜石線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#0069cc",
+      "diagramColor": "#0069cc",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 180,
       "name": "フラワー長井線",
       "operator": "山形鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1459,7 +2002,10 @@
       "name": "ユーカリが丘線",
       "operator": "山万",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1467,7 +2013,10 @@
       "name": "本線",
       "operator": "山陽電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1475,7 +2024,10 @@
       "name": "網干線",
       "operator": "山陽電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1483,7 +2035,10 @@
       "name": "八栗ケーブル",
       "operator": "四国ケーブル",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1491,7 +2046,10 @@
       "name": "高徳線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1499,7 +2057,10 @@
       "name": "土讃線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1507,7 +2068,10 @@
       "name": "徳島線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1515,7 +2079,10 @@
       "name": "内子線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1523,7 +2090,10 @@
       "name": "本四備讃線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1531,7 +2101,10 @@
       "name": "牟岐線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1539,7 +2112,10 @@
       "name": "鳴門線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1547,7 +2123,10 @@
       "name": "予讃線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1555,7 +2134,10 @@
       "name": "予土線",
       "operator": "四国旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1563,7 +2145,10 @@
       "name": "第一期線",
       "operator": "鹿児島市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1571,7 +2156,10 @@
       "name": "第二期線",
       "operator": "鹿児島市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1579,7 +2167,10 @@
       "name": "谷山線",
       "operator": "鹿児島市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1587,7 +2178,10 @@
       "name": "唐湊線",
       "operator": "鹿児島市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1595,7 +2189,10 @@
       "name": "大洗鹿島線",
       "operator": "鹿島臨海鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -1603,7 +2200,10 @@
       "name": "芝山鉄道線",
       "operator": "芝山鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1611,7 +2211,10 @@
       "name": "若桜線",
       "operator": "若桜鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1619,15 +2222,21 @@
       "name": "常磐新線",
       "operator": "首都圏新都市鉄道",
       "category": "5",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TX",
+      "symbol": "square",
+      "color": "#17008a",
+      "diagramColor": "#17008a",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tsukuba_Express"
     },
     {
       "id": 202,
       "name": "秋田内陸線",
       "operator": "秋田内陸縦貫鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1635,31 +2244,43 @@
       "name": "江ノ島線",
       "operator": "小田急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OE",
+      "symbol": "square",
+      "color": "#007ed5",
+      "diagramColor": "#007ed5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 204,
       "name": "小田原線",
       "operator": "小田急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OH",
+      "symbol": "square",
+      "color": "#007ed5",
+      "diagramColor": "#007ed5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 205,
       "name": "多摩線",
       "operator": "小田急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OT",
+      "symbol": "square",
+      "color": "#007ed5",
+      "diagramColor": "#007ed5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 206,
       "name": "小湊鐵道線",
       "operator": "小湊鐵道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1667,7 +2288,10 @@
       "name": "西九州線",
       "operator": "松浦鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1675,7 +2299,10 @@
       "name": "上高地線",
       "operator": "アルピコ交通",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1683,7 +2310,10 @@
       "name": "江の島線",
       "operator": "湘南モノレール",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1691,7 +2321,10 @@
       "name": "上信線",
       "operator": "上信電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1699,7 +2332,10 @@
       "name": "別所線",
       "operator": "上田電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1707,7 +2343,10 @@
       "name": "上毛線",
       "operator": "上毛電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1715,7 +2354,10 @@
       "name": "信楽線",
       "operator": "信楽高原鐵道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1723,7 +2365,10 @@
       "name": "新京成線",
       "operator": "新京成電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1731,7 +2376,10 @@
       "name": "真岡線",
       "operator": "真岡鐵道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -1739,39 +2387,54 @@
       "name": "海岸線",
       "operator": "神戸市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "K",
+      "symbol": "ring",
+      "color": "#267dce",
+      "diagramColor": "#267dce",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 217,
       "name": "山手線",
       "operator": "神戸市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "S",
+      "symbol": "ring",
+      "color": "#00ae8e",
+      "diagramColor": "#00ae8e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 218,
       "name": "西神延伸線",
       "operator": "神戸市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#00ae8e",
+      "diagramColor": "#00ae8e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 219,
       "name": "西神線",
       "operator": "神戸市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#00ae8e",
+      "diagramColor": "#00ae8e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 220,
       "name": "摩耶ケーブル線",
       "operator": "一般社団法人神戸住環境整備公社",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1779,7 +2442,10 @@
       "name": "六甲アイランド線",
       "operator": "神戸新交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1787,7 +2453,10 @@
       "name": "粟生線",
       "operator": "神戸電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1795,7 +2464,10 @@
       "name": "公園都市線",
       "operator": "神戸電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1803,7 +2475,10 @@
       "name": "三田線",
       "operator": "神戸電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1811,7 +2486,10 @@
       "name": "神戸高速線",
       "operator": "神戸電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1819,7 +2497,10 @@
       "name": "有馬線",
       "operator": "神戸電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1827,7 +2508,10 @@
       "name": "水間線",
       "operator": "水間鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1835,7 +2519,10 @@
       "name": "水島本線",
       "operator": "水島臨海鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1843,7 +2530,10 @@
       "name": "甘木線",
       "operator": "西日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1851,7 +2541,10 @@
       "name": "貝塚線",
       "operator": "西日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1859,7 +2552,10 @@
       "name": "太宰府線",
       "operator": "西日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1867,7 +2563,10 @@
       "name": "天神大牟田線",
       "operator": "西日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1875,15 +2574,21 @@
       "name": "JR東西線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#f06292",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#f06292",
+      "reference": null
     },
     {
       "id": 234,
       "name": "因美線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -1891,7 +2596,10 @@
       "name": "宇部線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1899,7 +2607,10 @@
       "name": "宇野線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -1907,7 +2618,10 @@
       "name": "越美北線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1915,7 +2629,10 @@
       "name": "加古川線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1923,7 +2640,10 @@
       "name": "可部線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -1931,15 +2651,21 @@
       "name": "関西空港線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#0072bc",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#0072bc",
+      "reference": null
     },
     {
       "id": 241,
       "name": "関西線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -1947,15 +2673,21 @@
       "name": "岩徳線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00a663",
+      "diagramColor": "#00a663",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 243,
       "name": "紀勢線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -1963,7 +2695,10 @@
       "name": "吉備線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -1971,7 +2706,10 @@
       "name": "境線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -1979,23 +2717,32 @@
       "name": "芸備線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#8f76d6",
+      "diagramColor": "#8f76d6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 247,
       "name": "湖西線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#00a8e3",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#00a8e3",
+      "reference": null
     },
     {
       "id": 248,
       "name": "呉線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2003,7 +2750,10 @@
       "name": "高山線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2011,31 +2761,43 @@
       "name": "阪和線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#f7931d",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#f7931d",
+      "reference": null
     },
     {
       "id": 251,
       "name": "桜井線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#a30b6b",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#a30b6b",
+      "reference": null
     },
     {
       "id": 252,
       "name": "桜島線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#173b8f",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#173b8f",
+      "reference": null
     },
     {
       "id": 253,
       "name": "山陰線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -2043,7 +2805,10 @@
       "name": "山口線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2051,15 +2816,21 @@
       "name": "山陽新幹線",
       "operator": "西日本旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#24197c",
+      "diagramColor": "#24197c",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 256,
       "name": "山陽線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2067,7 +2838,10 @@
       "name": "七尾線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2075,7 +2849,10 @@
       "name": "小浜線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2083,7 +2860,10 @@
       "name": "小野田線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2091,7 +2871,10 @@
       "name": "城端線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2099,7 +2882,10 @@
       "name": "赤穂線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2107,23 +2893,32 @@
       "name": "草津線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#72bc4a",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#72bc4a",
+      "reference": null
     },
     {
       "id": 263,
       "name": "大阪環状線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#e80000",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#e80000",
+      "reference": null
     },
     {
       "id": 264,
       "name": "大糸線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2131,7 +2926,10 @@
       "name": "津山線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2139,7 +2937,10 @@
       "name": "東海道線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2147,39 +2948,54 @@
       "name": "奈良線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#b67c2b",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#b67c2b",
+      "reference": null
     },
     {
       "id": 268,
       "name": "播但線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "J",
+      "symbol": "square",
+      "color": "#b11e52",
+      "diagramColor": "#b11e52",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 269,
       "name": "伯備線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#378640",
+      "diagramColor": "#378640",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 270,
       "name": "博多南線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#0073bc",
+      "diagramColor": "#0073bc",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 271,
       "name": "美祢線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2187,7 +3003,10 @@
       "name": "姫新線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2195,7 +3014,10 @@
       "name": "氷見線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2203,7 +3025,10 @@
       "name": "舞鶴線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2211,15 +3036,21 @@
       "name": "福塩線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#49479e",
+      "diagramColor": "#49479e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 276,
       "name": "福知山線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2227,15 +3058,21 @@
       "name": "片町線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "color": "#f06292",
-      "reference": "https://www.jr-odekake.net/route/"
+      "code": "H",
+      "symbol": "square",
+      "color": "#ff1493",
+      "diagramColor": "#ff1493",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 278,
       "name": "日本海ひすいライン",
       "operator": "えちごトキめき鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2243,7 +3080,10 @@
       "name": "妙高はねうまライン",
       "operator": "えちごトキめき鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2251,7 +3091,10 @@
       "name": "あいの風とやま鉄道線",
       "operator": "あいの風とやま鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -2259,7 +3102,10 @@
       "name": "IRいしかわ鉄道線",
       "operator": "IRいしかわ鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2267,7 +3113,10 @@
       "name": "北陸線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2275,7 +3124,10 @@
       "name": "本四備讃線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2283,7 +3135,10 @@
       "name": "木次線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2291,111 +3146,153 @@
       "name": "和歌山線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#ed6d46",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#ed6d46",
+      "reference": null
     },
     {
       "id": 286,
       "name": "狭山線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SI",
+      "symbol": "square",
+      "color": "#ed772d",
+      "diagramColor": "#ed772d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 287,
       "name": "国分寺線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SK",
+      "symbol": "square",
+      "color": "#34b559",
+      "diagramColor": "#34b559",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 288,
       "name": "山口線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SY",
+      "symbol": "square",
+      "color": "#ef473d",
+      "diagramColor": "#ef473d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 289,
       "name": "新宿線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SS",
+      "symbol": "square",
+      "color": "#00a6bf",
+      "diagramColor": "#00a6bf",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 290,
       "name": "西武園線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SK",
+      "symbol": "square",
+      "color": "#34b559",
+      "diagramColor": "#34b559",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 291,
       "name": "西武秩父線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SI",
+      "symbol": "square",
+      "color": "#ed772d",
+      "diagramColor": "#ed772d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 292,
       "name": "西武有楽町線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SI",
+      "symbol": "square",
+      "color": "#ed772d",
+      "diagramColor": "#ed772d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 293,
       "name": "多摩湖線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "ST",
+      "symbol": "square",
+      "color": "#ffb000",
+      "diagramColor": "#ffb000",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 294,
       "name": "多摩川線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SW",
+      "symbol": "square",
+      "color": "#fd7400",
+      "diagramColor": "#fd7400",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 295,
       "name": "池袋線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SI",
+      "symbol": "square",
+      "color": "#ed772d",
+      "diagramColor": "#ed772d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 296,
       "name": "拝島線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SS",
+      "symbol": "square",
+      "color": "#00a6bf",
+      "diagramColor": "#00a6bf",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 297,
       "name": "豊島線",
       "operator": "西武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SI",
+      "symbol": "square",
+      "color": "#ed772d",
+      "diagramColor": "#ed772d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 298,
       "name": "青い森鉄道線",
       "operator": "青い森鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2403,7 +3300,10 @@
       "name": "静岡清水線",
       "operator": "静岡鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2411,15 +3311,21 @@
       "name": "南北線",
       "operator": "仙台市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "N",
+      "symbol": "ring",
+      "color": "#009678",
+      "diagramColor": "#009678",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
     },
     {
       "id": 301,
       "name": "1号線",
       "operator": "千葉都市モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2427,7 +3333,10 @@
       "name": "2号線",
       "operator": "千葉都市モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2435,23 +3344,32 @@
       "name": "いずみ野線",
       "operator": "相模鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SO",
+      "symbol": "square",
+      "color": "#0f0536",
+      "diagramColor": "#0f0536",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 304,
       "name": "本線",
       "operator": "相模鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SO",
+      "symbol": "square",
+      "color": "#0f0536",
+      "diagramColor": "#0f0536",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 305,
       "name": "流山線",
       "operator": "流鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -2459,7 +3377,10 @@
       "name": "多摩都市モノレール線",
       "operator": "多摩都市モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2467,7 +3388,10 @@
       "name": "井川線",
       "operator": "大井川鐵道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2475,7 +3399,10 @@
       "name": "大井川本線",
       "operator": "大井川鐵道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2483,7 +3410,10 @@
       "name": "国際文化公園都市モノレール線（彩都線）",
       "operator": "大阪モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -2491,7 +3421,10 @@
       "name": "大阪モノレール線",
       "operator": "大阪モノレール",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2499,71 +3432,98 @@
       "name": "1号線(御堂筋線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "M",
+      "symbol": "ring",
+      "color": "#e5171f",
+      "diagramColor": "#e5171f",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 312,
       "name": "2号線(谷町線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#522886",
+      "diagramColor": "#522886",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 313,
       "name": "3号線(四つ橋線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "Y",
+      "symbol": "ring",
+      "color": "#0078be",
+      "diagramColor": "#0078be",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 314,
       "name": "4号線(中央線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "C",
+      "symbol": "ring",
+      "color": "#019a66",
+      "diagramColor": "#019a66",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 315,
       "name": "5号線(千日前線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#e44d93",
+      "diagramColor": "#e44d93",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 316,
       "name": "6号線(堺筋線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "K",
+      "symbol": "ring",
+      "color": "#814721",
+      "diagramColor": "#814721",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 317,
       "name": "7号線(長堀鶴見緑地線)",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "N",
+      "symbol": "ring",
+      "color": "#a9cc51",
+      "diagramColor": "#a9cc51",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 318,
       "name": "南港ポートタウン線",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "P",
+      "symbol": "ring",
+      "color": "#00a0de",
+      "diagramColor": "#00a0de",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 319,
       "name": "泉北高速鉄道線",
       "operator": "泉北高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2571,7 +3531,10 @@
       "name": "大山鋼索線",
       "operator": "大山観光電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2579,7 +3542,10 @@
       "name": "樽見線",
       "operator": "樽見鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2587,7 +3553,10 @@
       "name": "天橋立鋼索鉄道",
       "operator": "丹後海陸交通",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2595,7 +3564,10 @@
       "name": "智頭線",
       "operator": "智頭急行",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2603,7 +3575,10 @@
       "name": "筑波山鋼索鉄道線",
       "operator": "筑波観光鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2611,7 +3586,10 @@
       "name": "筑豊電気鉄道線",
       "operator": "筑豊電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2619,7 +3597,10 @@
       "name": "秩父本線",
       "operator": "秩父鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2627,7 +3608,10 @@
       "name": "銚子電気鉄道線",
       "operator": "銚子電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2635,7 +3619,10 @@
       "name": "蛍茶屋支線",
       "operator": "長崎電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2643,7 +3630,10 @@
       "name": "桜町支線",
       "operator": "長崎電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2651,7 +3641,10 @@
       "name": "赤迫支線",
       "operator": "長崎電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -2659,7 +3652,10 @@
       "name": "大浦支線",
       "operator": "長崎電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -2667,7 +3663,10 @@
       "name": "本線",
       "operator": "長崎電気軌道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2675,7 +3674,10 @@
       "name": "長野線",
       "operator": "長野電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2683,7 +3685,10 @@
       "name": "越美南線",
       "operator": "長良川鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2691,7 +3696,10 @@
       "name": "津軽鉄道線",
       "operator": "津軽鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2699,7 +3707,10 @@
       "name": "天竜浜名湖線",
       "operator": "天竜浜名湖鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -2707,7 +3718,10 @@
       "name": "阿佐線",
       "operator": "土佐くろしお鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2715,7 +3729,10 @@
       "name": "宿毛線",
       "operator": "土佐くろしお鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2723,7 +3740,10 @@
       "name": "中村線",
       "operator": "土佐くろしお鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2731,7 +3751,10 @@
       "name": "伊野線",
       "operator": "とさでん交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -2739,7 +3762,10 @@
       "name": "後免線",
       "operator": "とさでん交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -2747,7 +3773,10 @@
       "name": "桟橋線",
       "operator": "とさでん交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -2755,7 +3784,10 @@
       "name": "駅前線",
       "operator": "とさでん交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -2763,7 +3795,10 @@
       "name": "島原鉄道線",
       "operator": "島原鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2771,7 +3806,10 @@
       "name": "城北線",
       "operator": "東海交通事業",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -2779,15 +3817,21 @@
       "name": "関西線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CJ",
+      "symbol": "square",
+      "color": "#16b68f",
+      "diagramColor": "#16b68f",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 347,
       "name": "紀勢線",
       "operator": "東海旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -2795,103 +3839,142 @@
       "name": "御殿場線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CB",
+      "symbol": "square",
+      "color": "#477543",
+      "diagramColor": "#477543",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 349,
       "name": "高山線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CG",
+      "symbol": "square",
+      "color": "#9e1813",
+      "diagramColor": "#9e1813",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 350,
       "name": "参宮線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#f77321",
+      "diagramColor": "#f77321",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 351,
       "name": "身延線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CC",
+      "symbol": "square",
+      "color": "#773c97",
+      "diagramColor": "#773c97",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 352,
       "name": "太多線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CI",
+      "symbol": "square",
+      "color": "#c8ba45",
+      "diagramColor": "#c8ba45",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 353,
       "name": "中央線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CF",
+      "symbol": "square",
+      "color": "#327198",
+      "diagramColor": "#327198",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 354,
       "name": "東海道新幹線",
       "operator": "東海旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#1153af",
+      "diagramColor": "#1153af",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 355,
       "name": "東海道線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#f6861f",
+      "diagramColor": "#f6861f",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 356,
       "name": "飯田線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CD",
+      "symbol": "square",
+      "color": "#6fa3d7",
+      "diagramColor": "#6fa3d7",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 357,
       "name": "武豊線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "CE",
+      "symbol": "square",
+      "color": "#8c5a38",
+      "diagramColor": "#8c5a38",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 358,
       "name": "名松線",
       "operator": "東海旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff7f00",
+      "diagramColor": "#ff7f00",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 359,
       "name": "東京モノレール羽田線",
       "operator": "東京モノレール",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "MO",
+      "symbol": "square",
+      "color": "#022b8b",
+      "diagramColor": "#022b8b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Monorail"
     },
     {
       "id": 360,
       "name": "こどもの国線",
       "operator": "東急電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -2899,183 +3982,252 @@
       "name": "世田谷線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SG",
+      "symbol": "square",
+      "color": "#fcc70d",
+      "diagramColor": "#fcc70d",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 362,
       "name": "大井町線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "OM",
+      "symbol": "square",
+      "color": "#f18c43",
+      "diagramColor": "#f18c43",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 363,
       "name": "池上線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "IK",
+      "symbol": "square",
+      "color": "#ee86a7",
+      "diagramColor": "#ee86a7",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 364,
       "name": "田園都市線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "DT",
+      "symbol": "square",
+      "color": "#20a288",
+      "diagramColor": "#20a288",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 365,
       "name": "東横線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TY",
+      "symbol": "square",
+      "color": "#da0442",
+      "diagramColor": "#da0442",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 366,
       "name": "東急多摩川線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TM",
+      "symbol": "square",
+      "color": "#ae0378",
+      "diagramColor": "#ae0378",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 367,
       "name": "目黒線",
       "operator": "東急電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "MG",
+      "symbol": "square",
+      "color": "#009bd8",
+      "diagramColor": "#009bd8",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 368,
       "name": "2号線日比谷線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "H",
+      "symbol": "ring",
+      "color": "#b5b5ac",
+      "diagramColor": "#b5b5ac",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 369,
       "name": "3号線銀座線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "G",
+      "symbol": "ring",
+      "color": "#ff9500",
+      "diagramColor": "#ff9500",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 370,
       "name": "4号線丸ノ内線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "M",
+      "symbol": "ring",
+      "color": "#f62e36",
+      "diagramColor": "#f62e36",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 371,
       "name": "4号線丸ノ内線分岐線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "Mb",
+      "symbol": "ring",
+      "color": "#f62e36",
+      "diagramColor": "#f62e36",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 372,
       "name": "5号線東西線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#009bbf",
+      "diagramColor": "#009bbf",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 373,
       "name": "7号線南北線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "N",
+      "symbol": "ring",
+      "color": "#00ac9b",
+      "diagramColor": "#00ac9b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 374,
       "name": "8号線有楽町線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "Y",
+      "symbol": "ring",
+      "color": "#c1a470",
+      "diagramColor": "#c1a470",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 375,
       "name": "13号線副都心線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "F",
+      "symbol": "ring",
+      "color": "#9c5e31",
+      "diagramColor": "#9c5e31",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 376,
       "name": "9号線千代田線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "C",
+      "symbol": "ring",
+      "color": "#00bb85",
+      "diagramColor": "#00bb85",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 377,
       "name": "11号線半蔵門線",
       "operator": "東京地下鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "Z",
+      "symbol": "ring",
+      "color": "#8f76d6",
+      "diagramColor": "#8f76d6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 378,
       "name": "1号線浅草線",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "A",
+      "symbol": "ring",
+      "color": "#ec6e65",
+      "diagramColor": "#ec6e65",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 379,
       "name": "6号線三田線",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "I",
+      "symbol": "ring",
+      "color": "#006cb6",
+      "diagramColor": "#006cb6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 380,
       "name": "10号線新宿線",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#b0c124",
+      "diagramColor": "#b0c124",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 381,
       "name": "12号線大江戸線",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "E",
+      "symbol": "ring",
+      "color": "#ce045b",
+      "diagramColor": "#ce045b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 382,
       "name": "荒川線",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SA",
+      "symbol": "ring",
+      "color": "#e43081",
+      "diagramColor": "#e43081",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
     },
     {
       "id": 383,
       "name": "上野懸垂線",
       "operator": "東京都",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -3083,223 +4235,307 @@
       "name": "りんかい線",
       "operator": "東京臨海高速鉄道",
       "category": "5",
-      "color": "#7e8994",
-      "reference": null
+      "code": "R",
+      "symbol": "square",
+      "color": "#34208c",
+      "diagramColor": "#34208c",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Rinkai"
     },
     {
       "id": 385,
       "name": "伊東線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JT",
+      "symbol": "square",
+      "color": "#22aa33",
+      "diagramColor": "#22aa33",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 386,
       "name": "烏山線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff8200",
+      "diagramColor": "#ff8200",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 387,
       "name": "羽越線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00bbe0",
+      "diagramColor": "#00bbe0",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 388,
       "name": "越後線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#008c38",
+      "diagramColor": "#008c38",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 389,
       "name": "奥羽線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#fd7900",
+      "diagramColor": "#fd7900",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 390,
       "name": "横須賀線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#007ac0",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JO",
+      "symbol": "square",
+      "color": "#1069b4",
+      "diagramColor": "#1069b4",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 391,
       "name": "横浜線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#80c241",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JH",
+      "symbol": "square",
+      "color": "#b1cb39",
+      "diagramColor": "#b1cb39",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 392,
       "name": "花輪線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#aa1e30",
+      "diagramColor": "#aa1e30",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 393,
       "name": "外房線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff4500",
+      "diagramColor": "#ff4500",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 394,
       "name": "気仙沼線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#4d30aa",
+      "diagramColor": "#4d30aa",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 395,
       "name": "久留里線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00b5ad",
+      "diagramColor": "#00b5ad",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 396,
       "name": "京葉線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#c9252f",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JE",
+      "symbol": "square",
+      "color": "#d01827",
+      "diagramColor": "#d01827",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 397,
       "name": "五日市線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JC",
+      "symbol": "square",
+      "color": "#dd6935",
+      "diagramColor": "#dd6935",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 398,
       "name": "五能線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#003399",
+      "diagramColor": "#003399",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 399,
       "name": "吾妻線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#0f5474",
+      "diagramColor": "#0f5474",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 400,
       "name": "高崎線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JU",
+      "symbol": "square",
+      "color": "#f18e41",
+      "diagramColor": "#f18e41",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 401,
       "name": "根岸線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#00b2e5",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JK",
+      "symbol": "square",
+      "color": "#1daed1",
+      "diagramColor": "#1daed1",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 402,
       "name": "左沢線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#0073bf",
+      "diagramColor": "#0073bf",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 403,
       "name": "山手線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#80c241",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JY",
+      "symbol": "square",
+      "color": "#b1cb39",
+      "diagramColor": "#b1cb39",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 404,
       "name": "山田線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#c66d00",
+      "diagramColor": "#c66d00",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 405,
       "name": "鹿島線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#b15d00",
+      "diagramColor": "#b15d00",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 406,
       "name": "篠ノ井線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#d56a29",
+      "diagramColor": "#d56a29",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 407,
       "name": "小海線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#41934c",
+      "diagramColor": "#41934c",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 408,
       "name": "上越新幹線",
       "operator": "東日本旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#f58d79",
+      "diagramColor": "#f58d79",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 409,
       "name": "上越線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00add9",
+      "diagramColor": "#00add9",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 410,
       "name": "常磐線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#3333ff",
+      "diagramColor": "#3333ff",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 411,
       "name": "信越線",
       "operator": "東日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -3307,7 +4543,10 @@
       "name": "北しなの線",
       "operator": "しなの鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -3315,135 +4554,186 @@
       "name": "水郡線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#008c38",
+      "diagramColor": "#008c38",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 414,
       "name": "水戸線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#3333ff",
+      "diagramColor": "#3333ff",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 415,
       "name": "成田線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00b261",
+      "diagramColor": "#00b261",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 416,
       "name": "青梅線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JC",
+      "symbol": "square",
+      "color": "#dd6935",
+      "diagramColor": "#dd6935",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 417,
       "name": "石巻線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff648d",
+      "diagramColor": "#ff648d",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 418,
       "name": "赤羽線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JA",
+      "symbol": "square",
+      "color": "#14a676",
+      "diagramColor": "#14a676",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 419,
       "name": "仙山線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00d238",
+      "diagramColor": "#00d238",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 420,
       "name": "仙石線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00add9",
+      "diagramColor": "#00add9",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 421,
       "name": "川越線",
       "operator": "東日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#00ac9a",
-      "reference": "https://www.jreast.co.jp/map/"
+      "diagramColor": "#00ac9a",
+      "reference": null
     },
     {
       "id": 422,
       "name": "相模線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00898b",
+      "diagramColor": "#00898b",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 423,
       "name": "総武線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ffc20d",
+      "diagramColor": "#ffc20d",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 424,
       "name": "大糸線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#997191",
+      "diagramColor": "#997191",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 425,
       "name": "大船渡線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff8524",
+      "diagramColor": "#ff8524",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 426,
       "name": "大湊線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#c99700",
+      "diagramColor": "#c99700",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 427,
       "name": "只見線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#007fbe",
+      "diagramColor": "#007fbe",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 428,
       "name": "男鹿線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#009e60",
+      "diagramColor": "#009e60",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 429,
       "name": "中央線",
       "operator": "東日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -3451,103 +4741,142 @@
       "name": "津軽線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00add9",
+      "diagramColor": "#00add9",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 431,
       "name": "鶴見線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#ffd400",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JI",
+      "symbol": "square",
+      "color": "#f2d01f",
+      "diagramColor": "#f2d01f",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 432,
       "name": "田沢湖線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#bc63db",
+      "diagramColor": "#bc63db",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 433,
       "name": "東海道線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "JT",
+      "symbol": "square",
+      "color": "#f0862b",
+      "diagramColor": "#f0862b",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 434,
       "name": "東金線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#f15a22",
+      "diagramColor": "#f15a22",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 435,
       "name": "東北新幹線",
       "operator": "東日本旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#41934c",
+      "diagramColor": "#41934c",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 436,
       "name": "東北線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#3cb371",
+      "diagramColor": "#3cb371",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 437,
       "name": "内房線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#00bfff",
+      "diagramColor": "#00bfff",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 438,
       "name": "南武線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#ffd400",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JN",
+      "symbol": "square",
+      "color": "#f2d01f",
+      "diagramColor": "#f2d01f",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 439,
       "name": "日光線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#880022",
+      "diagramColor": "#880022",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 440,
       "name": "白新線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff68a7",
+      "diagramColor": "#ff68a7",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 441,
       "name": "八戸線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ff221a",
+      "diagramColor": "#ff221a",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 442,
       "name": "八高線",
       "operator": "東日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -3555,191 +4884,263 @@
       "name": "飯山線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#7bc24b",
+      "diagramColor": "#7bc24b",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 444,
       "name": "磐越西線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#c66c00",
+      "diagramColor": "#c66c00",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 445,
       "name": "磐越東線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#c71585",
+      "diagramColor": "#c71585",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 446,
       "name": "武蔵野線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#f15a22",
-      "reference": "https://www.jreast.co.jp/map/"
+      "code": "JM",
+      "symbol": "square",
+      "color": "#eb5a28",
+      "diagramColor": "#eb5a28",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 447,
       "name": "米坂線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ba63dc",
+      "diagramColor": "#ba63dc",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 448,
       "name": "北上線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#9b007b",
+      "diagramColor": "#9b007b",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 449,
       "name": "北陸新幹線",
       "operator": "東日本旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#800080",
+      "diagramColor": "#800080",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 450,
       "name": "弥彦線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#9b007b",
+      "diagramColor": "#9b007b",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 451,
       "name": "陸羽西線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#2adc81",
+      "diagramColor": "#2adc81",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 452,
       "name": "陸羽東線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#75787a",
+      "diagramColor": "#75787a",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 453,
       "name": "両毛線",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#ffd400",
+      "diagramColor": "#ffd400",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 454,
       "name": "伊勢崎線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#e61919",
+      "diagramColor": "#e61919",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 455,
       "name": "宇都宮線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TN",
+      "symbol": "square",
+      "color": "#f5a200",
+      "diagramColor": "#f5a200",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 456,
       "name": "越生線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TJ",
+      "symbol": "square",
+      "color": "#00428e",
+      "diagramColor": "#00428e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 457,
       "name": "鬼怒川線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TN",
+      "symbol": "square",
+      "color": "#f5a200",
+      "diagramColor": "#f5a200",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 458,
       "name": "亀戸線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TS",
+      "symbol": "square",
+      "color": "#006cba",
+      "diagramColor": "#006cba",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 459,
       "name": "桐生線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TI",
+      "symbol": "square",
+      "color": "#e61919",
+      "diagramColor": "#e61919",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 460,
       "name": "佐野線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TI",
+      "symbol": "square",
+      "color": "#e61919",
+      "diagramColor": "#e61919",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 461,
       "name": "小泉線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TI",
+      "symbol": "square",
+      "color": "#e61919",
+      "diagramColor": "#e61919",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 462,
       "name": "大師線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TS",
+      "symbol": "square",
+      "color": "#006cba",
+      "diagramColor": "#006cba",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 463,
       "name": "東上本線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TJ",
+      "symbol": "square",
+      "color": "#00428e",
+      "diagramColor": "#00428e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 464,
       "name": "日光線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TN",
+      "symbol": "square",
+      "color": "#f5a200",
+      "diagramColor": "#f5a200",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 465,
       "name": "野田線",
       "operator": "東武鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "TD",
+      "symbol": "square",
+      "color": "#40b4e5",
+      "diagramColor": "#40b4e5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 466,
       "name": "東葉高速線",
       "operator": "東葉高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -3747,7 +5148,10 @@
       "name": "高森線",
       "operator": "南阿蘇鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3755,7 +5159,10 @@
       "name": "加太線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -3763,7 +5170,10 @@
       "name": "空港線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -3771,7 +5181,10 @@
       "name": "鋼索線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -3779,7 +5192,10 @@
       "name": "高師浜線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3787,7 +5203,10 @@
       "name": "高野線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -3795,7 +5214,10 @@
       "name": "多奈川線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -3803,7 +5225,10 @@
       "name": "南海本線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -3811,7 +5236,10 @@
       "name": "和歌山港線",
       "operator": "南海電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -3819,7 +5247,10 @@
       "name": "日生線",
       "operator": "能勢電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -3827,7 +5258,10 @@
       "name": "鋼索線",
       "operator": "能勢電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3835,7 +5269,10 @@
       "name": "妙見線",
       "operator": "能勢電鉄",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -3843,7 +5280,10 @@
       "name": "大森線",
       "operator": "函館市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3851,7 +5291,10 @@
       "name": "湯の川線",
       "operator": "函館市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -3859,7 +5302,10 @@
       "name": "宝来・谷地頭線",
       "operator": "函館市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -3867,7 +5313,10 @@
       "name": "本線",
       "operator": "函館市",
       "category": "3",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -3875,7 +5324,10 @@
       "name": "鋼索線",
       "operator": "箱根登山鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -3883,7 +5335,10 @@
       "name": "鉄道線",
       "operator": "箱根登山鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -3891,7 +5346,10 @@
       "name": "帆柱ケーブル線",
       "operator": "皿倉登山鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -3899,7 +5357,10 @@
       "name": "比叡山鉄道線",
       "operator": "比叡山鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -3907,7 +5368,10 @@
       "name": "肥薩おれんじ鉄道線",
       "operator": "肥薩おれんじ鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3915,7 +5379,10 @@
       "name": "安野屋線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -3923,7 +5390,10 @@
       "name": "呉羽線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -3931,7 +5401,10 @@
       "name": "支線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -3939,7 +5412,10 @@
       "name": "上滝線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -3947,7 +5423,10 @@
       "name": "不二越線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -3955,7 +5434,10 @@
       "name": "本線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -3963,7 +5445,10 @@
       "name": "立山線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -3971,7 +5456,10 @@
       "name": "河口湖線",
       "operator": "富士山麓電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -3979,7 +5467,10 @@
       "name": "大月線",
       "operator": "富士山麓電気鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -3987,7 +5478,10 @@
       "name": "ディズニーリゾートライン",
       "operator": "舞浜リゾートライン",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -3995,7 +5489,10 @@
       "name": "福武線",
       "operator": "福井鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4003,31 +5500,43 @@
       "name": "1号線(空港線)",
       "operator": "福岡市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "K",
+      "symbol": "ring",
+      "color": "#ee5511",
+      "diagramColor": "#ee5511",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 500,
       "name": "2号線(箱崎線)",
       "operator": "福岡市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "H",
+      "symbol": "ring",
+      "color": "#0077cc",
+      "diagramColor": "#0077cc",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 501,
       "name": "3号線(七隈線)",
       "operator": "福岡市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "N",
+      "symbol": "ring",
+      "color": "#00936b",
+      "diagramColor": "#00936b",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 502,
       "name": "飯坂線",
       "operator": "福島交通",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4035,7 +5544,10 @@
       "name": "伊田線",
       "operator": "平成筑豊鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4043,7 +5555,10 @@
       "name": "糸田線",
       "operator": "平成筑豊鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4051,7 +5566,10 @@
       "name": "田川線",
       "operator": "平成筑豊鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4059,7 +5577,10 @@
       "name": "渥美線",
       "operator": "豊橋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4067,7 +5588,10 @@
       "name": "東田本線",
       "operator": "豊橋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4075,7 +5599,10 @@
       "name": "ほくほく線",
       "operator": "北越急行",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4083,7 +5610,10 @@
       "name": "海峡線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4091,7 +5621,10 @@
       "name": "釧網線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4099,7 +5632,10 @@
       "name": "道南いさりび鉄道線",
       "operator": "道南いさりび鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4107,7 +5643,10 @@
       "name": "根室線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4115,7 +5654,10 @@
       "name": "札沼線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4123,7 +5665,10 @@
       "name": "室蘭線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4131,7 +5676,10 @@
       "name": "宗谷線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4139,7 +5687,10 @@
       "name": "石勝線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4147,7 +5698,10 @@
       "name": "石北線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4155,7 +5709,10 @@
       "name": "千歳線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4163,7 +5720,10 @@
       "name": "日高線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4171,7 +5731,10 @@
       "name": "函館線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4179,7 +5742,10 @@
       "name": "富良野線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4187,7 +5753,10 @@
       "name": "留萌線",
       "operator": "北海道旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4195,7 +5764,10 @@
       "name": "宮津線",
       "operator": "WILLER　TRAINS",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4203,7 +5775,10 @@
       "name": "宮福線",
       "operator": "WILLER　TRAINS",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4211,7 +5786,10 @@
       "name": "小倉線",
       "operator": "北九州高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4219,7 +5797,10 @@
       "name": "北条線",
       "operator": "北条鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4227,15 +5808,21 @@
       "name": "北神線",
       "operator": "神戸市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#9a6e5f",
+      "diagramColor": "#9a6e5f",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 528,
       "name": "北総線",
       "operator": "北総鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4243,7 +5830,10 @@
       "name": "南北線",
       "operator": "北大阪急行電鉄",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4251,7 +5841,10 @@
       "name": "石川線",
       "operator": "北陸鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4259,7 +5852,10 @@
       "name": "浅野川線",
       "operator": "北陸鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4267,7 +5863,10 @@
       "name": "高岡軌道線",
       "operator": "万葉線",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4275,7 +5874,10 @@
       "name": "新湊港線",
       "operator": "万葉線",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4283,7 +5885,10 @@
       "name": "ガイドウェイバス志段味線",
       "operator": "名古屋ガイドウェイバス",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4291,63 +5896,87 @@
       "name": "1号線東山線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "H",
+      "symbol": "ring",
+      "color": "#fab123",
+      "diagramColor": "#fab123",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 536,
       "name": "2号線名港線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "E",
+      "symbol": "ring",
+      "color": "#b074d6",
+      "diagramColor": "#b074d6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 537,
       "name": "2号線名城線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "M",
+      "symbol": "ring",
+      "color": "#b074d6",
+      "diagramColor": "#b074d6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 538,
       "name": "3号線鶴舞線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#009bbf",
+      "diagramColor": "#009bbf",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 539,
       "name": "4号線名城線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "M",
+      "symbol": "ring",
+      "color": "#b074d6",
+      "diagramColor": "#b074d6",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 540,
       "name": "6号線桜通線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "S",
+      "symbol": "ring",
+      "color": "#c92f44",
+      "diagramColor": "#c92f44",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 541,
       "name": "上飯田線",
       "operator": "名古屋市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "K",
+      "symbol": "ring",
+      "color": "#fc78b4",
+      "diagramColor": "#fc78b4",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 542,
       "name": "羽島線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4355,7 +5984,10 @@
       "name": "河和線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4363,7 +5995,10 @@
       "name": "各務原線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4371,7 +6006,10 @@
       "name": "蒲郡線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4379,7 +6017,10 @@
       "name": "空港線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4387,7 +6028,10 @@
       "name": "犬山線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4395,7 +6039,10 @@
       "name": "広見線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4403,7 +6050,10 @@
       "name": "三河線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -4411,7 +6061,10 @@
       "name": "小牧線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4419,7 +6072,10 @@
       "name": "常滑線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4427,7 +6083,10 @@
       "name": "瀬戸線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4435,7 +6094,10 @@
       "name": "西尾線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4443,7 +6105,10 @@
       "name": "知多新線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4451,7 +6116,10 @@
       "name": "築港線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4459,7 +6127,10 @@
       "name": "竹鼻線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -4467,7 +6138,10 @@
       "name": "津島線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4475,7 +6149,10 @@
       "name": "尾西線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4483,7 +6160,10 @@
       "name": "豊川線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4491,7 +6171,10 @@
       "name": "豊田線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4499,7 +6182,10 @@
       "name": "名古屋本線",
       "operator": "名古屋鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4507,7 +6193,10 @@
       "name": "西名古屋港線",
       "operator": "名古屋臨海高速鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -4515,7 +6204,10 @@
       "name": "明知線",
       "operator": "明知鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4523,7 +6215,10 @@
       "name": "会津鬼怒川線",
       "operator": "野岩鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#55884f",
       "reference": null
     },
     {
@@ -4531,7 +6226,10 @@
       "name": "鳥海山ろく線",
       "operator": "由利高原鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4539,7 +6237,10 @@
       "name": "鋼索線",
       "operator": "立山黒部貫光",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4547,7 +6248,10 @@
       "name": "無軌条電車線",
       "operator": "立山黒部貫光",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4555,7 +6259,10 @@
       "name": "六甲ケーブル線",
       "operator": "六甲山観光",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4563,7 +6270,10 @@
       "name": "貴志川線",
       "operator": "和歌山電鐵",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4571,7 +6281,10 @@
       "name": "東京臨海新交通臨海線",
       "operator": "ゆりかもめ",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#4086b3",
       "reference": null
     },
     {
@@ -4579,7 +6292,10 @@
       "name": "けいはんな線",
       "operator": "近畿日本鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4587,7 +6303,10 @@
       "name": "ポートアイランド線",
       "operator": "神戸新交通",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#7762b0",
       "reference": null
     },
     {
@@ -4595,7 +6314,10 @@
       "name": "富山港線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4603,7 +6325,10 @@
       "name": "仙台空港線",
       "operator": "仙台空港鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4611,23 +6336,32 @@
       "name": "8号線（今里筋線）",
       "operator": "大阪市高速電気軌道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "I",
+      "symbol": "ring",
+      "color": "#ee7b1a",
+      "diagramColor": "#ee7b1a",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 576,
       "name": "中之島線",
       "operator": "京阪電気鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KH",
+      "symbol": "square",
+      "color": "#1d2088",
+      "diagramColor": "#1d2088",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 577,
       "name": "富山都心線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4635,7 +6369,10 @@
       "name": "門司港レトロ観光線",
       "operator": "平成筑豊鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#a55485",
       "reference": null
     },
     {
@@ -4643,31 +6380,43 @@
       "name": "4号線",
       "operator": "横浜市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "G",
+      "symbol": "ring",
+      "color": "#28846e",
+      "diagramColor": "#28846e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 580,
       "name": "日暮里・舎人ライナー",
       "operator": "東京都",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "NT",
+      "symbol": "ring",
+      "color": "#e43081",
+      "diagramColor": "#e43081",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
     },
     {
       "id": 581,
       "name": "おおさか東線",
       "operator": "西日本旅客鉄道",
       "category": "2",
+      "code": "",
+      "symbol": "rail",
       "color": "#4066b0",
-      "reference": "https://www.jr-odekake.net/route/"
+      "diagramColor": "#4066b0",
+      "reference": null
     },
     {
       "id": 582,
       "name": "湊線",
       "operator": "ひたちなか海浜鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#26a597",
       "reference": null
     },
     {
@@ -4675,15 +6424,21 @@
       "name": "成田空港線",
       "operator": "京成電鉄",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "KS",
+      "symbol": "square",
+      "color": "#ee7a00",
+      "diagramColor": "#ee7a00",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
     },
     {
       "id": 584,
       "name": "養老線",
       "operator": "養老鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4691,7 +6446,10 @@
       "name": "別府ラクテンチケーブル線",
       "operator": "ラクテンチ",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4699,7 +6457,10 @@
       "name": "伊賀線",
       "operator": "伊賀鉄道",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#766942",
       "reference": null
     },
     {
@@ -4707,7 +6468,10 @@
       "name": "青函トンネル竜飛斜坑線",
       "operator": "一般財団法人青函トンネル記念館",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#ad733c",
       "reference": null
     },
     {
@@ -4715,15 +6479,21 @@
       "name": "北陸新幹線",
       "operator": "西日本旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#24197c",
+      "diagramColor": "#24197c",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 589,
       "name": "富山駅南北接続線",
       "operator": "富山地方鉄道",
       "category": "4",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4731,15 +6501,21 @@
       "name": "東西線",
       "operator": "仙台市",
       "category": "3",
-      "color": "#7e8994",
-      "reference": null
+      "code": "T",
+      "symbol": "ring",
+      "color": "#00b7e5",
+      "diagramColor": "#00b7e5",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
     },
     {
       "id": 591,
       "name": "都心線",
       "operator": "一般社団法人札幌市交通事業振興公社",
       "category": "5",
+      "code": "",
+      "symbol": "rail",
       "color": "#7e8994",
+      "diagramColor": "#b26961",
       "reference": null
     },
     {
@@ -4747,24 +6523,33 @@
       "name": "北海道新幹線",
       "operator": "北海道旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#9acd32",
+      "diagramColor": "#9acd32",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Hokkaido"
     },
     {
       "id": 593,
       "name": "相鉄新横浜線",
       "operator": "相模鉄道",
       "category": "4",
-      "color": "#7e8994",
-      "reference": null
+      "code": "SO",
+      "symbol": "square",
+      "color": "#0f0536",
+      "diagramColor": "#0f0536",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 594,
       "name": "西九州新幹線",
       "operator": "九州旅客鉄道",
       "category": "1",
-      "color": "#306cb2",
-      "reference": null
+      "code": "",
+      "symbol": "rail",
+      "color": "#e50012",
+      "diagramColor": "#e50012",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 595,
@@ -4772,10 +6557,12 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JY",
-      "color": "#80c241",
+      "color": "#b1cb39",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#b1cb39",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 596,
@@ -4783,21 +6570,25 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JK",
-      "color": "#00b2e5",
+      "color": "#1daed1",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#1daed1",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 597,
       "name": "上野東京ライン",
       "operator": "東日本旅客鉄道",
       "category": "2",
-      "code": "JU / JT",
-      "color": "#f68b1e",
+      "code": "JU/JT",
+      "color": "#ffa500",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#ffa500",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 598,
@@ -4805,10 +6596,12 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JC",
-      "color": "#f15a22",
+      "color": "#dd6935",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#dd6935",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 599,
@@ -4816,10 +6609,12 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JB",
-      "color": "#ffd400",
+      "color": "#f2d01f",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#f2d01f",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 600,
@@ -4827,10 +6622,12 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JA",
-      "color": "#00ac9a",
+      "color": "#14a676",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#14a676",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 601,
@@ -4838,10 +6635,12 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JO",
-      "color": "#007ac0",
+      "color": "#1069b4",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#1069b4",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 602,
@@ -4849,43 +6648,51 @@
       "operator": "東日本旅客鉄道",
       "category": "2",
       "code": "JO",
-      "color": "#007ac0",
+      "color": "#1069b4",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jreast.co.jp/map/"
+      "symbol": "square",
+      "diagramColor": "#1069b4",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
       "id": 603,
       "name": "JR京都線・琵琶湖線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "code": "JR-A",
+      "code": "A",
       "color": "#0072bc",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jr-odekake.net/route/"
+      "symbol": "square",
+      "diagramColor": "#0072bc",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 604,
       "name": "JR神戸線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "code": "JR-A",
+      "code": "A",
       "color": "#0072bc",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jr-odekake.net/route/"
+      "symbol": "square",
+      "diagramColor": "#0072bc",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 605,
       "name": "JR宝塚線",
       "operator": "西日本旅客鉄道",
       "category": "2",
-      "code": "JR-G",
+      "code": "G",
       "color": "#ffba00",
       "source": "jr-east",
       "service": true,
-      "reference": "https://www.jr-odekake.net/route/"
+      "symbol": "square",
+      "diagramColor": "#ffba00",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     }
   ]
 }

@@ -11,7 +11,12 @@ https://www.jreast.co.jp/map/
 https://www.jr-odekake.net/route/
 https://www.westjr.co.jp/press/article/2014/08/page_5993.html
 Web HEX references are not claimed to be published official RGB standards.
-Unverified lines use neutral gray; Shinkansen uses reference blue.
+Source modules for route colors, names and line symbols:
+https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道
+https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro
+https://en.wikipedia.org/wiki/Category:Japan_rail_succession_modules
+See /japan/colors.json for per-route references and display colors.
+Unmapped routes use the schematic palette and a generic rail symbol.
 
 JR East symbol, provisional independent-project branding:
 https://commons.wikimedia.org/wiki/File:JR_logo_(east).svg
