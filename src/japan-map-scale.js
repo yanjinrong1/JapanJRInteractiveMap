@@ -17,6 +17,6 @@ export function stationRank(station, lines) {
 }
 
 export function mapStroke(base, zoom) {
- const scale = 1 + Math.max(0, zoom - 14) * .2;
+ const scale = 2 ** (Math.max(0, zoom - 14) * .65);
  return {weight: base * scale, gap: (base + 2.4) * scale};
 }

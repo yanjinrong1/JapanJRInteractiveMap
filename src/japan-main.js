@@ -132,7 +132,7 @@ function renderRailSource() {
  if (showingOsm()) summary.insertAdjacentHTML('beforeend','<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>');
  $('#jp-shared-key').style.display=showingOsm()?'none':'';
  document.querySelector('#map').classList.toggle('jp-diagram-map',showingDiagram());
- for(const pane of ['baseTiles','vectorBase']) map.getPane(pane).style.opacity=showingDiagram() ? .28 : 1;
+ for(const pane of ['baseTiles','vectorBase']) map.getPane(pane).style.opacity=1;
  const legend=showingOsm()?osmLegend.map(([color,zh,en])=>[color,t(zh,en)]):network.lines
   .filter(line=>line.service || showingDiagram()&&line.category==='1')
   .map(line=>[showingDiagram()?diagramColor(line):lineColor(line),[line.code,line.name].filter(Boolean).join(' · ')]);

@@ -1,3 +1,4 @@
+const anchoredLabels=new Map();
 import {routeIdentity} from './japan-route-identity.js';
 import {routePriority} from './japan-map-scale.js';
 
@@ -115,7 +116,9 @@ function labelContent(name, identity, color, detailed, angle, width) {
   }
   el.append(badge);
  }
- el.append(document.createTextNode(name));
+ const title=document.createElement('span');
+ title.textContent=name;
+ el.append(title);
  return el;
 }
 
@@ -136,19 +139,47 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
   const identity = routeIdentity(lines[id]), name = identity.name || lines[id].name;
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
   const width = nameWidth + (detailed ? Math.max(20 * (identity.iconAspect || 1), (identity.code || '').length * 8 + 6) + 4 : 0) + 4;
-  const candidates = routeCandidates(byLine.get(id), map, size, width, tolerance);
+  const cacheKey=zoom+':'+id;
+  const saved=anchoredLabels.get(cacheKey);
+  const candidates=saved ? [{...map.latLngToContainerPoint(saved.anchor),angle:saved.angle, saved:true}] : routeCandidates(byLine.get(id), map, size, width, tolerance);
   let placed = false;
-  for (const {x, y, angle} of candidates) {
+  for (const {x, y, angle, saved} of candidates) {
    const cos = Math.cos(angle), sin = Math.sin(angle);
    const halfX = (Math.abs(cos) * width + Math.abs(sin) * height) / 2;
    const halfY = (Math.abs(sin) * width + Math.abs(cos) * height) / 2;
    for (const sign of [-1, 1]) {
-    const offset = sign * (height / 2 + (detailed ? 6 : 3));
+    const offset = saved ? 0 : sign * (height / 2 + (detailed ? 4 : 3));
     const cx = x - sin * offset, cy = y + cos * offset;
     const box = [cx-halfX-padding, cy-halfY-padding, cx+halfX+padding, cy+halfY+padding];
-    if (box[0] < 3 || box[1] < 3 || box[2] > size.x-3 || box[3] > size.y-3 ||
-        taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1])) continue;
+    if (!saved && (box[0] < 3 || box[1] < 3 || box[2] > size.x-3 || box[3] > size.y-3 ||
+        taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]))) continue;
+    if(!saved) anchoredLabels.set(cacheKey,{anchor:map.containerPointToLatLng([cx,cy]),angle});
     const html = labelContent(name, identity, color?.(lines[id]) || identity.color, detailed, angle, width);
+    const title=html.lastElementChild;
+    const nearby=byLine.get(id).map(path=>projectedPath(path,map,tolerance)).filter(path=>path.length>1);
+    let closest,nearest=Infinity;
+    for(const path of nearby) for(const point of path){
+     const d=Math.hypot(point.x-x,point.y-y);
+     if(d<nearest){nearest=d;closest={path,distance:point.length};}
+    }
+    if(closest && nearest<100){
+     const {path,distance}=closest;
+     const reverse=Math.cos(angle)<0 ? -1 : 1;
+     const letters=Array.from(name),advance=nameWidth/letters.length;
+     title.textContent='';
+     title.style.cssText='position:relative;display:inline-block;width:'+nameWidth+'px;height:20px';
+     letters.forEach((letter,i)=>{
+      const d=Math.max(0,Math.min(path.at(-1).length,distance+(i-(letters.length-1)/2)*advance*reverse));
+      const p=atDistance(path,d),a=atDistance(path,Math.max(0,d-3)),b=atDistance(path,Math.min(path.at(-1).length,d+3));
+      let tangent=Math.atan2(b.y-a.y,b.x-a.x);
+      if(Math.cos(tangent)<0)tangent+=Math.PI;
+      const dx=p.x-x,dy=p.y-y;
+      const glyph=document.createElement('span');
+      glyph.textContent=letter;
+      glyph.style.cssText='position:absolute;left:'+(nameWidth/2+dx*Math.cos(angle)+dy*Math.sin(angle))+'px;top:'+(2-dx*Math.sin(angle)+dy*Math.cos(angle))+'px;transform:translateX(-50%) rotate('+(tangent-angle)+'rad)';
+      title.append(glyph);
+     });
+    }
     const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
     L.marker(map.containerPointToLatLng([cx,cy]), {icon, interactive:false, keyboard:false}).addTo(layer);
     taken.push(box);
