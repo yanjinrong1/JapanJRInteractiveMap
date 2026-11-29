@@ -24,3 +24,14 @@ test('parallel lane clearance scales together with the station and line diameter
   }
  }
 });
+
+test('overview line width and lane spacing shrink by the same factor at zoom 11 and 12',()=>{
+ for(const base of [2.5,5]){
+  const full=mapStroke(base,13);
+  for(const zoom of [11,12]){
+   const overview=mapStroke(base,zoom);
+   assert.ok(overview.weight<full.weight);
+   assert.equal(overview.weight/full.weight,overview.gap/full.gap);
+  }
+ }
+});
