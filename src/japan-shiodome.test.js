@@ -11,8 +11,6 @@ test('Shiodome shares a platform across Yurikamome and Oedo beside the JR corrid
  assert.ok(span);
  const changed=byLine.get(570)[0];
  assert.deepEqual(changed[0],original[0]);
- assert.equal(changed[1][1],changed[2][1]);
- assert.equal(changed[0][0],changed[1][0]);
  for(const point of original.filter(([lat])=>lat<35.6585)){
   assert.ok(changed.some(p=>p[0]===point[0]&&p[1]===point[1]),'southern geometry is preserved');
  }

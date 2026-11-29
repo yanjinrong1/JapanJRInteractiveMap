@@ -15,25 +15,17 @@ export function alignShiodome(byLine,gap,project,unproject){
  const d=Math.hypot(tangent.x,tangent.y)||1;
  const b={x:a.x+tangent.y/d*gap,y:a.y-tangent.x/d*gap};
  for(const path of paths){
-  const projected=path.map(project);
-  const nearest=target=>projected.reduce((best,p,i)=>Math.hypot(p.x-target.x,p.y-target.y)<Math.hypot(projected[best].x-target.x,projected[best].y-target.y)?i:best,0);
+  const points=path.map(project);
+  const nearest=target=>points.reduce((best,p,i)=>Math.hypot(p.x-target.x,p.y-target.y)<Math.hypot(points[best].x-target.x,points[best].y-target.y)?i:best,0);
   const station=nearest(a);
-  const south=path.findIndex(([lat],i)=>i>station&&lat<=35.6593);
-  if(south<0||station>=south)continue;
-  // Keep the Shimbashi terminus and its right-angle entry into Shiodome.
-  const north=projected[0];
-  const corner={x:a.x,y:north.y};
-  const replacement=[north,corner,a];
-  const end=projected[south];
-  // Only a short segment south of Shiodome follows JR. Blend back before
-  // the original route turns toward Takeshiba.
-  for(let i=0;i<parallel.length;i++){
-   const t=i/(parallel.length-1),p=parallel[i];
-   const from={x:a.x+(p.x-parallel[0].x),y:a.y+(p.y-parallel[0].y)};
-   const blend=Math.max(0,(t-.5)*2);
-   replacement.push({x:from.x*(1-blend)+end.x*blend,y:from.y*(1-blend)+end.y*blend});
+  const end=path.findIndex(([lat],i)=>i>station&&lat<=35.6600);
+  if(end<0||station>=end)continue;
+  const origin=points[station];
+  for(let i=Math.max(0,station-1);i<=end;i++){
+   const t=i<=station?1:1-(i-station)/(end-station);
+   const p=points[i];
+   path[i]=unproject({x:p.x+(a.x-origin.x)*t,y:p.y+(a.y-origin.y)*t});
   }
-  path.splice(0,south+1,...replacement.map(unproject));
  }
  const old=project([35.662985,139.760075]);
  for(const path of byLine.get(381)||[]){
