@@ -165,7 +165,8 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   for (const group of hubs ? groups.slice(0,1) : groups) {
    const {marker,bar}=group;
    const selected = id === start || id === end;
-   const diameter = selected ? Math.max(9, weight) : weight;
+   const interchange=group.transfer || stationRanks[id].interchange;
+   const diameter = selected ? Math.max(9, weight*1.1) : weight*(interchange?1.1:1);
    const border = selected ? 1.8 : Math.min(1.1, weight / 3);
    const muted = journey && !routeStops.has(id) && !selected;
    const opacity = muted ? .42 : 1;
@@ -173,15 +174,29 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    const span = showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
-   if (span?.a) {
-    const {a, b, distance} = span;
+   let symbolSpan=span;
+   if(interchange && !span?.a){
+    const center=span?.point || project(platformPoint(group));
+    const reach=diameter*.32;
+    const length=Math.hypot(center.dx||0,center.dy||0)||1;
+    const nx=center.dy ? -center.dy/length : 1,ny=center.dy ? center.dx/length : 0;
+    symbolSpan={a:{x:center.x-nx*reach,y:center.y-ny*reach},b:{x:center.x+nx*reach,y:center.y+ny*reach},distance:reach*2};
+   }
+   if (symbolSpan?.a) {
+    const {a, b, distance} = symbolSpan;
     const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
     const half = (diameter - border) / 2;
-    const corners = [[a, -1, -1], [b, 1, -1], [b, 1, 1], [a, -1, 1]];
-    bar.setLatLngs(corners.map(([p, along, across]) => unproject({
-     x: p.x + (along * ux - across * uy) * half,
-     y: p.y + (along * uy + across * ux) * half
-    }))).setStyle(style);
+    const radius=interchange?half*.3:0;
+    const length=distance+half*2;
+    const points=[];
+    for(const [x,y,angle] of [[length-half-radius,half-radius,0],[-half+radius,half-radius,90],[-half+radius,-half+radius,180],[length-half-radius,-half+radius,270]]){
+     for(let step=0;step<=4;step++){
+      const radians=(angle+step*22.5)*Math.PI/180;
+      const along=x+Math.cos(radians)*radius,across=y+Math.sin(radians)*radius;
+      points.push(unproject({x:a.x+along*ux-across*uy,y:a.y+along*uy+across*ux}));
+     }
+    }
+    bar.setLatLngs(points).setStyle(style);
     stationLayer.removeLayer(marker);
     stationLayer.addLayer(bar);
    } else {
@@ -189,11 +204,11 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     stationLayer.removeLayer(bar);
     stationLayer.addLayer(marker);
    }
-   const shape=span?.a ? bar : marker;
+   const shape=symbolSpan?.a ? bar : marker;
    keep.add(shape);
    if (selected) shape.bringToFront();
-   const anchor=span?.a ? unproject({x:(span.a.x+span.b.x)/2,y:(span.a.y+span.b.y)/2}) : marker.getLatLng();
-   visibleGroups.push({id,anchor,point:map.latLngToContainerPoint(anchor),span,diameter});
+   const anchor=symbolSpan?.a ? unproject({x:(symbolSpan.a.x+symbolSpan.b.x)/2,y:(symbolSpan.a.y+symbolSpan.b.y)/2}) : marker.getLatLng();
+   visibleGroups.push({id,anchor,point:map.latLngToContainerPoint(anchor),span:symbolSpan,diameter});
   }
  }
  stationLayer.eachLayer(layer=>{if(!keep.has(layer)) stationLayer.removeLayer(layer);});
@@ -422,6 +437,7 @@ async function loadNetwork(){
   });
   stationRanks=network.stations.map(station=>stationRank(station,network.lines));
   transfers=indexJapanTransfers(network,stationGroups);
+  for(const {from,to} of transfers){from.transfer=true;to.transfer=true;}
   renderPanel();
   const params=new URLSearchParams(location.search);
   const region=regions.find(([,name])=>name.toLowerCase()===params.get('area'));

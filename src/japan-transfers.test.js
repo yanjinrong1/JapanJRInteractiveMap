@@ -8,7 +8,7 @@ test('Iidabashi links its separate platforms without joining an unrelated nearby
  const groups = [[group('東京地下鉄',139.741), group('東京都',139.742), group('東日本旅客鉄道',139.743)],
   [group('東京地下鉄',139.7415)]];
  const links = indexJapanTransfers({stations}, groups);
- assert.deepEqual(links, [{from:groups[0][0],to:groups[0][1]}, {from:groups[0][1],to:groups[0][2]}]);
+ assert.deepEqual(links, [{from:groups[0][0],to:groups[0][1],outdoor:false}, {from:groups[0][1],to:groups[0][2],outdoor:false}]);
 });
 
 test('a transfer terminates on the displayed platform bar and stays hidden at hub-only zooms', () => {
@@ -24,4 +24,21 @@ test('a transfer terminates on the displayed platform bar and stays hidden at hu
  assert.equal(paths.length, 2);
  assert.deepEqual(paths[0].line, [[[5,3],[20,18],[20,35]]]);
  assert.ok(paths[0].style.weight > paths[1].style.weight);
+});
+
+test('Tokyo cross-operator groups connect, outdoor aliases are gray, and remote namesakes stay separate',()=>{
+ const group=(operator,lat,lng)=>({operator,point:[lat,lng]});
+ const stations=[{name:'新木場'},{name:'浜松町'},{name:'大門'},{name:'大門'},{name:'浅草'},{name:'浅草'}];
+ const groups=[
+  [group('東日本旅客鉄道',35.646,139.827),group('東京地下鉄',35.6458,139.827),group('東京臨海高速鉄道',35.6456,139.827)],
+  [group('東日本旅客鉄道',35.6554,139.7571)],
+  [group('東京都',35.6566,139.7547)],
+  [group('愛知環状鉄道',34.98,137.15)],
+  [group('首都圏新都市鉄道',35.714,139.792)],
+  [group('東京都',35.711,139.798),group('東京地下鉄',35.7112,139.798)]
+ ];
+ const links=indexJapanTransfers({stations},groups);
+ assert.equal(links.filter(link=>groups[0].includes(link.from)).length,2);
+ assert.ok(links.some(link=>link.from===groups[1][0]&&link.to===groups[2][0]&&link.outdoor));
+ assert.ok(!links.some(link=>[link.from,link.to].some(g=>g===groups[3][0]||g===groups[4][0])));
 });
