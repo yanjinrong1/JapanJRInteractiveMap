@@ -89,6 +89,7 @@ const routeRenderer=L.canvas({padding:.3,pane:'railLines'}),stationRenderer=L.ca
 const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(map);
 map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
+let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
@@ -174,7 +175,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    const muted = journey && !routeStops.has(id) && !selected;
    const opacity = muted ? .42 : 1;
    const style = {color: selected ? '#15843b' : '#151d24', weight: border, opacity, fillOpacity: opacity};
-   const span = showingDiagram()
+   const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
    const tokyoBlock=showingDiagram()&&['東京','新橋'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a;
@@ -273,6 +274,7 @@ function drawMap(){
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
    const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
    const shiodomeSpan=spacing?alignShiodome(byLine,spacing,project,unpack):null;
+   shiodomeShape=shiodomeSpan;
    const tokyoSpan=spacing?alignTokyoPlatform(byLine,spacing,project,unpack):null;
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
    diagramStations=(point,lines)=>shiodomeSpan&&(lines.has(570)||lines.has(381))&&Math.hypot(point[0]-35.662985,point[1]-139.760075)<.0025 ? shiodomeSpan :

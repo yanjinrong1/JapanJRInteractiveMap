@@ -1,24 +1,40 @@
 // Local display corridor shared by JR and Yurikamome near Shimbashi.
 export function alignShiodome(byLine,gap,project,unproject){
- const jr=(byLine.get(595)||[]).flat().filter(([lat,lng])=>lat>=35.6545&&lat<=35.6654&&lng>139.75&&lng<139.77)
+ const paths=byLine.get(570);
+ if(!paths?.length)return null;
+ const a=project([35.66298,139.76008]);
+ const jr=(byLine.get(595)||[]).flat().filter(([lat,lng])=>lat>=35.6600&&lat<=35.6630&&lng>139.75&&lng<139.77)
   .sort((a,b)=>b[0]-a[0]).map(project);
- if(jr.length<2||!byLine.has(570))return null;
- const shifted=jr.map((p,i)=>{
-  const a=jr[Math.max(0,i-1)],b=jr[Math.min(jr.length-1,i+1)];
-  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+ if(jr.length<2)return null;
+ const parallel=jr.map((p,i)=>{
+  const from=jr[Math.max(0,i-1)],to=jr[Math.min(jr.length-1,i+1)];
+  const dx=to.x-from.x,dy=to.y-from.y,d=Math.hypot(dx,dy)||1;
   return {x:p.x+dy/d*gap*2,y:p.y-dx/d*gap*2};
  });
- const geographic=shifted.map(unproject);
- for(const path of byLine.get(570)){
-  const nearest=target=>path.reduce((best,p,i)=>Math.hypot((p[0]-target[0])*111320,(p[1]-target[1])*87500)<Math.hypot((path[best][0]-target[0])*111320,(path[best][1]-target[1])*87500)?i:best,0);
-  const north=nearest([35.6654,139.7582]),south=nearest([35.6545,139.762]);
-  const replacement=north<south?geographic:geographic.toReversed();
-  path.splice(Math.min(north,south),Math.abs(north-south)+1,...replacement);
+ const tangent={x:parallel[1].x-parallel[0].x,y:parallel[1].y-parallel[0].y};
+ const d=Math.hypot(tangent.x,tangent.y)||1;
+ const b={x:a.x+tangent.y/d*gap,y:a.y-tangent.x/d*gap};
+ for(const path of paths){
+  const projected=path.map(project);
+  const nearest=target=>projected.reduce((best,p,i)=>Math.hypot(p.x-target.x,p.y-target.y)<Math.hypot(projected[best].x-target.x,projected[best].y-target.y)?i:best,0);
+  const station=nearest(a);
+  const south=path.findIndex(([lat],i)=>i>station&&lat<=35.6593);
+  if(south<0||station>=south)continue;
+  // Keep the Shimbashi terminus and its right-angle entry into Shiodome.
+  const north=projected[0];
+  const corner={x:a.x,y:north.y};
+  const replacement=[north,corner,a];
+  const end=projected[south];
+  // Only a short segment south of Shiodome follows JR. Blend back before
+  // the original route turns toward Takeshiba.
+  for(let i=0;i<parallel.length;i++){
+   const t=i/(parallel.length-1),p=parallel[i];
+   const from={x:a.x+(p.x-parallel[0].x),y:a.y+(p.y-parallel[0].y)};
+   const blend=Math.max(0,(t-.5)*2);
+   replacement.push({x:from.x*(1-blend)+end.x*blend,y:from.y*(1-blend)+end.y*blend});
+  }
+  path.splice(0,south+1,...replacement.map(unproject));
  }
- const stationIndex=geographic.reduce((best,p,i)=>Math.abs(p[0]-35.662985)<Math.abs(geographic[best][0]-35.662985)?i:best,0);
- const a=shifted[stationIndex],t=shifted[Math.min(shifted.length-1,stationIndex+1)];
- const dx=t.x-a.x,dy=t.y-a.y,d=Math.hypot(dx,dy)||1;
- const b={x:a.x+dy/d*gap,y:a.y-dx/d*gap};
  const old=project([35.662985,139.760075]);
  for(const path of byLine.get(381)||[]){
   const points=path.map(project);
@@ -31,5 +47,5 @@ export function alignShiodome(byLine,gap,project,unproject){
    if(influence)path[i]=unproject({x:p.x+(b.x-origin.x)*influence,y:p.y+(b.y-origin.y)*influence});
   });
  }
- return {a,b,distance:gap,shimbashi:{point:shifted[0]}};
+ return {a,b,distance:gap,shimbashi:{point:project(paths[0][0])}};
 }
