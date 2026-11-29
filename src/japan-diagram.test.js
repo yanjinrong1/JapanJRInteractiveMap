@@ -90,5 +90,7 @@ test('Tokyo paired services meet at their assigned slots',async()=>{
  for(const [a,b]of [[354,435],[601,602]]){
   assert.ok(Math.hypot(endpoint(a).x-endpoint(b).x,endpoint(a).y-endpoint(b).y)<.01);
  }
- assert.equal(span.distance,40);
+ assert.equal(span.distance,6.3*8);
+ const chuo=endpoint(598);
+ assert.ok(Math.hypot(chuo.x-span.a.x,chuo.y-span.a.y)<.01);
 });

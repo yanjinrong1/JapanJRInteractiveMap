@@ -47,7 +47,7 @@ export function alignTokyoPlatform(byLine,gap,project,unproject){
    }
   }
  }
- const a={x:center.x+nx*2.5*gap,y:center.y+ny*2.5*gap};
+ const a={x:center.x+nx*3.8*gap,y:center.y+ny*3.8*gap};
  const b={x:center.x-nx*2.5*gap,y:center.y-ny*2.5*gap};
- return {a,b,distance:5*gap};
+ return {a,b,distance:6.3*gap};
 }
