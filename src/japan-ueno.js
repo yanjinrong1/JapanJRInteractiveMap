@@ -1,4 +1,4 @@
-const corridorLines=[597,596,595,435,410,65];
+const corridorLines=[597,596,595,435,410];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(points,target){
  return points.reduce((best,p,i)=>distance(p,target)<distance(points[best],target)?i:best,0);
@@ -109,5 +109,11 @@ export function alignUenoCorridor(byLine,gap,project,unproject){
   });
  }
 
- return {a:{x:center.x+normal.x*2.5*gap,y:center.y+normal.y*2.5*gap},b:{x:center.x-normal.x*2.5*gap,y:center.y-normal.y*2.5*gap},distance:5*gap};
+ const uenoCenter=spine[nearest(spine,project([35.711601,139.777018]))];
+ const uenoStops=[597,596,595,435].map(line=>{
+  const points=(byLine.get(line)||[]).flat().map(project);
+  return points.length?points[nearest(points,uenoCenter)]:null;
+ }).filter(Boolean);
+ const ueno=uenoStops.length===4?{a:uenoStops[0],b:uenoStops[3],distance:distance(uenoStops[0],uenoStops[3])}:null;
+ return {ueno,a:{x:center.x+normal.x*2.5*gap,y:center.y+normal.y*2.5*gap},b:{x:center.x-normal.x*2.5*gap,y:center.y-normal.y*2.5*gap},distance:5*gap};
 }
