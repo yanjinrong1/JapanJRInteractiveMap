@@ -89,6 +89,7 @@ const routeRenderer=L.canvas({padding:.3,pane:'railLines'}),stationRenderer=L.ca
 const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(map);
 map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
+const stationNamesByPoint=new WeakMap();
 let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
@@ -277,8 +278,8 @@ function drawMap(){
    shiodomeShape=shiodomeSpan;
    const tokyoSpan=spacing?alignTokyoPlatform(byLine,spacing,project,unpack):null;
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
-   diagramStations=(point,lines)=>shiodomeSpan&&(lines.has(570)||lines.has(381))&&Math.hypot(point[0]-35.662985,point[1]-139.760075)<.0025 ? shiodomeSpan :
-    shiodomeSpan&&lines.has(570)&&Math.abs(point[0]-35.6663)<.001 ? shiodomeSpan.shimbashi :
+   diagramStations=(point,lines)=>shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+    shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
@@ -443,6 +444,7 @@ async function loadNetwork(){
   stationGroups=network.stations.map((station,id)=>{
    const groups=stationPlatformGroups(display,network,id);
    return groups.map(group=>{
+    stationNamesByPoint.set(group.point,station.name);
     const label=groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
     return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],markerOptions))};

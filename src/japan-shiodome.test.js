@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {alignShiodome} from './japan-shiodome.js';
 test('Shiodome shares a platform across Yurikamome and Oedo beside the JR corridor',()=>{
  const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
- const byLine=new Map([595,570,381].map(id=>[id,routes.filter(r=>r[0]===id).map(r=>r[3].map(p=>p.slice(0,2)))]));
+ const byLine=new Map([354,570,381].map(id=>[id,routes.filter(r=>r[0]===id).map(r=>r[3].map(p=>p.slice(0,2)))]));
  const project=([lat,lng])=>({x:lng*100000,y:-lat*100000}),unproject=({x,y})=>[-y/100000,x/100000];
  const original=structuredClone(byLine.get(570)[0]);
  const span=alignShiodome(byLine,8,project,unproject);
