@@ -74,6 +74,13 @@ def main():
         table(archive, 'shapes.txt', ('shape_id','shape_pt_lat','shape_pt_lon','shape_pt_sequence'), shape_rows)
         table(archive, 'route_shapes.txt', ('route_id','shape_id'), shapes)
         table(archive, 'route_stops.txt', ('route_id','stop_id'), stop_links)
+        patterns = [(line, pattern) for line in lines for pattern in line.get('patterns', [])]
+        if patterns:
+            table(archive, 'route_patterns.txt', ('route_id','pattern_id','pattern_name'),
+                  ((route_id(line['id']), pattern['id'], pattern['name']) for line, pattern in patterns))
+            table(archive, 'pattern_stops.txt', ('pattern_id','stop_id','stop_sequence'),
+                  ((pattern['id'], stop, sequence) for _, pattern in patterns
+                   for sequence, stop in enumerate(pattern['stops'], 1)))
     print(f'{len(lines)} routes, {len(network["stations"])} stations, {len(shapes)} shape parts')
 
 

@@ -16,3 +16,7 @@ Sources: [MLIT N02-22](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3
 Shape continuity follows consecutive N02 route segments and explicit same-route
 station connections. Corridor matching adjusts geographic samples and parallel
 line positions but does not determine connectivity or split a through line.
+
+The Shonan–Shinjuku service includes two patterns in the extension tables
+`route_patterns.txt` and `pattern_stops.txt`. Both patterns use one JS route
+and share the same geographic shapes through the central corridor.

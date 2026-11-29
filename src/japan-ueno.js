@@ -1,4 +1,4 @@
-const corridorLines=[597,596,595,435,410];
+
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function nearest(points,target){
  return points.reduce((best,p,i)=>distance(p,target)<distance(points[best],target)?i:best,0);
@@ -39,6 +39,8 @@ export function alignUenoCorridor(byLine,gap,project,unproject){
    const p=project(path[i]);path[i]=unproject({x:p.x+gap*.8*t*t*(3-2*t),y:p.y});
   }
  }
+ const jobanLine=byLine.has(606)?606:410;
+ const corridorLines=[597,596,595,435,jobanLine];
  const ring=byLine.get(595)?.[0];
  if(!ring)return null;
  const reference=ring.filter(([lat,lng])=>lat>35.708&&lat<35.734&&lng>139.765&&lng<139.782).sort((a,b)=>a[0]-b[0]);
@@ -61,7 +63,7 @@ export function alignUenoCorridor(byLine,gap,project,unproject){
  const tangent=vector(a,b),size=Math.hypot(tangent.x,tangent.y)||1;
  // Spine travels northward, so its right-hand normal points west.
  const normal={x:tangent.y/size,y:-tangent.x/size};
- const slotsAtStation=new Map([[435,2.5],[597,1.5],[596,.5],[595,-.5],[410,-1.5],[65,-2.5]]);
+ const slotsAtStation=new Map([[435,2.5],[597,1.5],[596,.5],[595,-.5],[jobanLine,-1.5],[65,-2.5]]);
  for(const line of corridorLines){
   for(const path of byLine.get(line)||[]){
    if(line===595){
@@ -70,22 +72,22 @@ export function alignUenoCorridor(byLine,gap,project,unproject){
     path.splice(0,path.length,...rotated,rotated[0]);
    }
    const points=path.map(project);
-   const south=nearest(points,project(line===410?[35.72801,139.771505]:[35.7085,139.777]));
+   const south=nearest(points,project(line===jobanLine?[35.72801,139.771505]:[35.7085,139.777]));
    const north=nearest(points,project([35.7335,139.7685]));
    if(south===north||distance(points[south],project([35.72801,139.771505]))>Math.abs(project([35.75,139.771]).y-nippori.y))continue;
    const forward=south<north,step=forward?1:-1;
-   const lane=spine.filter(p=>p.lat>=(line===410?35.72801:35.7085)&&p.lat<=35.7335).map((p,i,list)=>{
+   const lane=spine.filter(p=>p.lat>=(line===jobanLine?35.72801:35.7085)&&p.lat<=35.7335).map((p,i,list)=>{
     const from=list[Math.max(0,i-1)],to=list[Math.min(list.length-1,i+1)];
     const delta=vector(from,to),length=Math.hypot(delta.x,delta.y)||1;
     const t=Math.max(0,Math.min(1,(p.lat-35.721)/.006));
     const blend=t*t*(3-2*t);
-    const southern=new Map([[597,1.5],[596,.5],[595,-.5],[435,-1.5],[410,-2.5],[65,-2.5]]).get(line);
+    const southern=new Map([[597,1.5],[596,.5],[595,-.5],[435,-1.5],[jobanLine,-2.5],[65,-2.5]]).get(line);
     const slot=southern*(1-blend)+slotsAtStation.get(line)*blend;
     return {x:p.x+delta.y/length*slot*gap,y:p.y-delta.x/length*slot*gap,lat:p.lat};
    });
    if(lane.length<4)continue;
    const top=lane.findIndex(p=>p.lat>=35.731);
-   const bottom=line===410?0:lane.findIndex(p=>p.lat>=35.711);
+   const bottom=line===jobanLine?0:lane.findIndex(p=>p.lat>=35.711);
    if(top<1||bottom<0||top<=bottom)continue;
    const before=points[Math.max(0,Math.min(points.length-1,south-step))];
    const after=points[Math.max(0,Math.min(points.length-1,north+step))];

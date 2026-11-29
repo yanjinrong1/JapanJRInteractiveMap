@@ -90,10 +90,12 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
   if(name==='nippori')block.b=keiseiTarget;
   if(name==='shinagawa'){
    const station=project(shinagawa);
-   const stationIndex=nearest(section,shinagawa);
-   let above=spine[nearest(section,[shinagawa[0]+.0007,shinagawa[1]])];
-   let below=spine[nearest(section,[shinagawa[0]-.0007,shinagawa[1]])];
+   const track=(byLine.get(595)||[]).flat().filter(([lat,lng])=>lat>35.623&&lat<35.633&&lng>139.735&&lng<139.745);
+   const sample=latitude=>track.reduce((best,p)=>Math.abs(p[0]-latitude)<Math.abs(best[0]-latitude)?p:best);
+   let above=project(sample(shinagawa[0]+.0007));
+   let below=project(sample(shinagawa[0]-.0007));
    if(Math.hypot(below.x-above.x,below.y-above.y)<.001){
+    const stationIndex=nearest(section,shinagawa);
     above=spine[Math.max(0,stationIndex-2)];
     below=spine[Math.min(spine.length-1,stationIndex+2)];
    }

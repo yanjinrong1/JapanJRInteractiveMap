@@ -1,3 +1,8 @@
+import {joinShonanChains} from './shonan-display.mjs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+execFileSync(process.execPath,[fileURLToPath(new URL('add-joban-through.mjs',import.meta.url))]);
+execFileSync('python3',[fileURLToPath(new URL('add-shonan-shinjuku.py',import.meta.url))]);
 import {parallelTokyoApproach} from './japan-tokyo-parallel.mjs';
 import {correctTokyoCorridor} from './japan-tokyo-corridor.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -29,9 +34,16 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const clamp = t => Math.max(0, Math.min(1, t));
 const pointKey = p => p.join(',');
+const retainedBySource=new Map();
 const ordered = [...rawOwners].map(([id, lines]) => {
  const services = [...lines].filter(line => network.lines[line].service);
- return {id, lines: services.length ? services : [...lines], priority: services.length};
+ const segment=geometry[id],backing=segment.line;
+ const shonanOnly=services.length===1&&network.lines[services[0]].name==='湘南新宿ライン';
+ const retain=shonanOnly&&([400,409,453].includes(backing)
+  ||backing===436&&segment.points.every(([lat])=>lat>35.9)
+  ||backing===433&&segment.points.every(([lat])=>lat<35.36));
+ if(retain)retainedBySource.set(id,[backing]);
+ return {id, lines: retain?[...services,backing]:services.length ? services : [...lines], priority: services.length};
 });
 const represented = new Set(ordered.flatMap(item => item.lines));
 const backingLines = new Set([...inferredBacking.values()].flatMap(ids=>[...ids]));
@@ -50,7 +62,7 @@ const traces = new Map();
 // lane order for the source-ordered traces along that corridor.
 function insert(a, b, lines, source) {
  const delta = vector(a, b), size = length(a, b);
- const ref = {a, b, delta, size, source, intervals:[[0, 1, lines]]};
+ const ref = {a, b, delta, size, source, intervals:[[0, 1, lines,retainedBySource.get(source)||[]]]};
  for (let x = Math.floor(Math.min(a[0], b[0]) / cell); x <= Math.floor(Math.max(a[0], b[0]) / cell); x++) {
   for (let y = Math.floor(Math.min(a[1], b[1]) / cell); y <= Math.floor(Math.max(a[1], b[1]) / cell); y++) {
    const key = x + ':' + y;
@@ -120,7 +132,7 @@ for (const {id, lines} of ordered) {
     if (option && supported >= .48) {
      const {ref, start, change} = option;
      const from = clamp(start + change * lo), to = clamp(start + change * hi);
-     ref.intervals.push([Math.min(from,to),Math.max(from,to),lines]);
+     ref.intervals.push([Math.min(from,to),Math.max(from,to),lines,retainedBySource.get(id)||[]]);
      trace.push({ref,from,to,direction:vector(rawStart,rawEnd)});
     } else {
      const ref = insert(rawStart,rawEnd,lines,id);
@@ -134,7 +146,8 @@ for (const {id, lines} of ordered) {
 
 function rankedLanes(ref,t) {
  const lines = new Set(ref.intervals.filter(([a,b])=>t>=a-1e-7&&t<=b+1e-7).flatMap(([, ,routes])=>routes));
- for(const service of [...lines])for(const line of inferredBacking.get(service)||[])lines.delete(line);
+ const retained=new Set(ref.intervals.filter(([a,b])=>t>=a-1e-7&&t<=b+1e-7).flatMap(([, , ,keep=[]])=>keep));
+ for(const service of [...lines])for(const line of inferredBacking.get(service)||[])if(!retained.has(line))lines.delete(line);
  return [...lines];
 }
 
@@ -265,7 +278,7 @@ for(const [line,pieces] of byLine){
  }
 }
 
-const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes:parallelTokyoApproach(correctTokyoCorridor(routes,network.lines)).routes};
+const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes:joinShonanChains(parallelTokyoApproach(correctTokyoCorridor(routes,network.lines)).routes,network.lines.find(line=>line.name==='湘南新宿ライン')?.id)};
 writeFileSync(new URL('diagram.json',data),JSON.stringify(payload));
 console.log(JSON.stringify({routes:byLine.size,shapes:routes.length,joinedStationGroups}));
 
