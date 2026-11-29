@@ -268,3 +268,5 @@ for(const [line,pieces] of byLine){
 const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes:parallelTokyoApproach(correctTokyoCorridor(routes,network.lines)).routes};
 writeFileSync(new URL('diagram.json',data),JSON.stringify(payload));
 console.log(JSON.stringify({routes:byLine.size,shapes:routes.length,joinedStationGroups}));
+
+await import('./add-joban-through.mjs');

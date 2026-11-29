@@ -1,3 +1,4 @@
+import {extendJobanThrough} from './japan-joban.js';
 import {alignUenoCorridor} from './japan-ueno.js';
 import {alignShinagawa} from './japan-shinagawa.js';
 import {offsetHamamatsucho} from './japan-hamamatsucho.js';
@@ -147,7 +148,7 @@ function renderRailSource() {
  $('.japan-legend h4:last-of-type').textContent=showingOsm()?t('轨道配色','Track colors'):t('都市圈服务系统','Metropolitan systems');
  $('.japan-legend p').textContent=showingOsm()?t('颜色按轨道名称和类型分组。','Colors group tracks by name and type.'):t('每条客运线路一条线，平行线共用走廊。','One stroke per route, parallel strokes share a corridor.');
 }
-const regions=[['全国','Japan',[37,137.2],5],['东京','Tokyo',[35.69,139.76],12],['神田','Kanda',[35.6923,139.7697],16],['上野','Ueno',[35.711601,139.777018],16],['新宿','Shinjuku',[35.6905,139.7005],16],['饭田桥','Iidabashi',[35.7016,139.7447],16],['汐留','Shiodome',[35.662985,139.760075],17],['滨松町','Hamamatsucho',[35.6554,139.7571],18],['品川','Shinagawa',[35.62768,139.737982],17],['日暮里','Nippori',[35.72801,139.771505],17],['大阪','Osaka',[34.69,135.5],11],['名古屋','Nagoya',[35.17,136.89],11],['福冈','Fukuoka',[33.59,130.42],11],['札幌','Sapporo',[43.07,141.35],11]];
+const regions=[['全国','Japan',[37,137.2],5],['东京','Tokyo',[35.6811,139.7673],12],['神田','Kanda',[35.6923,139.7697],16],['上野','Ueno',[35.711601,139.777018],16],['新宿','Shinjuku',[35.6905,139.7005],16],['饭田桥','Iidabashi',[35.7016,139.7447],16],['汐留','Shiodome',[35.662985,139.760075],17],['滨松町','Hamamatsucho',[35.6554,139.7571],18],['品川','Shinagawa',[35.62768,139.737982],17],['日暮里','Nippori',[35.72801,139.771505],17],['大阪','Osaka',[34.69,135.5],11],['名古屋','Nagoya',[35.17,136.89],11],['福冈','Fukuoka',[33.59,130.42],11],['札幌','Sapporo',[43.07,141.35],11]];
 function resetView(){if(network)map.fitBounds(L.latLngBounds(network.stations.map(s=>[s.lat,s.lng])),{padding:[28,28],maxZoom:6});else map.setView([37,137.2],5);}
 function stationName(i){return network.stations[i].name;}
 function linePill(id){const line=network.lines[id], {code,name}=routeIdentity(line);return `<span class="jp-line-pill"><b style="background:${showingDiagram()?diagramColor(line):lineColor(line)}"></b>${escape(code?code+' · ':'')}${escape(name)}</span>`;}
@@ -283,8 +284,9 @@ function drawMap(){
    shiodomeShape=shiodomeSpan;
    const tokyoSpan=spacing?alignTokyoPlatform(byLine,spacing,project,unpack):null;
    const monorailStop=spacing?offsetHamamatsucho(byLine,spacing,project,unpack):null;
+   if(spacing)extendJobanThrough(byLine,spacing,project,unpack,{tokyo:tokyoSpan,shinagawa:shinagawaSpan,ueno:nipporiSpan?.ueno,nippori:nipporiSpan});
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
-   diagramStations=(point,lines)=>nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+   diagramStations=(point,lines)=>nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);

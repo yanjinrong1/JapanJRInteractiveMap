@@ -165,7 +165,8 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
     if (!saved && (box[0] < 3 || box[1] < 3 || box[2] > size.x-3 || box[3] > size.y-3 ||
         taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]))) continue;
     
-    const html = labelContent(name, identity, color?.(lines[id]) || identity.color, detailed, angle, width);
+    const localIdentity=lines[id].name==='上野東京ライン'?{...identity,code:map.containerPointToLatLng([cx,cy]).lat<35.6812?'JT':'JU'}:identity;
+    const html = labelContent(name, localIdentity, color?.(lines[id]) || identity.color, detailed, angle, width);
     const title=html.lastElementChild;
     const nearby=byLine.get(id).map(path=>projectedPath(path,map,tolerance)).filter(path=>path.length>1);
     let closest,nearest=Infinity;

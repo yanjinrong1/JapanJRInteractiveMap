@@ -4413,8 +4413,8 @@
       "category": "2",
       "code": "JU",
       "symbol": "square",
-      "color": "#f18e41",
-      "diagramColor": "#f18e41",
+      "color": "#ffa500",
+      "diagramColor": "#ffa500",
       "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
@@ -4776,8 +4776,8 @@
       "category": "2",
       "code": "JT",
       "symbol": "square",
-      "color": "#f0862b",
-      "diagramColor": "#f0862b",
+      "color": "#ffa500",
+      "diagramColor": "#ffa500",
       "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     },
     {
@@ -6693,6 +6693,20 @@
       "symbol": "square",
       "diagramColor": "#ffba00",
       "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+    },
+    {
+      "id": 606,
+      "name": "常磐線快速",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "service": true,
+      "code": "JJ",
+      "color": "#00b261",
+      "source": "jr-east",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Ueno%E2%80%93Tokyo_Line",
+      "symbol": "square",
+      "diagramColor": "#00b261",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     }
   ]
 }

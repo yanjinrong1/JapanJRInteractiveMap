@@ -1,4 +1,4 @@
-const serving=new Set([595,596,597,598,601,602,354,435]);
+const serving=new Set([595,596,597,598,601,602,354,435,606]);
 export const tokyoPlatform=[35.681085,139.767];
 export const isTokyoJr=group=>[...group.lines].some(line=>serving.has(line));
 export function alignTokyoPlatform(byLine,gap,project,unproject){
