@@ -62,3 +62,15 @@ test('Tokyo, Ueno and Shinjuku through tracks each keep their connected source p
  const tokyo=routes.filter(([line])=>['JY','JK','JU / JT','JC'].includes(network.lines[line].code));
  assert.ok(tokyo.every(([, , ,points])=>points.some(([lat,lng,slot])=>lat>35.685&&lat<35.692&&lng>139.766&&lng<139.773&&slot!==0)));
 });
+
+test('Tokyo underground and Shinagawa western approaches belong to Yokosuka service',()=>{
+ const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name,import.meta.url)));
+ const {routes}=read('diagram.json'),{lines}=read('network.json');
+ const tokaido=lines.find(line=>line.name==='東海道線'&&line.operator==='東日本旅客鉄道').id;
+ const yokosuka=lines.find(line=>line.name==='横須賀線'&&line.service).id;
+ assert.equal(routes.filter(route=>route[0]===tokaido&&route[3].every(([lat])=>lat>35.60)).length,0);
+ const path=routes.find(route=>route[0]===yokosuka)[3];
+ for(const [lat,lng] of [[35.68173,139.76538],[35.64251,139.74331],[35.61677,139.7328]]){
+  assert.ok(path.some(p=>Math.hypot((p[0]-lat)*111320,(p[1]-lng)*87500)<5));
+ }
+});
