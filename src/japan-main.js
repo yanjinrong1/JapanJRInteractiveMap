@@ -195,7 +195,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     const {a, b, distance} = symbolSpan;
     const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
     const half = (diameter - border) / 2;
-    const radius=interchange?half*.3:0;
+    const radius=Math.min(half*.8,Math.max(1.25,half*.3));
     const endCap=tokyoBlock?(weight*1.1-border)/2:half;
     const length=distance+endCap*2;
     const points=[];
@@ -451,7 +451,7 @@ async function loadNetwork(){
     stationNamesByPoint.set(group.point,station.name);
     const label=groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
-    return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],markerOptions))};
+    return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
    });
   });
   stationRanks=network.stations.map(station=>stationRank(station,network.lines));
