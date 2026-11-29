@@ -9,16 +9,16 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
  if(north>south)section.reverse();
  const spine=section.map(project);
  const lanes=new Map();
- for(const [line,slot]of [[595,0],[596,1],[597,2],[606,3],[435,4],[354,4]]){
+ for(const [line,slot]of [[595,-2],[596,-1],[597,0],[606,1],[435,2],[354,2],[601,-3]]){
   const lane=spine.map((p,i)=>{
    const a=spine[Math.max(0,i-1)],b=spine[Math.min(spine.length-1,i+1)];
    const dx=b.x-a.x,dy=b.y-a.y,size=Math.hypot(dx,dy)||1;
    return unproject({x:p.x+dy/size*slot*gap,y:p.y-dx/size*slot*gap});
   });
   lanes.set(line,lane);
-  if(line===595||line===606)continue;
+  if(line===606)continue;
   for(const path of byLine.get(line)||[]){
-   let upper=line===354?nearest(section,[35.681085,139.767]):0;
+   let upper=[354,601].includes(line)?nearest(section,[35.681085,139.767]):0;
    let lower=line===435?nearest(section,[35.681085,139.767]):section.length-1;
    let from=nearest(path,section[upper]),to=nearest(path,section[lower]);
    if(meters(path[from],section[upper])>700){upper=nearest(section,path[from]);from=nearest(path,section[upper]);}
@@ -42,6 +42,21 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
    }
    if(!forward)replacement.reverse();
    path.splice(Math.min(from,to),Math.abs(from-to)+1,...replacement);
+  }
+ }
+ // Yokosuka and Sobu rapid meet at the same newly compacted Tokyo lane.
+ const tokyoIndex=nearest(section,[35.681085,139.767]);
+ const yokosuka=project(lanes.get(601)[tokyoIndex]);
+ for(const path of byLine.get(602)||[]){
+  const start=project(path[0]),end=project(path.at(-1));
+  const index=Math.hypot(start.x-yokosuka.x,start.y-yokosuka.y)<Math.hypot(end.x-yokosuka.x,end.y-yokosuka.y)?0:path.length-1;
+  const origin=project(path[index]),step=index===0?1:-1;
+  for(let i=index;i>=0&&i<path.length;i+=step){
+   const p=project(path[i]),d=Math.hypot(p.x-origin.x,p.y-origin.y);
+   const reach=Math.max(gap*5,Math.abs(project([35.684,139.767]).y-yokosuka.y));
+   if(d>=reach)break;
+   const t=1-d/reach,blend=t*t*(3-2*t);
+   path[i]=unproject({x:p.x+(yokosuka.x-origin.x)*blend,y:p.y+(yokosuka.y-origin.y)*blend});
   }
  }
  const joban=lanes.get(606),original=paths[0],connection=nearest(original,nippori);
@@ -71,7 +86,7 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
   const point=unproject({x:(block.a.x+block.b.x)/2,y:(block.a.y+block.b.y)/2});
   const target=lanes.get(435)[nearest(section,point)];
   block.b=project(target);
-  if(name==='ueno'||name==='nippori')block.a=project(section[nearest(section,point)]);
+  if(name==='ueno'||name==='nippori')block.a=project(lanes.get(595)[nearest(section,point)]);
   if(name==='nippori')block.b=keiseiTarget;
   block.distance=Math.hypot(block.b.x-block.a.x,block.b.y-block.a.y);
  }

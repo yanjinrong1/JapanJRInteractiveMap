@@ -34,9 +34,13 @@ test('the five through lanes retain the requested left-to-right order south of T
  const nippori=alignUenoCorridor(byLine,8,project,unproject);
  const shinagawa=alignShinagawa(byLine,8,project,unproject);
  const tokyo=alignTokyoPlatform(byLine,8,project,unproject);
+ const reference=byLine.get(595)[0].filter(([,lng])=>lng>139.74).reduce((best,p)=>Math.abs(p[0]-35.67)<Math.abs(best[0]-35.67)?p:best);
  extendJobanThrough(byLine,8,project,unproject,{tokyo,shinagawa,ueno:nippori.ueno,nippori});
- const xs=[595,596,597,606,354].map(id=>byLine.get(id).flat().reduce((best,p)=>Math.abs(p[0]-35.67)<Math.abs(best[0]-35.67)?p:best)[1]);
+ const xs=[595,596,597,606,354].map(id=>byLine.get(id).flat().filter(([,lng])=>lng>139.74).reduce((best,p)=>Math.abs(p[0]-35.67)<Math.abs(best[0]-35.67)?p:best)[1]);
  assert.ok(xs.every((x,i)=>i===0||x>xs[i-1]));
+ assert.ok(Math.abs((xs[0]+xs.at(-1))/2-reference[1])<.0001,'the bundle is centered on the existing corridor');
+ const yamanote=byLine.get(595)[0];
+ assert.deepEqual(yamanote[0],yamanote.at(-1));
  const terminal=byLine.get(606)[0][0];
  assert.ok(Math.abs(terminal[0]-35.62768)<.001);
  assert.ok(byLine.get(606)[0].some(([lat])=>lat>35.89));
