@@ -109,6 +109,28 @@ export function alignUenoCorridor(byLine,gap,project,unproject){
   });
  }
 
+ // Smooth the Shinkansen's southern Ueno approach beside Yamanote.
+ const approach=(byLine.get(595)||[]).flat().filter(([lat,lng])=>lat>=35.7005&&lat<=35.712&&lng>139.77&&lng<139.783).sort((a,b)=>a[0]-b[0]).map(project);
+ if(approach.length>3)for(const path of byLine.get(435)||[]){
+  const points=path.map(project);
+  const south=nearest(points,approach[0]),north=nearest(points,approach.at(-1));
+  if(south===north)continue;
+  const lane=approach.map((p,i)=>{
+   const from=approach[Math.max(0,i-1)],to=approach[Math.min(approach.length-1,i+1)];
+   const d=vector(from,to),length=Math.hypot(d.x,d.y)||1;
+   return {x:p.x-d.y/length*gap,y:p.y+d.x/length*gap};
+  });
+  const join=Math.min(lane.length-2,Math.max(1,Math.floor(lane.length*.18)));
+  const exit=Math.max(join+1,Math.floor(lane.length*.82));
+  const step=south<north?1:-1;
+  const before=points[Math.max(0,Math.min(points.length-1,south-step))];
+  const after=points[Math.max(0,Math.min(points.length-1,north+step))];
+  const start=bridge(points[south],lane[join],vector(before,points[south]),vector(lane[join],lane[join+1]));
+  const end=bridge(lane[exit],points[north],vector(lane[exit-1],lane[exit]),vector(points[north],after));
+  const replacement=[...start,...lane.slice(join+1,exit),...end].map(unproject);
+  if(south>north)replacement.reverse();
+  path.splice(Math.min(south,north),Math.abs(north-south)+1,...replacement);
+ }
  const uenoCenter=spine[nearest(spine,project([35.711601,139.777018]))];
  const uenoStops=[597,596,595,435].map(line=>{
   const points=(byLine.get(line)||[]).flat().map(project);
