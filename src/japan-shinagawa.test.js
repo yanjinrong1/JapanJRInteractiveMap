@@ -10,7 +10,7 @@ test('the Shinagawa adjustment preserves the Yamanote ring outside the station a
  alignShinagawa(byLine,8,project,unproject);
  const changed=byLine.get(595)[0];
  assert.deepEqual(changed[0],changed.at(-1));
- for(const point of original.filter(([lat,lng])=>lat>35.64||lng<139.73)){
+ for(const point of original.filter(([lat,lng])=>lat>35.65||lng<139.73)){
   assert.ok(changed.some(p=>p[0]===point[0]&&p[1]===point[1]),'stations outside Shinagawa retain their path');
  }
  assert.ok(changed.length>original.length*.8);

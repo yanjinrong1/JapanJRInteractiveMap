@@ -14,10 +14,22 @@ const lineOrder=[72,601,597,596,595,354];
 export function alignShinagawa(byLine,gap,project,unproject){
  const station=[35.62768,139.737982];
  const center=project(station);
- const reference=(byLine.get(597)||[]).flat().filter(([lat,lng])=>lat>35.616&&lat<35.637&&lng>139.72&&lng<139.75).sort((a,b)=>b[0]-a[0]);
+ const reference=(byLine.get(597)||[]).flat().filter(([lat,lng])=>lat>35.616&&lat<35.647&&lng>139.72&&lng<139.75).sort((a,b)=>b[0]-a[0]);
  if(reference.length<3)return null;
  const nearest=(points,target)=>points.reduce((best,p,i)=>Math.hypot(p.x-target.x,p.y-target.y)<Math.hypot(points[best].x-target.x,points[best].y-target.y)?i:best,0);
- const source=reference.map(project);
+ const rawSource=reference.map(project);
+ const smoothingRadius=Math.abs(project([station[0]+.0022,station[1]]).y-center.y);
+ const source=rawSource.map((point,index)=>{
+  if(reference[index][0]<=station[0])return point;
+  let sum=0,x=0;
+  for(const neighbor of rawSource){
+   const distance=Math.abs(neighbor.y-point.y);
+   if(distance>smoothingRadius*2)continue;
+   const weight=Math.exp(-.5*(distance/smoothingRadius)**2);
+   sum+=weight;x+=neighbor.x*weight;
+  }
+  return {x:x/sum,y:point.y};
+ });
  const anchor=source[nearest(source,center)];
  const spine=reference.map((p,i)=>({lat:p[0],x:source[i].x+center.x-anchor.x,y:source[i].y}));
  spine.push({lat:station[0],x:center.x,y:center.y});
@@ -38,11 +50,11 @@ export function alignShinagawa(byLine,gap,project,unproject){
     path.splice(0,path.length,...rotated,rotated[0]);
    }
    const points=path.map(project);
-   const north=nearest(points,project([35.6365,139.7385]));
+   const north=nearest(points,project([35.6465,139.745]));
    const south=nearest(points,project(line===72?[35.62244,139.739284]:[35.617,139.735]));
    if(north===south)continue;
    const forward=north<south;
-   const lane=spine.filter(p=>p.lat<=35.6365&&p.lat>=(line===72?35.62244:35.617)).map((p,i,list)=>{
+   const lane=spine.filter(p=>p.lat<=35.6465&&p.lat>=(line===72?35.62244:35.617)).map((p,i,list)=>{
     const a=list[Math.max(0,i-1)],b=list[Math.min(list.length-1,i+1)];
     const size=Math.hypot(b.x-a.x,b.y-a.y)||1;
     let slot=2.5-order;
@@ -55,7 +67,7 @@ export function alignShinagawa(byLine,gap,project,unproject){
    });
    if(lane.length<2)continue;
    const endpointNorth=points[north],endpointSouth=points[south];
-   const topEnd=lane.findIndex(p=>p.lat<=35.6335);
+   const topEnd=lane.findIndex(p=>p.lat<=35.6435);
    const bottomStart=lane.findIndex(p=>p.lat<=(line===72?35.6245:35.6195));
    if(topEnd<1||bottomStart<=topEnd||bottomStart>=lane.length-1)continue;
    const step=forward?1:-1;
