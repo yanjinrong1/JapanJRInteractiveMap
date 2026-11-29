@@ -1,3 +1,4 @@
+import {parallelTokyoApproach} from './japan-tokyo-parallel.mjs';
 import {correctTokyoCorridor} from './japan-tokyo-corridor.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {prepareJapanDisplay} from '../src/japan-display.js';
@@ -264,6 +265,6 @@ for(const [line,pieces] of byLine){
  }
 }
 
-const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes:correctTokyoCorridor(routes,network.lines)};
+const payload={version:2,source:'N02-22 and documented passenger services',joinedStationGroups,routes:parallelTokyoApproach(correctTokyoCorridor(routes,network.lines)).routes};
 writeFileSync(new URL('diagram.json',data),JSON.stringify(payload));
 console.log(JSON.stringify({routes:byLine.size,shapes:routes.length,joinedStationGroups}));

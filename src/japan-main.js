@@ -1,3 +1,4 @@
+import {alignTokyoPlatform,isTokyoJr,tokyoPlatform} from './japan-tokyo-platform.js';
 import {routeIdentity} from './japan-route-identity.js';
 import {mapStroke, routePriority, stationRank} from './japan-map-scale.js';
 import {drawJapanRouteLabels} from './japan-route-labels.js';
@@ -162,11 +163,12 @@ function drawStations(weight, zoom, project, unproject, bounds) {
  const keep=new Set();
  for (const {id,groups} of ranked) {
   if (hubs && !hubs.has(id)) continue;
-  for (const group of hubs ? groups.slice(0,1) : groups) {
+  const platformGroups=showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
+  for (const group of hubs ? platformGroups.slice(0,1) : platformGroups) {
    const {marker,bar}=group;
    const selected = id === start || id === end;
    const interchange=group.transfer || stationRanks[id].interchange;
-   const diameter = selected ? Math.max(9, weight*1.1) : weight*(interchange?1.1:1);
+   let diameter = selected ? Math.max(9, weight*1.1) : weight*(interchange?1.1:1);
    const border = selected ? 1.8 : Math.min(1.1, weight / 3);
    const muted = journey && !routeStops.has(id) && !selected;
    const opacity = muted ? .42 : 1;
@@ -174,6 +176,8 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    const span = showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
+   const tokyoBlock=showingDiagram()&&network.stations[id].name==='東京'&&isTokyoJr(group)&&span?.a;
+   if(tokyoBlock)diameter=Math.max(diameter,(span.distance+weight*1.1)*.65);
    let symbolSpan=span;
    if(interchange && !span?.a){
     const center=span?.point || project(platformPoint(group));
@@ -187,9 +191,10 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
     const half = (diameter - border) / 2;
     const radius=interchange?half*.3:0;
-    const length=distance+half*2;
+    const endCap=tokyoBlock?(weight*1.1-border)/2:half;
+    const length=distance+endCap*2;
     const points=[];
-    for(const [x,y,angle] of [[length-half-radius,half-radius,0],[-half+radius,half-radius,90],[-half+radius,-half+radius,180],[length-half-radius,-half+radius,270]]){
+    for(const [x,y,angle] of [[length-endCap-radius,half-radius,0],[-endCap+radius,half-radius,90],[-endCap+radius,-half+radius,180],[length-endCap-radius,-half+radius,270]]){
      for(let step=0;step<=4;step++){
       const radians=(angle+step*22.5)*Math.PI/180;
       const along=x+Math.cos(radians)*radius,across=y+Math.sin(radians)*radius;
@@ -266,7 +271,9 @@ function drawMap(){
    const spacing=zoom>=9 ? gap*Math.min(1,(zoom-8)/3) : 0;
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
    const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
-   diagramStations=spacing?diagramStationShapes(byLine,weight,project):null;
+   const tokyoSpan=spacing?alignTokyoPlatform(byLine,spacing,project,unpack):null;
+   const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
+   diagramStations=(point,lines)=>tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>routePriority(network.lines[a])-routePriority(network.lines[b]))){

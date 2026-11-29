@@ -63,14 +63,32 @@ test('Tokyo, Ueno and Shinjuku through tracks each keep their connected source p
  assert.ok(tokyo.every(([, , ,points])=>points.some(([lat,lng,slot])=>lat>35.685&&lat<35.692&&lng>139.766&&lng<139.773&&slot!==0)));
 });
 
-test('Tokyo underground and Shinagawa western approaches belong to Yokosuka service',()=>{
+test('Tokyo to Shinagawa services share the Yamanote schematic corridor',()=>{
  const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name,import.meta.url)));
  const {routes}=read('diagram.json'),{lines}=read('network.json');
  const tokaido=lines.find(line=>line.name==='東海道線'&&line.operator==='東日本旅客鉄道').id;
  const yokosuka=lines.find(line=>line.name==='横須賀線'&&line.service).id;
  assert.equal(routes.filter(route=>route[0]===tokaido&&route[3].every(([lat])=>lat>35.60)).length,0);
  const path=routes.find(route=>route[0]===yokosuka)[3];
- for(const [lat,lng] of [[35.68173,139.76538],[35.64251,139.74331],[35.61677,139.7328]]){
-  assert.ok(path.some(p=>Math.hypot((p[0]-lat)*111320,(p[1]-lng)*87500)<5));
+ const reference=routes.find(route=>route[0]===595)[3];
+ for(const latitude of [35.675,35.66,35.64]){
+  const point=reference.reduce((a,b)=>Math.abs(b[0]-latitude)<Math.abs(a[0]-latitude)?b:a);
+  assert.ok(path.some(p=>p[0]===point[0]&&p[1]===point[1]));
  }
+
+});
+
+
+test('Tokyo paired services meet at their assigned slots',async()=>{
+ const {alignTokyoPlatform,tokyoPlatform}=await import('./japan-tokyo-platform.js');
+ const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
+ const index=indexJapanDiagram(routes);
+ const project=([lat,lng])=>({x:lng*100000,y:-lat*100000}),unproject=({x,y})=>[-y/100000,x/100000];
+ const byLine=layoutJapanDiagram(index,8,project,unproject);
+ const span=alignTokyoPlatform(byLine,8,project,unproject);
+ const endpoint=id=>project(id===602?byLine.get(id)[0].at(-1):byLine.get(id)[0][0]);
+ for(const [a,b]of [[354,435],[601,602]]){
+  assert.ok(Math.hypot(endpoint(a).x-endpoint(b).x,endpoint(a).y-endpoint(b).y)<.01);
+ }
+ assert.equal(span.distance,40);
 });
