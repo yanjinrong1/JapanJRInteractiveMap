@@ -17,6 +17,14 @@ export function alignShinagawa(byLine,gap,project,unproject){
  let kita;
  for(const [order,line]of lineOrder.entries()){
   for(const path of byLine.get(line)||[]){
+   if(line===595 && path.length>2){
+    // The Yamanote source ring starts at Shinagawa. Move its seam away
+    // before replacing this local interval, so the rest of the ring survives.
+    const ring=path.slice(0,-1);
+    const seam=ring.reduce((best,p,i)=>p[0]>ring[best][0]?i:best,0);
+    const rotated=[...ring.slice(seam),...ring.slice(0,seam)];
+    path.splice(0,path.length,...rotated,rotated[0]);
+   }
    const points=path.map(project);
    const north=nearest(points,project([35.6365,139.7385]));
    const south=nearest(points,project(line===72?[35.62244,139.739284]:[35.617,139.735]));
