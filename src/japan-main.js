@@ -107,7 +107,7 @@ let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
-let developerMode, developerApproaches = [], developerOriginals;
+let developerMode, developerApproaches = [], developerGeometry;
 if (import.meta.env.DEV || import.meta.env.VITE_RAIL_DEVELOPER_MODE === '1') {
  import('./japan-developer-mode.js').then(({createDeveloperMode}) => {
   developerMode = createDeveloperMode({L, map, toolbar: $('.map-tools'), translate: t, redraw: invalidateDraw, saved: savedDiagramEdits});
@@ -354,7 +354,7 @@ function drawMap(){
      return controls ? adjustStationShape(shape ?? {point: project(point)}, controls, project, unproject) : shape;
     };
    }
-   developerOriginals = applyDiagramEdits(byLine, edits.edits, zoom);
+   developerGeometry = applyDiagramEdits(byLine, edits.edits, zoom);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
@@ -398,7 +398,7 @@ function drawMap(){
   }
  }
  const visibleGroups=drawStations(weight, zoom, project, unproject,bounds);
- developerMode?.draw(developerApproaches,unproject,network.lines,showingDiagram() ? labelPaths : null,developerOriginals);
+ developerMode?.draw(developerApproaches,unproject,network.lines,showingDiagram() ? labelPaths : null,developerGeometry);
  const occupied=stationSymbolBounds(visibleGroups);
  transferLayer.clearLayers();
  if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer});

@@ -59,10 +59,10 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw, saved})
   redraw();
  });
 
- function draw(approaches, unproject, lines, paths, originals) {
+ function draw(approaches, unproject, lines, paths, geometry) {
   if (!enabled) return;
   markers.clearLayers();
-  editor.draw(paths, originals, lines);
+  editor.draw(paths, geometry, lines);
   const bounds = map.getBounds();
   const seen = new Set();
   for (const approach of approaches) {

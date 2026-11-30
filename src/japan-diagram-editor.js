@@ -6,7 +6,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  const status = document.createElement('div');
  status.setAttribute('role', 'status');
  const controls = L.layerGroup();
- const icon = L.divIcon({className: 'rail-editor-vertex', iconSize: [12, 12]});
+ const icon = L.divIcon({className: 'rail-editor-vertex rail-editor-control', iconSize: [14, 14]});
  let enabled = false, selection, stationSelection, selectedControl, scene, dragging = false;
  const draft = new Map();
  const history = [];
@@ -107,7 +107,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
   const hit = nearest(map.latLngToLayerPoint(latlng), candidates, 14);
   if (!hit) return;
   stationSelection = selectedControl = undefined;
-  const original = scene.originals.get(hit.path) ?? hit.path;
+  const original = scene.geometry.originalPaths.get(hit.path) ?? hit.path;
   selection = {line:hit.line, near:latlng, anchor:interpolate(original, hit)};
   render();
  }
@@ -175,9 +175,9 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
    return;
   }
   const {line, path} = hit;
-  status.textContent = `${scene.lines[line]?.name ?? line} · ${translate('点击线段加点，拖动蓝点；点击已有控制点可删除', 'Click a segment to add a point, drag a blue handle, or select a saved point to remove it')}`;
+  status.textContent = `${scene.lines[line]?.name ?? line} · ${translate('小圆点是线路采样 · 方块可拖动 · 点击线段加方块', 'Dots are track samples · Squares are draggable · Click the line to add a square')}`;
   const preview = L.polyline(path, {color: '#39a0ff', weight: 2, interactive: false, smoothFactor: 0}).addTo(controls);
-  const original = scene.originals.get(path) ?? path;
+  const original = scene.geometry.originalPaths.get(path) ?? path;
   const view = map.getBounds();
   const handles = new Map();
   function addHandle(reference, coordinate) {
@@ -190,14 +190,20 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
    const pixel = map.latLngToLayerPoint(coordinate);
    if (previous && pixel.distanceTo(previous) < 16) continue;
    previous = pixel;
-   addHandle({line, anchor:original[index]}, coordinate);
+   L.circleMarker(coordinate, {
+    radius: 2, stroke: false, fillColor: '#78bfff', fillOpacity: .85, interactive: false
+   }).addTo(controls);
   }
-  // Keep added and saved handles visible even between existing path samples.
-  const anchors = current().edits.filter(edit => edit.line === line);
-  if (selection.anchor) anchors.push({line,anchor:selection.anchor});
-  for (const reference of anchors) {
-   const match = nearest(map.latLngToLayerPoint(reference.anchor), [[line,[original]]], 8);
-   if (match) addHandle(reference, interpolate(path,match));
+  // Use the exact rendered locations, including when parallel offsets change with zoom.
+  for (const {reference,coordinate} of scene.geometry.controlLocations.get(path) || []) {
+   addHandle(reference, coordinate);
+  }
+  if (selection.anchor) {
+   const reference = {line,anchor:selection.anchor};
+   if (!handles.has(editKey(reference))) {
+    const match = nearest(map.latLngToLayerPoint(reference.anchor), [[line,[original]]], 8);
+    if (match) addHandle(reference, interpolate(path,match));
+   }
   }
   for (const {reference,coordinate} of handles.values()) {
    const {anchor} = reference;
@@ -242,7 +248,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  return {
   open() { controls.addTo(map); map.on('click', click); },
   close() { enabled = dragging = false; selection = stationSelection = selectedControl = undefined; controls.clearLayers(); controls.remove(); map.off('click', click); updateLanguage(); },
-  draw(paths, originals, lines) { scene = paths ? {paths, originals, lines} : undefined; render(); },
+  draw(paths, geometry, lines) { scene = paths ? {paths, geometry, lines} : undefined; render(); },
   current,
   get editing() { return enabled; },
   chooseStation(station) {

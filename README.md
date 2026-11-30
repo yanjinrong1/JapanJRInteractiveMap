@@ -39,8 +39,8 @@ assets. For a private build that includes the tool, use
 `VITE_RAIL_DEVELOPER_MODE=1 npm run build`.
 
 In developer mode, switch to the service diagram and choose **Edit track**.
-Click anywhere along a line to place a blue handle, then drag it to bend the
-nearby track. Click a previously moved handle and choose **Remove control point**
+Small blue dots show track samples. Click anywhere along a line to place a
+square control point, then drag it to bend the track smoothly on both sides. Click a previously moved handle and choose **Remove control point**
 to undo that point's effect. Click a station to edit its purple center handle
 or the two ends of its platform bar. Station edits change the displayed symbol
 and transfer anchor. Track geometry can be adjusted separately.

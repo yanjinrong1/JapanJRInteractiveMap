@@ -64,12 +64,17 @@
  background: #197ed1;
  box-shadow: 0 0 2px #102b40;
  cursor: grab;
-}
-
-.rail-editor-vertex {
  touch-action: none;
 }
 
 .rail-editor-station {
  background: #a23cd0;
+}
+
+
+.rail-editor-control {
+ border-radius: 2px;
+ background: #164990;
+ border-color: #fefefe;
+ outline: 1px solid #164990;
 }
