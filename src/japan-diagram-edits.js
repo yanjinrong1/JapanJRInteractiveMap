@@ -8,7 +8,16 @@ export function validateDiagramEdits(value) {
  if (value?.version !== 1 || !Array.isArray(value.edits) || value.edits.length > 500) {
   throw new Error('Invalid diagram edits document');
  }
- return {version: 1, edits: value.edits.map(({line, anchor, delta}) => {
+ return {version: 1, edits: value.edits.map(edit => {
+  const {line, anchor, delta, station, group, control} = edit;
+  if (station !== undefined) {
+   if (!Number.isInteger(station) || station < 0 || station > 100000 ||
+       !Number.isInteger(group) || group < 0 || group > 100 ||
+       !['position', 'a', 'b'].includes(control) || !pair(delta) || Math.hypot(...delta) > .004) {
+    throw new Error('Invalid station control point');
+   }
+   return {station, group, control, delta: [...delta]};
+  }
   if (!Number.isInteger(line) || line < 0 || line > 10000 ||
       !pair(anchor) || Math.abs(anchor[0]) > 85 || Math.abs(anchor[1]) > 180 ||
       !pair(delta) || Math.hypot(delta[0] * metresPerDegree, delta[1] * longitudeScale(anchor[0])) > editRadius) {
@@ -18,7 +27,23 @@ export function validateDiagramEdits(value) {
  })};
 }
 
-export const editKey = ({line, anchor}) => [line, ...anchor.map(value => value.toFixed(7))].join(':');
+export const editKey = ({line, anchor, station, group, control}) => station === undefined
+ ? [line, ...anchor.map(value => value.toFixed(7))].join(':')
+ : [station, group, control].join('/');
+
+export function adjustStationShape(shape, controls, project, unproject) {
+ const shift = (point, ...keys) => {
+  const {lat, lng} = unproject(point);
+  const delta = keys.reduce(([y,x], key) => [y + (controls[key]?.[0] ?? 0), x + (controls[key]?.[1] ?? 0)], [0,0]);
+  return {...point, ...project([lat + delta[0], lng + delta[1]])};
+ };
+ if (shape.a) {
+  const a = shift(shape.a, 'position', 'a'), b = shift(shape.b, 'position', 'b');
+  const distance = Math.hypot(a.x-b.x,a.y-b.y);
+  return distance > .01 ? {...shape,a,b,distance} : {...shape,a:shift(shape.a,'position'),b:shift(shape.b,'position')};
+ }
+ return {...shape,point:shift(shape.point,'position')};
+}
 
 export function mergeDiagramEdits(base, patch) {
  const edits = new Map(base.edits.map(edit => [editKey(edit), edit]));
@@ -33,6 +58,7 @@ export function applyDiagramEdits(byLine, edits, zoom) {
  const originalPaths = new WeakMap();
  const jobs = new Map();
  for (const edit of edits) {
+  if (edit.station !== undefined) continue;
   const [lat, lng] = edit.anchor;
   let best;
   for (const path of byLine.get(edit.line) || []) {
@@ -53,7 +79,8 @@ export function applyDiagramEdits(byLine, edits, zoom) {
   // Parallel service lanes move farther from the physical center at low zoom.
   if (!best || best.distance > Math.max(130, 900 * 2 ** ((11 - zoom) / 2))) continue;
   if (!jobs.has(best.path)) jobs.set(best.path, []);
-  jobs.get(best.path).push({...edit, station: best.station});
+  const displacement = Math.hypot(edit.delta[0] * metresPerDegree, edit.delta[1] * longitudeScale(lat));
+  jobs.get(best.path).push({...edit, station: best.station, radius: Math.max(editRadius, displacement * 4)});
  }
  for (const [path, controls] of jobs) {
   const east = longitudeScale(path[Math.floor(path.length / 2)][0]);
@@ -65,7 +92,7 @@ export function applyDiagramEdits(byLine, edits, zoom) {
   for (const control of controls) {
    // Add enough samples for the curve even on sparsely sampled source segments.
    for (let i = -12; i <= 12; i++) {
-    const position = control.station + editRadius * i / 12;
+    const position = control.station + control.radius * i / 12;
     if (position > 0 && position < total) samples.add(position);
    }
   }
@@ -79,9 +106,9 @@ export function applyDiagramEdits(byLine, edits, zoom) {
    originals.push(point);
    let lat = point[0], lng = point[1];
    for (const control of controls) {
-    const u = Math.max(0, 1 - Math.abs(position-control.station)/editRadius);
+    const u = Math.max(0, 1 - Math.abs(position-control.station)/control.radius);
     const ends = Math.min(1, position/35, (total-position)/35);
-    const influence = u*u*(3-2*u) * ends*ends*(3-2*ends);
+    const influence = u*u*u*(10-15*u+6*u*u) * ends*ends*ends*(10-15*ends+6*ends*ends);
     lat += control.delta[0] * influence;
     lng += control.delta[1] * influence;
    }

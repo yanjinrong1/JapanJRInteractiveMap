@@ -1,4 +1,4 @@
-import {applyDiagramEdits} from './japan-diagram-edits.js';
+import {adjustStationShape, applyDiagramEdits} from './japan-diagram-edits.js';
 import savedDiagramEdits from './japan-diagram-edits.json';
 import {alignPlatformApproaches} from './japan-platform-approaches.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
@@ -100,6 +100,9 @@ const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(
 map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
+const stationKeysByPoint=new WeakMap();
+const renderedStationShapes=new WeakMap();
+let stationControls = new Map();
 let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
@@ -195,7 +198,10 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    const muted = journey && !routeStops.has(id) && !selected;
    const opacity = muted ? .42 : 1;
    const style = {color: selected ? '#15843b' : '#151d24', weight: border, opacity, fillOpacity: opacity};
-   const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
+   const controls = stationControls.get(stationKeysByPoint.get(group.point));
+   const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape
+    ? (controls ? adjustStationShape(shiodomeShape, controls, project, unproject) : shiodomeShape)
+    : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
    const tokyoBlock=showingDiagram()&&(isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
@@ -207,6 +213,15 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     const length=Math.hypot(center.dx||0,center.dy||0)||1;
     const nx=center.dy ? -center.dy/length : 1,ny=center.dy ? center.dx/length : 0;
     symbolSpan={a:{x:center.x-nx*reach,y:center.y-ny*reach},b:{x:center.x+nx*reach,y:center.y+ny*reach},distance:reach*2};
+   }
+   if (showingDiagram() && symbolSpan?.a && !span?.a && controls) {
+    symbolSpan = adjustStationShape(symbolSpan, {...controls, position: undefined}, project, unproject);
+   }
+   if (developerMode?.enabled && showingDiagram()) {
+    const shape = symbolSpan?.a
+     ? {a:unproject(symbolSpan.a),b:unproject(symbolSpan.b)}
+     : {position:unproject(span?.point ?? project(platformPoint(group)))};
+    renderedStationShapes.set(group.point, shape);
    }
    if (symbolSpan?.a) {
     const {a, b, distance} = symbolSpan;
@@ -324,6 +339,21 @@ function drawMap(){
     if (developerMode?.enabled) developerApproaches = approaches;
    }
    const edits = developerMode?.current() ?? savedDiagramEdits;
+   stationControls = new Map();
+   for (const {station,group,control,delta} of edits.edits) {
+    if (station === undefined) continue;
+    const key = station + '/' + group;
+    if (!stationControls.has(key)) stationControls.set(key, {});
+    stationControls.get(key)[control] = delta;
+   }
+   if (stationControls.size) {
+    const originalStations = diagramStations;
+    diagramStations = (point, lines) => {
+     const shape = originalStations(point, lines);
+     const controls = stationControls.get(stationKeysByPoint.get(point));
+     return controls ? adjustStationShape(shape ?? {point: project(point)}, controls, project, unproject) : shape;
+    };
+   }
    developerOriginals = applyDiagramEdits(byLine, edits.edits, zoom);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
@@ -367,8 +397,8 @@ function drawMap(){
    marker.getElement()?.querySelector('button').addEventListener('click',event=>{event.stopPropagation();removeEndpoint(type);});
   }
  }
- developerMode?.draw(developerApproaches,unproject,network.lines,showingDiagram() ? labelPaths : null,developerOriginals);
  const visibleGroups=drawStations(weight, zoom, project, unproject,bounds);
+ developerMode?.draw(developerApproaches,unproject,network.lines,showingDiagram() ? labelPaths : null,developerOriginals);
  const occupied=stationSymbolBounds(visibleGroups);
  transferLayer.clearLayers();
  if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer});
@@ -488,10 +518,15 @@ async function loadNetwork(){
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
    const groups=stationPlatformGroups(display,network,id);
-   return groups.map(group=>{
+   return groups.map((group,index)=>{
     stationNamesByPoint.set(group.point,station.name);
+    stationKeysByPoint.set(group.point,id + '/' + index);
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
-    const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
+    const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>{
+     if (!showingDiagram() || !developerMode?.chooseStation({
+      station:id, group:index, name:station.name, shape:()=>renderedStationShapes.get(group.point)
+     })) chooseStation(id);
+    });};
     return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
    });
   });

@@ -7,7 +7,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  status.setAttribute('role', 'status');
  const controls = L.layerGroup();
  const icon = L.divIcon({className: 'rail-editor-vertex', iconSize: [12, 12]});
- let enabled = false, selection, scene, dragging = false, localWrite = false;
+ let enabled = false, selection, stationSelection, selectedControl, scene, dragging = false;
  const draft = new Map();
  const history = [];
 
@@ -20,7 +20,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  }
  const edit = button(() => {
   enabled = !enabled;
-  selection = undefined;
+  selection = stationSelection = selectedControl = undefined;
   updateLanguage();
   redraw();
  });
@@ -28,6 +28,16 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
   const last = history.pop();
   if (last?.previous) draft.set(last.key, last.previous);
   else if (last) draft.delete(last.key);
+  redraw();
+ });
+ const remove = button(() => {
+  if (!selectedControl) return;
+  const key = editKey(selectedControl);
+  history.push({key, previous:draft.get(key)});
+  if (saved.edits.some(item => editKey(item) === key)) draft.set(key, {...selectedControl,delta:[0,0]});
+  else draft.delete(key);
+  selectedControl = undefined;
+  if (selection) selection.anchor = undefined;
   redraw();
  });
  const download = button(() => {
@@ -59,8 +69,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  save.hidden = true;
  if (import.meta.env.DEV) {
   fetch('/__rail/diagram-edits').then(response => {
-   localWrite = response.status === 204;
-   save.hidden = !localWrite;
+   save.hidden = response.status !== 204;
   }).catch(() => {});
  }
  panel.append(actions, status);
@@ -71,6 +80,7 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
   edit.textContent = enabled ? translate('结束编辑', 'Finish editing') : translate('编辑线路', 'Edit track');
   edit.setAttribute('aria-pressed', String(enabled));
   undo.textContent = translate('撤回上次调整', 'Undo last edit');
+  remove.textContent = translate('删除控制点', 'Remove control point');
   download.textContent = translate('导出差异', 'Export diff');
   save.textContent = translate('写入项目', 'Save to project');
  }
@@ -80,21 +90,70 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
   for (const [line, paths] of candidates) for (const path of paths) {
    for (let i = 1; i < path.length; i++) {
     const a = map.latLngToLayerPoint(path[i-1]), b = map.latLngToLayerPoint(path[i]);
-    const distance = L.LineUtil.pointToSegmentDistance(point, a, b);
-    if (distance <= limit && (!best || distance < best.distance)) best = {line, path, distance};
+    const snap = L.LineUtil.closestPointOnSegment(point, a, b);
+    const distance = snap.distanceTo(point);
+    if (distance <= limit && (!best || distance < best.distance)) {
+     best = {line, path, distance, index:i, fraction: a.distanceTo(snap)/(a.distanceTo(b)||1)};
+    }
    }
   }
   return best;
  }
 
- const click = ({latlng}) => {
-  if (!enabled || !scene || map.getZoom() < 14) return;
-  const hit = nearest(map.latLngToLayerPoint(latlng), scene.paths, 12);
-  if (hit) {
-   selection = {line: hit.line, near: latlng};
-   render();
+ const interpolate = (path, {index, fraction}) => path[index-1].map((v,axis) => v + (path[index][axis]-v)*fraction);
+ function selectTrack(latlng, line) {
+  if (!enabled || !scene) return;
+  const candidates = line === undefined ? scene.paths : [[line, scene.paths.get(line) || []]];
+  const hit = nearest(map.latLngToLayerPoint(latlng), candidates, 14);
+  if (!hit) return;
+  stationSelection = selectedControl = undefined;
+  const original = scene.originals.get(hit.path) ?? hit.path;
+  selection = {line:hit.line, near:latlng, anchor:interpolate(original, hit)};
+  render();
+ }
+ const click = ({latlng}) => selectTrack(latlng);
+
+ function record(change) {
+  const [checked] = validateDiagramEdits({version: 1, edits: [change]}).edits;
+  const key = editKey(checked);
+  mergeDiagramEdits(current(), {version:1, edits:[checked]});
+  history.push({key, previous:draft.get(key)});
+  draft.set(key, checked);
+  selectedControl = checked;
+ }
+ function selectControl(control) {
+  selectedControl = control;
+  remove.disabled = !current().edits.some(item => editKey(item) === editKey(control));
+ }
+ function renderStation() {
+  const shape = stationSelection.shape();
+  if (!shape) return;
+  const {station, group, name} = stationSelection;
+  const center = shape.position ?? L.latLng((shape.a.lat+shape.b.lat)/2,(shape.a.lng+shape.b.lng)/2);
+  const points = shape.a ? {...shape, position:center} : {position:center};
+  status.textContent = `${name} · ${translate('拖动中点移动车站，拖两端调整站点块', 'Drag the center to move the station, or either end to adjust its bar')}`;
+  for (const [control, coordinate] of Object.entries(points)) {
+   const reference = {station, group, control};
+   const marker = L.marker(coordinate, {
+    icon:L.divIcon({className:'rail-editor-vertex rail-editor-station',iconSize:[16,16]}),
+    draggable:true, keyboard:false, bubblingMouseEvents:false
+   }).addTo(controls);
+   marker.on('click', () => selectControl(reference));
+   marker.on('dragstart', () => { dragging = true; });
+   marker.on('dragend', () => {
+    dragging = false;
+    const {lat,lng} = marker.getLatLng();
+    const prior = current().edits.find(item => editKey(item) === editKey(reference));
+    try {
+     record({...reference,delta:[(prior?.delta[0] ?? 0)+lat-coordinate.lat,(prior?.delta[1] ?? 0)+lng-coordinate.lng]});
+     redraw();
+    } catch {
+     render();
+     status.textContent = translate('车站控制点移动距离过大', 'Station control point moved too far');
+    }
+   });
   }
- };
+ }
  function render() {
   if (dragging) return;
   controls.clearLayers();
@@ -102,31 +161,48 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
   edit.disabled = !available;
   undo.disabled = !history.length;
   download.disabled = save.disabled = !draft.size;
-  if (!enabled || !available || map.getZoom() < 14) {
-   status.textContent = available ? (enabled ? translate('放大到 14 级编辑', 'Zoom to 14 to edit') : '') :
+  remove.disabled = !selectedControl || !current().edits.some(item => editKey(item) === editKey(selectedControl));
+  if (!enabled || !available) {
+   status.textContent = available ? '' :
     translate('切换到线路示意图编辑', 'Switch to the service diagram to edit');
    return;
   }
+  if (stationSelection) { renderStation(); return; }
   const paths = selection && scene.paths.get(selection.line);
   const hit = paths && nearest(map.latLngToLayerPoint(selection.near), [[selection.line, paths]], 80);
   if (!hit) {
-   status.textContent = translate('点选一条细线，再拖动蓝色顶点', 'Click a thin line, then drag a blue vertex');
+   status.textContent = translate('点选线路加点，或点击车站编辑站点块', 'Click a line to add a point, or click a station to edit its symbol');
    return;
   }
   const {line, path} = hit;
-  status.textContent = `${scene.lines[line]?.name ?? line} · ${translate('拖动蓝点，导出本轮差异', 'Drag a blue point and export your changes')}`;
+  status.textContent = `${scene.lines[line]?.name ?? line} · ${translate('点击线段加点，拖动蓝点；点击已有控制点可删除', 'Click a segment to add a point, drag a blue handle, or select a saved point to remove it')}`;
   const preview = L.polyline(path, {color: '#39a0ff', weight: 2, interactive: false, smoothFactor: 0}).addTo(controls);
   const original = scene.originals.get(path) ?? path;
   const view = map.getBounds();
+  const handles = new Map();
+  function addHandle(reference, coordinate) {
+   if (view.contains(coordinate)) handles.set(editKey(reference), {reference, coordinate});
+  }
   let previous;
   for (let index = 1; index < path.length - 1; index++) {
    const coordinate = path[index];
    if (!view.contains(coordinate)) continue;
    const pixel = map.latLngToLayerPoint(coordinate);
-   if (previous && pixel.distanceTo(previous) < 13) continue;
+   if (previous && pixel.distanceTo(previous) < 16) continue;
    previous = pixel;
-   const anchor = original[index];
+   addHandle({line, anchor:original[index]}, coordinate);
+  }
+  // Keep added and saved handles visible even between existing path samples.
+  const anchors = current().edits.filter(edit => edit.line === line);
+  if (selection.anchor) anchors.push({line,anchor:selection.anchor});
+  for (const reference of anchors) {
+   const match = nearest(map.latLngToLayerPoint(reference.anchor), [[line,[original]]], 8);
+   if (match) addHandle(reference, interpolate(path,match));
+  }
+  for (const {reference,coordinate} of handles.values()) {
+   const {anchor} = reference;
    const marker = L.marker(coordinate, {icon, draggable: true, keyboard: false, bubblingMouseEvents: false}).addTo(controls);
+   marker.on('click', () => selectControl(reference));
    const pointEdit = ({lat, lng}) => {
     const prior = current().edits.find(item => editKey(item) === editKey({line, anchor}));
     return {line, anchor, delta: [
@@ -150,11 +226,9 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
     dragging = false;
     const latlng = marker.getLatLng();
     try {
-     const [change] = validateDiagramEdits({version: 1, edits: [pointEdit(latlng)]}).edits;
-     const key = editKey(change);
-     history.push({key, previous: draft.get(key)});
-     draft.set(key, change);
+     record(pointEdit(latlng));
      selection.near = latlng;
+     selection.anchor = anchor;
      redraw();
     } catch {
      render();
@@ -167,9 +241,17 @@ export function createDiagramEditor({L, map, panel, translate, redraw, saved}) {
  updateLanguage();
  return {
   open() { controls.addTo(map); map.on('click', click); },
-  close() { enabled = false; selection = undefined; controls.clearLayers(); controls.remove(); map.off('click', click); updateLanguage(); },
+  close() { enabled = dragging = false; selection = stationSelection = selectedControl = undefined; controls.clearLayers(); controls.remove(); map.off('click', click); updateLanguage(); },
   draw(paths, originals, lines) { scene = paths ? {paths, originals, lines} : undefined; render(); },
   current,
+  get editing() { return enabled; },
+  chooseStation(station) {
+   if (!enabled || !scene || !station.shape()) return false;
+   selection = selectedControl = undefined;
+   stationSelection = station;
+   render();
+   return true;
+  },
   updateLanguage
  };
 }

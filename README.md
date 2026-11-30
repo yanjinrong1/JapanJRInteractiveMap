@@ -38,12 +38,17 @@ coordinates and line name.
 assets. For a private build that includes the tool, use
 `VITE_RAIL_DEVELOPER_MODE=1 npm run build`.
 
-In developer mode, switch to the service diagram and zoom to level 14 or higher.
-Choose **Edit track**, click a line and drag its blue vertices. Each move smooths
-the nearby track. **Export diff** downloads only the control points changed in
-this session. The JSON can be merged into `src/japan-diagram-edits.json` using
-`mergeDiagramEdits` in `src/japan-diagram-edits.js`. The diagram uses that
-tracked file in both development and standard builds.
+In developer mode, switch to the service diagram and choose **Edit track**.
+Click anywhere along a line to place a blue handle, then drag it to bend the
+nearby track. Click a previously moved handle and choose **Remove control point**
+to undo that point's effect. Click a station to edit its purple center handle
+or the two ends of its platform bar. Station edits change the displayed symbol
+and transfer anchor. Track geometry can be adjusted separately.
+
+**Export diff** downloads only the line and station controls changed in this
+session. Merge the JSON into `src/japan-diagram-edits.json` using
+`mergeDiagramEdits` in `src/japan-diagram-edits.js`. Both development and
+standard builds read that tracked file.
 
 For direct local writes, start `RAIL_DEV_WRITE=1 npm run dev` and open the dev
 server via localhost. **Save to project** merges your diff into the tracked file.

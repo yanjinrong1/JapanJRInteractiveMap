@@ -65,3 +65,11 @@
  box-shadow: 0 0 2px #102b40;
  cursor: grab;
 }
+
+.rail-editor-vertex {
+ touch-action: none;
+}
+
+.rail-editor-station {
+ background: #a23cd0;
+}

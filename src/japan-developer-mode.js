@@ -21,7 +21,7 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw, saved})
 
  const pane = map.createPane('railDeveloperPoints');
  pane.style.zIndex = '475';
- const renderer = L.canvas({pane: 'railDeveloperPoints'});
+ const renderer = L.svg({pane: 'railDeveloperPoints'});
  const markers = L.layerGroup();
  const editor = createDiagramEditor({L, map, panel: readout, translate, redraw, saved});
  let enabled = false;
@@ -54,6 +54,7 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw, saved})
    editor.close();
    markers.clearLayers();
    markers.remove();
+   renderer?.remove();
   }
   redraw();
  });
@@ -76,7 +77,7 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw, saved})
     const label = kind === 'pin' ? translate('站点连接点', 'Platform pin') : translate('直线控制点', 'Straight control point');
     detail.textContent = `${lines[approach.line]?.name ?? ''} · ${label} · ${coordinates(latlng)}`;
     L.circleMarker(latlng, {
-     renderer, radius: kind === 'pin' ? 3 : 4, weight: 1.5,
+     renderer, interactive: !editor.editing, radius: kind === 'pin' ? 3 : 4, weight: 1.5,
      color: '#f5c451', fillColor: '#18252e', fillOpacity: .9, bubblingMouseEvents: false
     }).bindTooltip(detail, {direction: 'top'}).addTo(markers);
    }
@@ -84,5 +85,5 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw, saved})
  }
 
  updateLanguage();
- return {get enabled() { return enabled; }, draw, updateLanguage, current: editor.current};
+ return {get enabled() { return enabled; }, draw, updateLanguage, current: editor.current, chooseStation: editor.chooseStation};
 }
