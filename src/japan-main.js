@@ -1,4 +1,4 @@
-import {hideCoveredStations, mergeCrossingStations, transferDisplaySettings} from './japan-station-visibility.js';
+import {hideCoveredStations, mergeCrossingStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -118,11 +118,13 @@ const osmLegend = [
  ['#8594a2','其他轨道','Other tracks']
 ];
 
+const osmLineWidth=(weight,zoom)=>zoom>=17?weight*.55:zoom>=12?weight*.38:Math.max(.85,weight*.32);
+
 function drawOsmRail(bounds, keys, weight, zoom) {
  const detail = keys.length && keys.every(key => osmTiles.has(key));
  const sources = detail ? keys.map(key => osmTiles.get(key)) : [osmDisplay.tracks];
  const tracks = decodeOsmTracks(sources, osmDisplay.precision, bounds);
- const width = zoom >= 17 ? weight * .55 : zoom >= 12 ? weight * .38 : Math.max(.85, weight * .32);
+ const width = osmLineWidth(weight,zoom);
  // The OSM snapshot stores track classes by palette color.
  const jrColors = new Set(osmLegend.slice(0,6).map(([color])=>color).concat('#5d88ce'));
  for (const [color, paths] of [...tracks].sort(([a],[b])=>Number(jrColors.has(a))-Number(jrColors.has(b)))) {
@@ -165,6 +167,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   stationLayer.clearLayers();
   return {visibleGroups:[],moved,skipped};
  }
+ const lineWidth=showingOsm()?osmLineWidth(weight,zoom):weight;
  const routeStops = new Set(journey?.stations);
  const ranked=[];
  for (const [id, groups] of stationGroups.entries()) {
@@ -193,35 +196,24 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
    const tokyoBlock=showingDiagram()&&(isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
-   if(tokyoBlock)diameter=Math.max(diameter,(span.distance+weight*1.1)*.50);
+
    let symbolSpan=span;
    if(interchange && !span?.a){
     const center=span?.point || project(platformPoint(group));
-    const reach=diameter*.32;
-    const length=Math.hypot(center.dx||0,center.dy||0)||1;
-    const nx=center.dy ? -center.dy/length : 1,ny=center.dy ? center.dx/length : 0;
-    symbolSpan={a:{x:center.x-nx*reach,y:center.y-ny*reach},b:{x:center.x+nx*reach,y:center.y+ny*reach},distance:reach*2};
+    const tracks=showingDiagram()?trackDirections?.(center,group.lines)??[]:[];
+    const primary=primaryStationTrack(tracks,network.lines)??center;
+    const axis=primary.dx||primary.dy?{x:-primary.dy,y:primary.dx}:{x:1,y:0};
+    symbolSpan={a:center,b:center,distance:0,axis};
    }
    let polygon;
    const center=symbolSpan?.a ? {x:(symbolSpan.a.x+symbolSpan.b.x)/2,y:(symbolSpan.a.y+symbolSpan.b.y)/2}
     : span?.point ?? project(platformPoint(group));
    if (symbolSpan?.a) {
-    const {a, b, distance} = symbolSpan;
-    const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
-    const half = (diameter - border) / 2;
-    const radius=Math.min(half*.8,Math.max(1.25,half*.3));
-    const endCap=tokyoBlock?(weight*1.1-border)/2:half;
-    const length=distance+endCap*2;
-    const points=[];
-    for(const [x,y,angle] of [[length-endCap-radius,half-radius,0],[-endCap+radius,half-radius,90],[-endCap+radius,-half+radius,180],[length-endCap-radius,-half+radius,270]]){
-     for(let step=0;step<=4;step++){
-      const radians=(angle+step*22.5)*Math.PI/180;
-      const along=x+Math.cos(radians)*radius,across=y+Math.sin(radians)*radius;
-      points.push({x:a.x+along*ux-across*uy,y:a.y+along*uy+across*ux});
-     }
-    }
-    polygon=points;
-    bar.setLatLngs(points.map(unproject)).setStyle(style);
+    const {a,b,distance,axis={x:b.x-a.x,y:b.y-a.y}}=symbolSpan;
+    const block=roundedStationBlock(center,axis,distance,lineWidth,border,selected?9:0);
+    polygon=block.polygon;
+    diameter=block.width;
+    bar.setLatLngs(polygon.map(unproject)).setStyle(style);
    } else {
     marker.setLatLng(unproject(center)).setRadius((diameter - border) / 2).setStyle(style);
    }
@@ -230,21 +222,20 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     directions:()=>trackDirections?.(center,group.lines)??[], shape:symbolSpan?.a ? bar : marker});
   }
  }
- const merged=showingDiagram()?mergeCrossingStations(candidates,transfers,transferSettings,(a,b,crossing)=>{
+ const merged=showingDiagram()?mergeCrossingStations(candidates,transfers,transferSettings,(a,b,crossing,tracks)=>{
   const lead=[a,b].sort((u,v)=>Number(v.protected)-Number(u.protected)||Number(v.major)-Number(u.major)||v.priority-u.priority)[0];
   const members=[a,b], center=lead.major||lead.protected?lead.center:crossing;
-  const preserve=lead.major&&lead.polygon;
-  const diameter=preserve?lead.diameter:Math.max(weight*1.15,lead.selected?9:0);
-  const half=(diameter-lead.style.weight)/2;
-  const polygon=preserve?lead.polygon:[[-half,-half],[half,-half],[half,half],[-half,half]]
-   .map(([x,y])=>({x:center.x+x,y:center.y+y}));
-  return {...lead,members,center,polygon,diameter,span:preserve?lead.span:undefined};
+  const track=primaryStationTrack(tracks,network.lines);
+  const axis={x:-track.dy,y:track.dx};
+  const span=lead.major?lead.span?.distance??0:0;
+  const {polygon,width}=roundedStationBlock(center,axis,span,lineWidth,lead.style.weight,lead.selected?9:0);
+  return {...lead,members,center,polygon,diameter:width,span:lead.major?lead.span:undefined};
  }):candidates;
  const {visible,hidden}=hideCoveredStations(merged);
  for(const symbol of hidden)for(const member of symbol.members??[symbol])skipped.add(member.group);
  const keep=new Set(),visibleGroups=[];
  for(const symbol of visible){
-  const {id,center,span,diameter,polygon,selected}=symbol;
+  const {id,center,diameter,polygon,selected}=symbol;
   const anchor=unproject(center),point=map.latLngToContainerPoint(anchor);
   let shape=symbol.shape;
   if(symbol.members){
@@ -285,7 +276,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    point.x+Math.max(...polygon.map(p=>p.x-center.x))+pad,
    point.y+Math.max(...polygon.map(p=>p.y-center.y))+pad
   ] : [point.x-diameter/2,point.y-diameter/2,point.x+diameter/2,point.y+diameter/2];
-  visibleGroups.push({id,anchor,point,span,diameter,bounds});
+  visibleGroups.push({id,anchor,point,bounds});
  }
  stationLayer.eachLayer(layer=>{if(!keep.has(layer)) stationLayer.removeLayer(layer);});
  return {visibleGroups,moved,skipped};
@@ -294,12 +285,12 @@ function drawStationLabels(zoom,groups,occupied,labeled) {
  const size=map.getSize();
  const ranked=groups.filter(({point})=>point.x>=0&&point.y>=0&&point.x<=size.x&&point.y<=size.y)
   .sort((a,b)=>stationRanks[b.id].score-stationRanks[a.id].score);
- for(const {id,anchor,point,span,diameter} of ranked){
+ for(const {id,anchor,point,bounds} of ranked){
   const station=network.stations[id];
   if(labeled.has(id)||(zoom===13&&station.lines.length<2))continue;
   const width=Math.max(26,station.name.length*13+7);
-  const offset=span?.a?Math.ceil((span.distance+diameter)/2)+3:Math.ceil(diameter/2)+4;
-  const choices=[[offset,0],[-width-offset,0],[8,-15],[-width-8,15]];
+  const choices=[[bounds[2]-point.x+4,0],[bounds[0]-point.x-width-4,0],
+   [8,bounds[1]-point.y-11],[-width-8,bounds[3]-point.y+11]];
   for(const [dx,dy] of choices){
    const rect=[point.x+dx,point.y+dy-8,point.x+dx+width,point.y+dy+8];
    if(rect[0]<4||rect[1]<2||rect[3]>size.y-2||rect[2]>size.x-4||occupied.some(r=>rect[0]<r[2]&&rect[2]>r[0]&&rect[1]<r[3]&&rect[3]>r[1]))continue;

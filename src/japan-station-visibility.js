@@ -37,15 +37,15 @@ export function mergeCrossingStations(candidates, links, settings, newSymbol) {
    // Only use an intersection inside the immediate station footprint.
    const reach=magnitude(minus(a.center,b.center))+Math.max(a.diameter,b.diameter);
    const usable=magnitude(minus(intersection,a.center))<=reach&&magnitude(minus(intersection,b.center))<=reach;
-   if(usable)best={angle,intersection};
+   if(usable)best={angle,intersection,tracks:[trackA,trackB]};
   }
-  if(best)matches.push({a,b,distance,center:best.intersection});
+  if(best)matches.push({a,b,distance,center:best.intersection,tracks:best.tracks});
  }
  const consumed=new Set(),merged=[];
- for(const {a,b,center} of matches.sort((a,b)=>a.distance-b.distance)){
+ for(const {a,b,center,tracks} of matches.sort((a,b)=>a.distance-b.distance)){
   if(consumed.has(a)||consumed.has(b))continue;
   consumed.add(a);consumed.add(b);
-  merged.push(newSymbol(a,b,center));
+  merged.push(newSymbol(a,b,center,tracks));
  }
  return [...candidates.filter(candidate=>!consumed.has(candidate)),...merged];
 }
@@ -80,4 +80,30 @@ export function hideCoveredStations(candidates) {
   (covered?hidden:kept).push(candidate);
  }
  return {visible:kept.map(({symbol})=>symbol),hidden:hidden.map(({symbol})=>symbol)};
+}
+
+export function primaryStationTrack(tracks, lines) {
+ const jr = track => /旅客鉄道|^JR/i.test(lines[track.line]?.operator ?? '');
+ return tracks.toSorted((a,b)=>Number(jr(b))-Number(jr(a)) ||
+  (a.distance??0)-(b.distance??0) || a.line-b.line)[0];
+}
+
+export function roundedStationBlock(center, axis, span, lineWidth, border, minimum=0) {
+ // Dimensions include the outline. The span is the distance between the
+ // outermost served lanes and needs half a track width at either end.
+ const width=Math.max(lineWidth*1.25, (span+lineWidth*1.25)/2, minimum);
+ const length=width*2;
+ const ux=axis.x/(magnitude(axis)||1), uy=axis.y/(magnitude(axis)||1);
+ const halfLength=(length-border)/2,halfWidth=(width-border)/2;
+ const radius=halfWidth*.45,polygon=[];
+ const corners=[
+  [halfLength-radius,halfWidth-radius,0],[-halfLength+radius,halfWidth-radius,90],
+  [-halfLength+radius,-halfWidth+radius,180],[halfLength-radius,-halfWidth+radius,270]
+ ];
+ for(const [x,y,start] of corners)for(let step=0;step<=5;step++){
+  const angle=(start+step*18)*Math.PI/180;
+  const along=x+Math.cos(angle)*radius,across=y+Math.sin(angle)*radius;
+  polygon.push({x:center.x+along*ux-across*uy,y:center.y+along*uy+across*ux});
+ }
+ return {polygon,width,length};
 }
