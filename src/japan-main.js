@@ -1,3 +1,4 @@
+import {alignPlatformApproaches} from './japan-platform-approaches.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -299,6 +300,19 @@ function drawMap(){
    diagramStations=(point,lines)=>isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
+   if(spacing){
+    // Use the same resolved bars as station rendering, across the entire scene.
+    // No station-name list decides whether the common approach rule applies.
+    const platforms=[];
+    for(const [id,groups]of stationGroups.entries())for(const group of groups){
+     const span=diagramStations(group.point,group.lines);if(!span?.a)continue;
+     const name=network.stations[id].name;
+     const large=isWesternPlatform(name,group.lines)||['東京','新橋','品川','日暮里','上野'].includes(name)&&isTokyoJr(group);
+     const diameter=id===start||id===end?Math.max(9,weight*1.1):weight*(group.transfer||stationRanks[id].interchange?1.1:1);
+     platforms.push({span,lines:group.lines,depth:large?Math.max(diameter,(span.distance+weight*1.1)*.5):diameter});
+    }
+    alignPlatformApproaches(byLine,platforms,spacing,project,unpack);
+   }
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){

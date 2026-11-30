@@ -1,3 +1,4 @@
+import {alignPlatformApproaches} from './japan-platform-approaches.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import test from 'node:test';
@@ -25,10 +26,14 @@ export function scene(zoom,bounds){
  const spans=alignWesternCorridor(paths,gap,project,unproject,source);
  spans.大崎=alignSouthernCorridors(paths,gap,project,unproject,source);
  Object.assign(spans,alignYokohamaCorridors(paths,gap,project,unproject,source));
- return {paths,spans,project,gap};
+ const platforms=Object.entries({...westernStations,...southernHubs}).filter(([name])=>spans[name]).map(([name,station])=>({span:spans[name],lines:station.lines,depth:Math.max(gap/6*5*1.1,(spans[name].distance+gap/6*5*1.1)*.5)}));
+ const ofunaRule=platforms.find(p=>p.span===spans.大船);if(ofunaRule)ofunaRule.lines=[...southernHubs.大船.lines,433];
+ platforms.push({span:tokyo,lines:[595,596,597,598,601,602,606,354,435],depth:(tokyo.distance+gap/6*5*1.1)*.5},{span:shinagawa,lines:[72,601,597,596,595,354,606],depth:(shinagawa.distance+gap/6*5*1.1)*.5});
+ const approaches=alignPlatformApproaches(paths,platforms,gap,project,unproject);
+ return {paths,spans,project,gap,approaches};
 }
 for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
- const {paths,spans,project,gap}=scene(zoom);
+ const {paths,spans,project,gap,approaches}=scene(zoom);
  for(const [name,definition]of Object.entries({...westernStations,...southernHubs})){
   const span=spans[name],width=Math.max(1,definition.slots.at(-1)-definition.slots[0]);
   assert.ok(Math.abs(span.distance-width*gap)<.0001);
@@ -40,6 +45,15 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
    const id=definition.lines[i],terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='川崎'&&id===438||name==='羽沢横浜国大'&&[609,610].includes(id);
    if(terminal){const endpoints=paths.get(id).flatMap(path=>[path[0],path.at(-1)]).map(project);assert.ok(Math.min(...endpoints.map(p=>Math.hypot(p.x-target.x,p.y-target.y)))<gap*.025,`${name} terminal ${id} has a stub beyond the platform`);}
 
+  }
+ }
+ for(const name of ['大船','大崎']){
+  const exits=approaches.filter(a=>a.span===spans[name]);assert.ok(exits.length>=5,`${name} approaches missing`);
+  for(const exit of exits)for(const end of [exit.before,exit.after].filter(Boolean)){
+   const dx=end.x-exit.pin.x,dy=end.y-exit.pin.y,bar=spans[name];
+   assert.ok(Math.abs(dx*(bar.b.x-bar.a.x)+dy*(bar.b.y-bar.a.y))<.001,'approach must be normal to the station bar');
+   assert.ok(Math.hypot(dx,dy)>exit.depth/2+gap*.5,`${name} curves before leaving the platform face`);
+   const error=Math.min(...paths.get(exit.line).flat().map(p=>{const q=project(p);return Math.hypot(q.x-end.x,q.y-end.y);}));assert.ok(error<gap*.01,'straight control point must survive in the drawn path');
   }
  }
  const xAt=(line,latitude)=>{
