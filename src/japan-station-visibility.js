@@ -1,5 +1,5 @@
 // Initial values for the transfer-symbol trial.
-export const transferDisplayDefaults = {angle:45, distance:150, parallelAngle:10};
+export const transferDisplayDefaults = {angle:45, distance:150, parallelAngle:10, parallelDistance:25};
 
 export function transferDisplaySettings(params) {
  const read = (key, fallback, max) => {
@@ -9,7 +9,8 @@ export function transferDisplaySettings(params) {
  return {
   angle:read('transferAngle',transferDisplayDefaults.angle,90),
   distance:read('transferDistance',transferDisplayDefaults.distance,1000),
-  parallelAngle:read('parallelAngle',transferDisplayDefaults.parallelAngle,45)
+  parallelAngle:read('parallelAngle',transferDisplayDefaults.parallelAngle,45),
+  parallelDistance:read('parallelDistance',transferDisplayDefaults.parallelDistance,1000)
  };
 }
 
@@ -31,9 +32,9 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
   return tracks.get(candidate);
  };
  const parallelAngle=settings.parallelAngle??transferDisplayDefaults.parallelAngle;
+ const parallelDistance=settings.parallelDistance??transferDisplayDefaults.parallelDistance;
  const parallelTracks=(u,v)=>u.line!==v.line&&trackAngle(u,v)<parallelAngle;
  const parallel=(a,b)=>directions(a).some(u=>directions(b).some(v=>parallelTracks(u,v)));
- const close=(a,b)=>metresBetween(a.group.point,b.group.point)<=settings.distance;
  const shared=[],aligned=[],crossing=[];
  const outdoorPairs=new Map();
  for(const {from,to,outdoor} of links)if(outdoor){
@@ -46,8 +47,8 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
   if(outdoor||!a||!b||a.protected&&b.protected)continue;
   const separation=metresBetween(from.point,to.point);
   if(sharedStation){shared.push({a,b,separation});continue;}
-  if(!close(a,b))continue;
-  if(parallel(a,b)){aligned.push({a,b,separation});continue;}
+  if(separation<=parallelDistance&&parallel(a,b)){aligned.push({a,b,separation});continue;}
+  if(separation>settings.distance)continue;
   let best;
   for(const trackA of directions(a))for(const trackB of directions(b)){
    if(trackA.line===trackB.line)continue;
@@ -70,8 +71,9 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
   if(left===right)return;
   const members=[...left.members,...right.members];
   if(members.filter(item=>item.protected).length>1)return;
-  // A chain of short gaps must not glue platforms more than 150 m apart.
-  if(kind==='parallel'&&!left.members.every(u=>right.members.every(v=>!outside(u,v)&&close(u,v)&&parallel(u,v))))return;
+  // The limit applies to every pair, including platforms at opposite ends.
+  if(kind==='parallel'&&!left.members.every(u=>right.members.every(v=>!outside(u,v)&&
+   metresBetween(u.group.point,v.group.point)<=parallelDistance&&parallel(u,v))))return;
   const cluster={members,kind:left.kind==='shared'||right.kind==='shared'?'shared':kind};
   for(const member of members)clusters.set(member,cluster);
  }

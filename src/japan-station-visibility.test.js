@@ -29,9 +29,11 @@ test('only confirmed, nearby crossing transfers merge into one symbol',()=>{
 });
 
 test('the initial transfer thresholds can be tuned separately through the URL',()=>{
- assert.deepEqual(transferDisplaySettings(new URLSearchParams()),{angle:45,distance:150,parallelAngle:10});
- assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=55&transferDistance=120')),{angle:55,distance:120,parallelAngle:10});
- assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=foo&transferDistance=-1')),{angle:45,distance:150,parallelAngle:10});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams()),{angle:45,distance:150,parallelAngle:10,parallelDistance:25});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=55&transferDistance=120&parallelDistance=30')),
+  {angle:55,distance:120,parallelAngle:10,parallelDistance:30});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=foo&transferDistance=-1&parallelDistance=-1')),
+  {angle:45,distance:150,parallelAngle:10,parallelDistance:25});
 });
 
 test('station blocks keep a rounded 2:1 shape and clear the outermost tracks',()=>{
@@ -57,8 +59,8 @@ test('the JR track sets the crossing block orientation even when the other track
 });
 
 test('parallel stations can share one block only if every platform is within the threshold',()=>{
- const candidates=Array.from({length:4},(_,i)=>({
-  group:{point:[35+i*.00059,139]},center:{x:i*4,y:0},diameter:5,
+ const candidates=[0,10,21,33].map((metres,i)=>({
+  group:{point:[35+metres/111320,139]},center:{x:i*4,y:0},diameter:5,
   directions:()=>[{line:i,x:i*4,y:0,dx:0,dy:1}]
  }));
  const links=candidates.slice(1).map((b,i)=>({from:candidates[i].group,to:b.group}));
@@ -67,6 +69,23 @@ test('parallel stations can share one block only if every platform is within the
   ({members,kind})=>({lines:use(members),kind}));
  assert.ok(merged.some(symbol=>symbol.kind==='parallel'&&symbol.lines.length===3));
  assert.ok(merged.every(symbol=>!symbol.lines||symbol.lines.length<=3));
+});
+
+test('the 25 m parallel limit is independent of the crossing limit',()=>{
+ const a={group:{point:[35,139]},center:{x:0,y:0},diameter:6,
+  directions:()=>[{line:1,x:0,y:0,dx:1,dy:0}]};
+ const b={group:{point:[]},center:{x:4,y:5},diameter:6,
+  directions:()=>[{line:2,x:4,y:5,dx:1,dy:0}]};
+ const settings=transferDisplaySettings(new URLSearchParams());
+ const merge=metres=>{
+  b.group.point=[35+metres/111320,139];
+  return mergeTransferStations([a,b],[{from:a.group,to:b.group}],settings,({kind})=>kind);
+ };
+ assert.deepEqual(merge(24.99),['parallel']);
+ assert.deepEqual(merge(25.01),[a,b]);
+ b.directions=()=>[{line:2,x:4,y:5,dx:0,dy:1}];
+ assert.deepEqual(merge(149.99),['crossing']);
+ assert.deepEqual(merge(150.01),[a,b]);
 });
 
 test('confirmed through services share a symbol outside the angle thresholds',()=>{
