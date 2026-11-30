@@ -5,6 +5,15 @@ export const southernHubs={
  川崎:{point:[35.531365,139.69681],lines:[438,597,596],slots:[-1.5,-.5,.5]},
  羽沢横浜国大:{point:[35.481229,139.586135],lines:[609,610,593],slots:[-1,0,1]}
 };
+// A shared monotone cubic guide gives every lane the same tangent. Independent
+// source vertices otherwise introduce little elbows when the map is zoomed out.
+function guide(points){
+ const ps=points.toSorted((a,b)=>a[0]-b[0]);
+ const slopes=ps.slice(1).map((p,i)=>(p[1]-ps[i][1])/(p[0]-ps[i][0]));
+ const m=ps.map((p,i)=>i===0?slopes[0]:i===ps.length-1?slopes.at(-1):slopes[i-1]*slopes[i]<=0?0:2/(1/slopes[i-1]+1/slopes[i]));
+ return lat=>{let i=0;while(i<ps.length-2&&ps[i+1][0]<lat)i++;const a=ps[i],b=ps[i+1],h=b[0]-a[0],t=Math.max(0,Math.min(1,(lat-a[0])/h));return [lat,(2*t**3-3*t*t+1)*a[1]+(t**3-2*t*t+t)*h*m[i]+(-2*t**3+3*t*t)*b[1]+(t**3-t*t)*h*m[i+1]];};
+}
+const inland=guide([[35.354107,139.53123],[35.380,139.5295],[35.401099,139.534884],[35.415,139.540],[35.429955,139.556503],[35.440,139.580],[35.44722,139.60037],[35.453595,139.60897],[35.459845,139.616465],[35.466435,139.62235],[35.477875,139.633165]]);
 const cache=new WeakMap();
 function references(routes){
  if(cache.has(routes))return cache.get(routes);
@@ -28,8 +37,13 @@ function approach(a,b,from,to,pitch){
  return Array.from({length:61},(_,i)=>{const t=i/60,s=1-t;return {x:s*s*s*a.x+3*s*s*t*c.x+3*s*t*t*e.x+t*t*t*b.x,y:s*s*s*a.y+3*s*s*t*c.y+3*s*t*t*e.y+t*t*t*b.y};});
 }
 export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
- const {jk,jt}=references(routes);
- const ref=lat=>{const a=jk(lat),b=jt(lat),t=1-smooth(35.458,35.465,lat);return [lat,a[1]+(b[1]-a[1])*t];};
+ const originals=new Map([...byLine].map(([id,paths])=>[id,paths.map(path=>path.map(p=>[...p]))]));
+ const {jk:sourceJk}=references(routes);
+ const coastalPoints=[];
+ for(let lat=35.349;lat<=35.56;lat+=.001)if(lat<35.449||lat>35.491)coastalPoints.push(sourceJk(lat));
+ coastalPoints.push(sourceJk(35.449),[35.45065,139.6315],[35.455,139.626],[35.460,139.622],[35.463,139.6206],[35.466435,139.62235],[35.477875,139.633165],sourceJk(35.488),sourceJk(35.491));
+ const jk=guide(coastalPoints);
+ const ref=lat=>{const a=inland(lat),b=jk(lat),t=smooth(35.458,35.466435,lat);return [lat,a[1]+(b[1]-a[1])*t];};
  const at=(line,lat,slot)=>{
   const p=project(line(lat)),a=project(line(lat+.00015)),b=project(line(lat-.00015));
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
@@ -37,24 +51,39 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
  };
  const widen=lat=>1-smooth(35.477,35.505,lat);
  const slot=(id,lat)=>{
-  const w=widen(lat),south=1-smooth(35.458,35.465,lat);
+  const w=widen(lat),south=1-smooth(35.354107,35.370,lat);
   return ({609:-2.5,607:-1.5-w+south*1.5,601:-.5-w+south*1.5,597:.5-w+south*1.5,596:1.5-w,391:2.5-w,72:2.5,365:3.5,35:3.5})[id];
  };
  // JR freight services meet the coastal bundle south of Tsurumi, then JT
  // separates from the Negishi stopping corridor south of Yokohama.
  for(const [id,lo,hi]of [[609,35.496,35.511],[607,35.354107,35.511],[601,35.354107,35.511],[597,35.354107,35.511],
  [596,35.354107,35.511],[391,35.354107,35.478],[72,35.455,35.50794],[365,35.466435,35.470],[35,35.4638,35.466435]]){
-  for(const path of byLine.get(id)||[])for(let i=0;i<path.length;i++){
-   const [lat,lng]=path[i];if(lat<lo||lat>hi||lng<139.51||lng>139.72)continue;
-   const source=project(path[i]),target=at([596,391,72,365,35].includes(id)?jk:ref,lat,slot(id,lat));
-   let fade=smooth(lo,lo+.002,lat)*(1-smooth(hi-.002,hi,lat));
-   if([607,601,597,596,391].includes(id))fade=1-smooth(hi-.002,hi,lat);
-   if(id===609)fade=smooth(lo,35.5015,lat);
-   if(id===365)fade=1-smooth(35.4685,35.470,lat);
-   if(id===35)fade=smooth(lo,35.465,lat);
-   path[i]=unproject({x:source.x+(target.x-source.x)*fade,y:source.y+(target.y-source.y)*fade});
+  for(const path of byLine.get(id)||[]){
+   const inside=p=>p[0]>=lo&&p[0]<=hi&&p[1]>=139.51&&p[1]<=139.72;
+   // Resample entire contiguous sections, rather than carrying source sampling
+   // irregularities and tiny latitude reversals into the common guide.
+   const dense=[];
+   for(let i=0;i<path.length;){
+    if(!inside(path[i])){dense.push(path[i++]);continue;}
+    let end=i;while(end+1<path.length&&inside(path[end+1]))end++;
+    const a=path[i],b=path[end],steps=Math.max(1,Math.ceil(Math.abs(b[0]-a[0])/.00005));
+    for(let k=0;k<=steps;k++){
+     const t=k/steps,lat=a[0]+(b[0]-a[0])*t,lng=a[1]+(b[1]-a[1])*t;
+     const source=project([lat,lng]),target=at([596,391,72,365,35].includes(id)?jk:ref,lat,slot(id,lat));
+     let fade=smooth(lo,lo+.002,lat)*(1-smooth(hi-.002,hi,lat));
+     if([607,601,597,596,391].includes(id))fade=1-smooth(hi-.002,hi,lat);
+     if(id===609)fade=smooth(lo,35.5015,lat);
+     if(id===72)fade=smooth(lo,lo+.002,lat)*(1-smooth(35.507,hi,lat));
+     if(id===365)fade=1-smooth(35.4685,35.470,lat);
+     if(id===35)fade=smooth(lo,35.465,lat);
+     dense.push(unproject({x:source.x+(target.x-source.x)*fade,y:source.y+(target.y-source.y)*fade}));
+    }
+    i=end+1;
+   }
+   path.splice(0,path.length,...dense);
   }
  }
+
  const spans={};
  const localAt=(name,index)=>{
   const hub=southernHubs[name],slot=hub.slots[index];
@@ -72,7 +101,7 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
    const terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='川崎'&&id===438||name==='羽沢横浜国大'&&[609,610].includes(id);
    for(const path of byLine.get(id)||[]){
     const indices=terminal?[0,path.length-1]:path.map((_,i)=>i);
-    for(const i of indices){const p=project(path[i]),d=distance(p,center);if(!best||d<best.d)best={path,i,d};}
+    for(const i of indices){const p=project(path[i]),d=distance(p,terminal?center:target);if(!best||d<best.d)best={path,i,d};}
    }
    if(!best)continue;
    const origin=project(best.path[best.i]),radius=Math.max(gap*5,Math.abs(project([hub.point[0]+.004,hub.point[1]]).y-center.y));
@@ -98,6 +127,46 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
     best.path[i]=unproject({x:p.x+(target.x-origin.x)*t,y:p.y+(target.y-origin.y)*t});
    }
   }
+ }
+ // Keep SO above the inland JR tracks through Nishi-Yokohama. TY and MM
+ // occupy the seaside slot below KK, with a continuous bend at the shared stop.
+ for(const id of [304,365,35,72]){
+  const station=project(southernHubs.横浜.point);
+  const stop={304:[35.453595,139.60897],365:[35.474148,139.625318],35:[35.461955,139.626485],72:[35.45666,139.61956]}[id];
+  let best;for(const path of originals.get(id)||[])for(const end of [0,path.length-1]){const d=distance(project(path[end]),station);if(!best||d<best.d)best={path,end,d};}
+  if(!best)continue;
+  const original=best.path,path=(byLine.get(id)||[])[(originals.get(id)||[]).indexOf(original)];let ps=original.map(project),reverse=best.end===0;if(reverse)ps.reverse();
+  // KK passes through Yokohama, so only its south approach is replaced here.
+  if(id===72){
+   const source=path.map(project),yoko=at(jk,35.466435,2.5),bend=at(jk,35.4618,2.5);
+   const nearest=point=>source.reduce((a,p,i)=>distance(p,point)<distance(source[a],point)?i:a,0);
+   const start=nearest(project([35.470,139.628])),finish=nearest(project([35.4537,139.6177]));
+   const descending=start<finish,lo=Math.min(start,finish),hi=Math.max(start,finish),entry=source[start],exit=source[finish];
+   const near=at(jk,35.470,2.5),curve=approach(entry,near,{x:0,y:1},{x:yoko.x-near.x,y:yoko.y-near.y},1e8);
+   const latitudes=[35.466435];for(let lat=35.470;lat>=35.4618;lat-=.00005)latitudes.push(lat);
+   for(const lat of latitudes.sort((a,b)=>b-a))curve.push(at(jk,lat,2.5));
+   const a=at(jk,35.462,2.5),tobe=project(stop);
+   curve.push(...approach(bend,tobe,{x:bend.x-a.x,y:bend.y-a.y},{x:-.3,y:1},1e8));
+   curve.push(...approach(tobe,exit,{x:-.3,y:1},{x:exit.x-tobe.x,y:exit.y-tobe.y},1e8));
+   const pts=curve.map(unproject);if(!descending)pts.reverse();
+   path.splice(0,path.length,...path.slice(0,lo),...pts,...path.slice(hi+1));continue;
+  }
+  const hookPoint=project(stop),hook=ps.reduce((a,p,i)=>distance(p,hookPoint)<distance(ps[a],hookPoint)?i:a,0);
+  const target=localAt('横浜',southernHubs.横浜.lines.indexOf(id));let curve=[];
+  if(id===304){
+   for(let lat=stop[0];lat<=35.466435;lat+=.00005)curve.push(at(ref,lat,-3.5));curve.push(target);
+   // The source station remains an anchor; connect its westward continuation smoothly.
+   const from=hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:1,y:-1};
+   const join=curve[Math.min(30,curve.length-1)],next=curve[Math.min(31,curve.length-1)];
+   curve=[...approach(ps[hook],join,from,{x:next.x-join.x,y:next.y-join.y},1e8),...curve.slice(31)];
+  }else{
+   const latitude=id===365?35.4692:35.4648,bend=at(jk,latitude,3.5),toward=at(jk,latitude+(id===365?-.0002:.0002),3.5);
+   const from=id===365?{x:.8,y:1}:hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:bend.x-ps[hook].x,y:bend.y-ps[hook].y};
+   curve=approach(ps[hook],bend,from,{x:toward.x-bend.x,y:toward.y-bend.y},1e8);
+   const count=Math.ceil(Math.abs(latitude-35.466435)/.00005);
+   for(let i=1;i<=count;i++)curve.push(at(jk,latitude+(35.466435-latitude)*i/count,3.5));curve.push(target);
+  }
+  const next=[...ps.slice(0,hook),...curve];if(reverse)next.reverse();path.splice(0,path.length,...next.map(unproject));
  }
  // JN initially leaves Kawasaki beside the JR bundle on its northern side.
  const kawasakiPoint=project(southernHubs.川崎.point);

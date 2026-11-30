@@ -54,6 +54,19 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite),`${lat} missing: ${order} / ${xs}`);
   assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
  }
+ // South of Yokohama the inland services remain parallel through Hodogaya,
+ // and SO stays on their northwest side rather than crossing the bundle twice.
+ for(const lat of [35.435,35.445,35.456,35.460]){
+  const order=lat>=35.456?[304,607,601,597]:[607,601,597],xs=order.map(id=>xAt(id,lat));
+  assert.ok(xs.every((x,i)=>Number.isFinite(x)&&(!i||x>xs[i-1])),`Yokohama inland order ${lat}: ${xs}`);
+ }
+ for(const id of [607,601,597,72,596,391])for(const path of paths.get(id)||[])for(let i=1;i<path.length-1;i++){
+  const [a,b,c]=[path[i-1],path[i],path[i+1]];
+  const local=[72,596,391].includes(id)?b[0]>35.455&&b[0]<35.466&&b[1]>139.61&&b[1]<139.64:b[0]>35.425&&b[0]<35.452&&b[1]>139.54&&b[1]<139.62;
+  if(!local)continue;
+  const u=[(b[1]-a[1])*87500,(b[0]-a[0])*111320],v=[(c[1]-b[1])*87500,(c[0]-b[0])*111320];
+  const d=Math.hypot(...u)*Math.hypot(...v);if(d>.1)assert.ok((u[0]*v[0]+u[1]*v[1])/d>.5,`${id} has a sharp turn near Hodogaya/Tobe at zoom ${zoom}`);
+ }
  assert.ok(xAt(463,35.735)<xAt(600,35.735),'Kita-Ikebukuro must stay west of Saikyo');
  assert.ok(xAt(289,35.706)>xAt(607,35.706),'Seibu-Shinjuku must stay east of JS');
  assert.ok(xAt(204,35.686)<xAt(595,35.686),'Odakyu must stay west of JR');

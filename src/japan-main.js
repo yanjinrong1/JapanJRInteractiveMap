@@ -301,10 +301,10 @@ function drawMap(){
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
-   for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:routePriority(network.lines[a]))-(b===599?6:routePriority(network.lines[b])))){
+   for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
     const line=network.lines[id];
     L.polyline(paths,{renderer:routeRenderer,color:diagramColor(line),weight:lineWidth,
-     opacity:journey?.legs.length ? .24 : .94,interactive:false,smoothFactor:.45,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
+     opacity:journey?.legs.length ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
    }
   } else {
    const spacing = zoom < 10 ? 0 : (gap - 1.15) * Math.min(1, 1.28 * 2 ** (zoom - 13));
