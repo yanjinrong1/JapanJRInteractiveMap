@@ -1,3 +1,4 @@
+import {hideCoveredStations, mergeCrossingStations, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -97,9 +98,12 @@ const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(
 map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
+const mergedStationLayers=new WeakMap();
 let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
+const transferSettings=transferDisplaySettings(new URLSearchParams(location.search));
+let trackDirections;
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
 const osmTiles = new Map();
 const osmInFlight = new Set();
@@ -156,10 +160,10 @@ function resetView(){if(network)map.fitBounds(L.latLngBounds(network.stations.ma
 function stationName(i){return network.stations[i].name;}
 function linePill(id){const line=network.lines[id], {code,name}=routeIdentity(line);return `<span class="jp-line-pill"><b style="background:${showingDiagram()?diagramColor(line):lineColor(line)}"></b>${escape(code?code+' · ':'')}${escape(name)}</span>`;}
 function drawStations(weight, zoom, project, unproject, bounds) {
- const visibleGroups=[];
+ const candidates=[], moved=new Map(), skipped=new Set();
  if (zoom < 11) {
   stationLayer.clearLayers();
-  return visibleGroups;
+  return {visibleGroups:[],moved,skipped};
  }
  const routeStops = new Set(journey?.stations);
  const ranked=[];
@@ -170,8 +174,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   ranked.push({id,groups:visible,...project(platformPoint(visible[0])),priority:stationRanks[id].score});
  }
  const hubs = zoom < 13 && new Set(priorityJapanStations(ranked.sort((a,b)=>b.priority-a.priority),zoom===11?76:55));
- const keep=new Set();
- for (const {id,groups} of ranked) {
+ for (const {id,groups,priority} of ranked) {
   if (hubs && !hubs.has(id)) continue;
   const westernName=network.stations[id].name;
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
@@ -199,6 +202,9 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     const nx=center.dy ? -center.dy/length : 1,ny=center.dy ? center.dx/length : 0;
     symbolSpan={a:{x:center.x-nx*reach,y:center.y-ny*reach},b:{x:center.x+nx*reach,y:center.y+ny*reach},distance:reach*2};
    }
+   let polygon;
+   const center=symbolSpan?.a ? {x:(symbolSpan.a.x+symbolSpan.b.x)/2,y:(symbolSpan.a.y+symbolSpan.b.y)/2}
+    : span?.point ?? project(platformPoint(group));
    if (symbolSpan?.a) {
     const {a, b, distance} = symbolSpan;
     const ux = (b.x - a.x) / distance, uy = (b.y - a.y) / distance;
@@ -211,33 +217,78 @@ function drawStations(weight, zoom, project, unproject, bounds) {
      for(let step=0;step<=4;step++){
       const radians=(angle+step*22.5)*Math.PI/180;
       const along=x+Math.cos(radians)*radius,across=y+Math.sin(radians)*radius;
-      points.push(unproject({x:a.x+along*ux-across*uy,y:a.y+along*uy+across*ux}));
+      points.push({x:a.x+along*ux-across*uy,y:a.y+along*uy+across*ux});
      }
     }
-    bar.setLatLngs(points).setStyle(style);
-    stationLayer.removeLayer(marker);
-    stationLayer.addLayer(bar);
+    polygon=points;
+    bar.setLatLngs(points.map(unproject)).setStyle(style);
    } else {
-    marker.setLatLng(span?.point?unproject(span.point):platformPoint(group)).setRadius((diameter - border) / 2).setStyle(style);
-    stationLayer.removeLayer(bar);
-    stationLayer.addLayer(marker);
+    marker.setLatLng(unproject(center)).setRadius((diameter - border) / 2).setStyle(style);
    }
-   const shape=symbolSpan?.a ? bar : marker;
-   keep.add(shape);
-   if (selected) shape.bringToFront();
-   const anchor=symbolSpan?.a ? unproject({x:(symbolSpan.a.x+symbolSpan.b.x)/2,y:(symbolSpan.a.y+symbolSpan.b.y)/2}) : marker.getLatLng();
-   visibleGroups.push({id,anchor,point:map.latLngToContainerPoint(anchor),span:symbolSpan,diameter});
+   candidates.push({id,group,priority,center,polygon,radius:diameter/2,diameter,span:symbolSpan,style,
+    major:Boolean(tokyoBlock),protected:selected||routeStops.has(id), selected,
+    directions:()=>trackDirections?.(center,group.lines)??[], shape:symbolSpan?.a ? bar : marker});
   }
  }
+ const merged=showingDiagram()?mergeCrossingStations(candidates,transfers,transferSettings,(a,b,crossing)=>{
+  const lead=[a,b].sort((u,v)=>Number(v.protected)-Number(u.protected)||Number(v.major)-Number(u.major)||v.priority-u.priority)[0];
+  const members=[a,b], center=lead.major||lead.protected?lead.center:crossing;
+  const preserve=lead.major&&lead.polygon;
+  const diameter=preserve?lead.diameter:Math.max(weight*1.15,lead.selected?9:0);
+  const half=(diameter-lead.style.weight)/2;
+  const polygon=preserve?lead.polygon:[[-half,-half],[half,-half],[half,half],[-half,half]]
+   .map(([x,y])=>({x:center.x+x,y:center.y+y}));
+  return {...lead,members,center,polygon,diameter,span:preserve?lead.span:undefined};
+ }):candidates;
+ const {visible,hidden}=hideCoveredStations(merged);
+ for(const symbol of hidden)for(const member of symbol.members??[symbol])skipped.add(member.group);
+ const keep=new Set(),visibleGroups=[];
+ for(const symbol of visible){
+  const {id,center,span,diameter,polygon,selected}=symbol;
+  const anchor=unproject(center),point=map.latLngToContainerPoint(anchor);
+  let shape=symbol.shape;
+  if(symbol.members){
+   const [left,right]=symbol.members;
+   if(!mergedStationLayers.has(left.group))mergedStationLayers.set(left.group,new WeakMap());
+   const pairs=mergedStationLayers.get(left.group);
+   shape=pairs.get(right.group);
+   if(!shape){
+    const ids=[...new Set(symbol.members.map(member=>member.id))];
+    const names=[...new Set(ids.map(stationName))];
+    const combined=L.polygon([],{renderer:stationRenderer,fillColor:'#fff',smoothFactor:0,lineJoin:'round',
+     bubblingMouseEvents:false}).bindTooltip(escape(names.join(' / ')));
+    if(ids.length===1)combined.on('click',()=>chooseStation(ids[0]));
+    else{
+     const choices=document.createElement('div');
+     for(const sid of ids){
+      const button=document.createElement('button');
+      button.type='button';
+      const operator=symbol.members.find(member=>member.id===sid)?.group.operator;
+      button.textContent=names.length<ids.length&&operator ? stationName(sid)+' · '+operator : stationName(sid);
+      button.addEventListener('click',()=>{combined.closePopup();chooseStation(sid);});
+      choices.append(button);
+     }
+     combined.bindPopup(choices);
+    }
+    pairs.set(right.group,combined);
+    shape=combined;
+   }
+   shape.setLatLngs(polygon.map(unproject)).setStyle(symbol.style);
+   for(const member of symbol.members)moved.set(member.group,center);
+  }
+  keep.add(shape);stationLayer.addLayer(shape);
+  if(selected)shape.bringToFront();
+  const pad=symbol.style.weight/2;
+  const bounds=polygon ? [
+   point.x+Math.min(...polygon.map(p=>p.x-center.x))-pad,
+   point.y+Math.min(...polygon.map(p=>p.y-center.y))-pad,
+   point.x+Math.max(...polygon.map(p=>p.x-center.x))+pad,
+   point.y+Math.max(...polygon.map(p=>p.y-center.y))+pad
+  ] : [point.x-diameter/2,point.y-diameter/2,point.x+diameter/2,point.y+diameter/2];
+  visibleGroups.push({id,anchor,point,span,diameter,bounds});
+ }
  stationLayer.eachLayer(layer=>{if(!keep.has(layer)) stationLayer.removeLayer(layer);});
- return visibleGroups;
-}
-function stationSymbolBounds(groups) {
- return groups.map(({point,span,diameter})=>{
-  const dx=(Math.abs((span?.b?.x??0)-(span?.a?.x??0))+diameter)/2;
-  const dy=(Math.abs((span?.b?.y??0)-(span?.a?.y??0))+diameter)/2;
-  return [point.x-dx,point.y-dy,point.x+dx,point.y+dy];
- });
+ return {visibleGroups,moved,skipped};
 }
 function drawStationLabels(zoom,groups,occupied,labeled) {
  const size=map.getSize();
@@ -296,6 +347,7 @@ function drawMap(){
    if(spacing)westernSpans.大崎=alignSouthernCorridors(byLine,spacing,project,unpack,japanDiagram);
    if(spacing)Object.assign(westernSpans,alignYokohamaCorridors(byLine,spacing,project,unpack,japanDiagram));
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
+   trackDirections=stationShapes?.trackDirections;
    diagramStations=(point,lines)=>lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
@@ -341,10 +393,10 @@ function drawMap(){
    marker.getElement()?.querySelector('button').addEventListener('click',event=>{event.stopPropagation();removeEndpoint(type);});
   }
  }
- const visibleGroups=drawStations(weight, zoom, project, unproject,bounds);
- const occupied=stationSymbolBounds(visibleGroups);
+ const {visibleGroups,moved,skipped}=drawStations(weight, zoom, project, unproject,bounds);
+ const occupied=visibleGroups.map(group=>group.bounds);
  transferLayer.clearLayers();
- if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer});
+ if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer,moved,skipped});
  const mapRect=map.getContainer().getBoundingClientRect();
  for(const control of document.querySelectorAll('.map-summary > *, .map-tools, #routing-status, #legend-panel, #layer-panel, #source-panel')){
   const r=control.getBoundingClientRect();

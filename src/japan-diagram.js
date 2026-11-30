@@ -80,8 +80,7 @@ export function diagramStationShapes(byLine, weight, project) {
    }
   }
  }
- return (point, serving)=>{
-  const target=project(point);
+ const trackDirections=(target, serving)=>{
   const stops=[];
   const column=Math.floor(target.x/pitch),row=Math.floor(target.y/pitch);
   for(const line of serving){
@@ -92,10 +91,14 @@ export function diagramStationShapes(byLine, weight, project) {
     const t=Math.max(0,Math.min(1,((target.x-a.x)*dx+(target.y-a.y)*dy)/size));
     const x=a.x+t*dx,y=a.y+t*dy;
     const d=Math.hypot(x-target.x,y-target.y);
-    if(d<distance){distance=d;nearest={x,y,dx,dy,distance};}
+    if(d<distance){distance=d;nearest={x,y,dx,dy,distance,line};}
    }
    if(nearest)stops.push(nearest);
   }
+  return stops;
+ };
+ const stationShape=(point, serving)=>{
+  const stops=trackDirections(project(point),serving);
   let best;
   for(let i=0;i<stops.length;i++)for(let j=i+1;j<stops.length;j++){
    const a=stops[i],b=stops[j],distance=Math.hypot(a.x-b.x,a.y-b.y);
@@ -104,6 +107,8 @@ export function diagramStationShapes(byLine, weight, project) {
   }
   return best || (stops.length ? {point:stops.sort((a,b)=>a.distance-b.distance)[0]} : undefined);
  };
+ stationShape.trackDirections=trackDirections;
+ return stationShape;
 }
 
 // Preserve the source route's topology. Geographic matching supplies center

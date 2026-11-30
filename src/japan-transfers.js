@@ -144,13 +144,14 @@ function displayAnchor(group, project, diagramStations) {
  return shape?.point || project(group.point);
 }
 
-export function drawJapanTransfers(L, layer, {links, bounds, zoom, weight, project, unproject, diagramStations, renderer}) {
+export function drawJapanTransfers(L, layer, {links, bounds, zoom, weight, project, unproject, diagramStations, renderer, moved=new Map(), skipped=new Set()}) {
  if (zoom < 13) return;
  const paths = [], outdoorPaths=[];
  for (const {from, to, outdoor} of links) {
+  if (skipped.has(from)||skipped.has(to)) continue;
   if (!bounds.intersects(L.latLngBounds(from.point, to.point))) continue;
-  const a = displayAnchor(from, project, diagramStations);
-  const b = displayAnchor(to, project, diagramStations);
+  const a = moved.get(from) ?? displayAnchor(from, project, diagramStations);
+  const b = moved.get(to) ?? displayAnchor(to, project, diagramStations);
   const dx = b.x - a.x, dy = b.y - a.y;
   if (Math.hypot(dx, dy) <= weight) continue;
   const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
