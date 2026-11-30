@@ -54,6 +54,20 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite),`${lat} missing: ${order} / ${xs}`);
   assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
  }
+ const segments=id=>(paths.get(id)||[]).flatMap(path=>path.slice(1).map((p,i)=>[project(path[i]),project(p)]));
+ const pointDistance=(p,edges)=>Math.min(...edges.map(([a,b])=>{const x=b.x-a.x,y=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y||1)));return Math.hypot(p.x-a.x-t*x,p.y-a.y-t*y);}));
+ const metres=Math.abs(project([35.401,139.6]).y-project([35.400,139.6]).y)/111.32;
+ // Compare with the complete source track, rather than only the previous
+ // synthetic latitude profile: this catches kilometre-long straight shortcuts.
+ for(const id of [597,596]){
+  const edges=segments(id),samples=source.filter(r=>r.line===id).flatMap(r=>r.points).filter((p,i)=>i%7===0&&p[0]>35.358&&p[0]<35.450&&p[1]>139.52&&p[1]<139.65);
+  assert.ok(samples.length>20);
+  for(const p of samples)assert.ok(pointDistance(project(p),edges)<gap*4+100*metres,`${id} leaves its source railway south of Yokohama at zoom ${zoom}: ${p}`);
+ }
+ for(const [other,inside]of [[433,p=>p[1]>139.2&&p[1]<139.45&&p[0]<35.34],[601,p=>p[0]>35.31&&p[0]<35.34&&p[1]>139.54&&p[1]<139.59]]){
+  const edges=segments(other),samples=(paths.get(607)||[]).flat().filter((p,i)=>i%9===0&&inside(p));assert.ok(samples.length>5);
+  for(const p of samples){const d=pointDistance(project(p),edges);assert.ok(d>gap*.65&&d<gap*1.35,`JS and ${other} overlap or diverge south of Ofuna at zoom ${zoom}: ${d/gap}`);}
+ }
  // South of Yokohama the inland services remain parallel through Hodogaya,
  // and SO stays on their northwest side rather than crossing the bundle twice.
  for(const lat of [35.435,35.445,35.456,35.460]){

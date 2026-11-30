@@ -1,3 +1,4 @@
+import {alignOfunaGeography} from './japan-ofuna.js';
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 export const southernHubs={
  大船:{point:[35.354107,139.53123],lines:[607,601,597,596,391],slots:[-1,0,1,2,3]},
@@ -56,8 +57,8 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
  };
  // JR freight services meet the coastal bundle south of Tsurumi, then JT
  // separates from the Negishi stopping corridor south of Yokohama.
- for(const [id,lo,hi]of [[609,35.496,35.511],[607,35.354107,35.511],[601,35.354107,35.511],[597,35.354107,35.511],
- [596,35.354107,35.511],[391,35.354107,35.478],[72,35.455,35.50794],[365,35.466435,35.470],[35,35.4638,35.466435]]){
+ for(const [id,lo,hi]of [[609,35.496,35.511],[607,35.454,35.511],[601,35.454,35.511],[597,35.454,35.511],
+ [596,35.454,35.511],[391,35.454,35.478],[72,35.455,35.50794],[365,35.466435,35.470],[35,35.4638,35.466435]]){
   for(const path of byLine.get(id)||[]){
    const inside=p=>p[0]>=lo&&p[0]<=hi&&p[1]>=139.51&&p[1]<=139.72;
    // Resample entire contiguous sections, rather than carrying source sampling
@@ -84,9 +85,11 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
   }
  }
 
+ const ofunaPlatform=alignOfunaGeography(byLine,gap,project,unproject,routes);
  const spans={};
  const localAt=(name,index)=>{
   const hub=southernHubs[name],slot=hub.slots[index];
+  if(name==='大船')return ofunaPlatform(slot);
   if(name!=='羽沢横浜国大')return at(jk,hub.point[0],slot);
   const c=project(hub.point),a=project([35.4808,139.5845]),b=project([35.4816,139.5878]);
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
@@ -189,7 +192,7 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
   const next=[...points.slice(0,hook),...curve];if(first)next.reverse();path.splice(0,path.length,...next.map(unproject));
  }
  // JS branches share the Ofuna stop, so all branch endpoints meet its lane.
- const ofuna=southernHubs.大船,c=project(ofuna.point),target=at(jk,ofuna.point[0],-1);
+ const ofuna=southernHubs.大船,c=project(ofuna.point),target=ofunaPlatform(-1);
  for(const path of byLine.get(607)||[])for(const i of [0,path.length-1]){
   const origin=project(path[i]),radius=Math.max(gap*5,Math.abs(project([ofuna.point[0]+.004,ofuna.point[1]]).y-c.y));
   if(distance(origin,c)>radius*2.5)continue;
