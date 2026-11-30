@@ -16,7 +16,7 @@ export function scene(zoom,bounds){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),filtered=source.filter(r=>[35,304,365,391,438,433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line));
+ const {gap}=mapStroke(5,zoom),filtered=source.filter(r=>[35,304,365,391,431,438,433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line));
  const paths=layoutJapanDiagram(bounds?selectJapanDiagram(filtered,bounds):filtered,gap,project,unproject);
  const nippori=alignUenoCorridor(paths,gap,project,unproject);
  const shinagawa=alignShinagawa(paths,gap,project,unproject);
@@ -37,11 +37,21 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
    const target={x:span.a.x+(span.b.x-span.a.x)*t,y:span.a.y+(span.b.y-span.a.y)*t};
    const error=Math.min(...paths.get(definition.lines[i]).flat().map(point=>{const p=project(point);return Math.hypot(p.x-target.x,p.y-target.y);}));
    assert.ok(error<gap*.025,`${name} line ${definition.lines[i]} misses shared block by ${error}`);
-   const id=definition.lines[i],terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='川崎'&&id===438||name==='羽沢横浜国大'&&[609,610].includes(id);
+   const id=definition.lines[i],terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='川崎'&&id===438||name==='鶴見'&&id===431||name==='羽沢横浜国大'&&[609,610].includes(id);
    if(terminal){const endpoints=paths.get(id).flatMap(path=>[path[0],path.at(-1)]).map(project);assert.ok(Math.min(...endpoints.map(p=>Math.hypot(p.x-target.x,p.y-target.y)))<gap*.025,`${name} terminal ${id} has a stub beyond the platform`);}
 
   }
  }
+ // Kawasaki's terminal track must stay on the south face of the block.
+ const kawasaki=spans.川崎.a;
+ const branch=paths.get(438).find(path=>[path[0],path.at(-1)].some(p=>{
+  const q=project(p);return Math.hypot(q.x-kawasaki.x,q.y-kawasaki.y)<.001;
+ }));
+ const points=branch.map(project);
+ const startsAtStation=Math.hypot(points[0].x-kawasaki.x,points[0].y-kawasaki.y)<.001;
+ if(startsAtStation)points.reverse();
+ const arrival=points.at(-2);
+ assert.ok(arrival.y>kawasaki.y,'JN must enter Kawasaki from the south');
  const xAt=(line,latitude)=>{
   const hits=[];
   for(const path of paths.get(line))for(let i=1;i<path.length;i++){
@@ -112,6 +122,10 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
  for(const path of paths.get(384)||[])for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i];if(a[1]>139.746||b[1]>139.746||a[0]<35.600||b[0]<35.600)continue;
   assert.ok(Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500)<250,'R has a splice jump near Osaki');
+ }
+ for(const lat of [35.506669,35.508,35.510]){
+  const separation=project([lat,xAt(72,lat)]).x-project([lat,xAt(596,lat)]).x;
+  assert.ok(separation>gap*1.05,`KK joins too close to Tsurumi at latitude ${lat}`);
  }
  assert.ok(xAt(72,35.515)-xAt(596,35.515)>.0015,'KK must retain its separate route north of Tsurumi');
  for(const path of paths.get(354)||[])for(let i=1;i<path.length-1;i++){
