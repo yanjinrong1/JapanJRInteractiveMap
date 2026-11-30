@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {indexJapanDiagram,layoutJapanDiagram} from './japan-diagram.js';
+import {alignWesternCorridor,westernStations} from './japan-western.js';
+import {mapStroke} from './japan-map-scale.js';
+const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name,import.meta.url)));
+const source=indexJapanDiagram(read('diagram.json').routes),network=read('network.json');
+function scene(zoom){
+ const size=256*2**zoom;
+ const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
+ const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
+ const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[48,204,295,463,595,598,599,600,607].includes(r.line)),gap,project,unproject);
+ const spans=alignWesternCorridor(paths,gap,project,unproject,source);
+ return {paths,spans,project,gap};
+}
+for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
+ const {paths,spans,project,gap}=scene(zoom);
+ for(const [name,definition]of Object.entries(westernStations)){
+  const span=spans[name],width=definition.slots.at(-1)-definition.slots[0];
+  assert.ok(Math.abs(span.distance-width*gap)<.0001);
+  for(let i=0;i<definition.lines.length;i++){
+   const t=(definition.slots[i]-definition.slots[0])/width;
+   const target={x:span.a.x+(span.b.x-span.a.x)*t,y:span.a.y+(span.b.y-span.a.y)*t};
+   const error=Math.min(...paths.get(definition.lines[i]).flat().map(point=>{const p=project(point);return Math.hypot(p.x-target.x,p.y-target.y);}));
+   assert.ok(error<gap*.025,`${name} line ${definition.lines[i]} misses shared block by ${error}`);
+  }
+ }
+ const xAt=(line,latitude)=>{
+  const hits=[];
+  for(const path of paths.get(line))for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];if((a[0]-latitude)*(b[0]-latitude)>0||a[0]===b[0])continue;
+   const lng=a[1]+(b[1]-a[1])*(latitude-a[0])/(b[0]-a[0]);if(lng<139.735)hits.push(lng);
+  }
+  return Math.min(...hits);
+ };
+ for(const [lat,order]of [[35.705,[595,600,607]],[35.665,[595,600,607]],[35.639,[600,607,595]],[35.687,[595,599,598,600,607]]]){
+  const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite));
+  assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
+ }
+ const yAt=(line,lng)=>{
+  const hits=[];
+  for(const path of paths.get(line))for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];if((a[1]-lng)*(b[1]-lng)>0||a[1]===b[1])continue;
+   const lat=a[0]+(b[0]-a[0])*(lng-a[1])/(b[1]-a[1]);if(lat>35.726&&lat<35.741)hits.push(lat);
+  }
+  return Math.min(...hits);
+ };
+ for(const lng of [139.725,139.74,139.75])assert.ok(yAt(607,lng)<yAt(595,lng),`JS must lie south of JY at ${lng}`);
+});
+test('Keio main and New Line have distinct endpoints and stop memberships',()=>{
+ const id=network.lines.find(l=>l.name==='京王新線').id;
+ const named=name=>network.stations.filter(s=>s.name===name);
+ assert.ok(named('初台').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
+ assert.ok(named('幡ヶ谷').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
+ assert.ok(named('新線新宿').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
+ assert.ok(network.edges.some(e=>e.line===48&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('新宿')&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('笹塚')));
+});

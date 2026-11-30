@@ -6814,6 +6814,18 @@
       "symbol": "square",
       "diagramColor": "#e21f26",
       "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+    },
+    {
+      "id": 608,
+      "name": "京王新線",
+      "operator": "京王電鉄",
+      "category": "4",
+      "service": true,
+      "code": "KO",
+      "symbol": "square",
+      "color": "#e7007e",
+      "diagramColor": "#e7007e",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     }
   ]
 }

@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 execFileSync(process.execPath,[fileURLToPath(new URL('add-joban-through.mjs',import.meta.url))]);
 execFileSync('python3',[fileURLToPath(new URL('add-shonan-shinjuku.py',import.meta.url))]);
+execFileSync('python3',[fileURLToPath(new URL('split-keio-shinsen.py',import.meta.url))]);
 import {parallelTokyoApproach} from './japan-tokyo-parallel.mjs';
 import {correctTokyoCorridor} from './japan-tokyo-corridor.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
