@@ -129,9 +129,8 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
   const showBadge=detailed&&identity.iconUrl;
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
   const width=nameWidth+(showBadge?24:0)+4;
-  if(!anchoredLabels.has(line))anchoredLabels.set(line,new Map());
   const cached=anchoredLabels.get(line);
-  const stored=cached.get(zoom)??[];
+  const stored=cached?.zoom===zoom?cached.labels:[];
   const visible=stored.filter(item=>{
    const p=map.latLngToContainerPoint(item.anchor);
    return !occupied.some(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]) && p.x>-width&&p.y>-width&&p.x<size.x+width&&p.y<size.y+width;
@@ -202,7 +201,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
     }
     anchors.push({x:cx,y:cy});
     stored.push({anchor,html});
-    cached.set(zoom,stored.slice(-160));
+    anchoredLabels.set(line,{zoom,labels:stored.slice(-160)});
     const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
     L.marker(anchor,{icon,interactive:false,keyboard:false}).addTo(layer);
     taken.push([box[0]-100,box[1]-100,box[2]+100,box[3]+100]);
