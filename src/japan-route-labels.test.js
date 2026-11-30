@@ -5,7 +5,8 @@ import {drawJapanRouteLabels} from './japan-route-labels.js';
 
 const lines = [
  {name:'3号線銀座線', operator:'東京地下鉄', category:'4'},
- {name:'山手線', operator:'東日本旅客鉄道', category:'2', service:true, code:'JY'}
+ {name:'山手線', operator:'東日本旅客鉄道', category:'2', service:true, code:'JY'},
+ {name:'津軽線', operator:'東日本旅客鉄道', category:'2'}
 ];
 const width = 440, height = 220;
 const map = {
@@ -43,4 +44,10 @@ test('labels find a visible stretch of long paths, reserve occupied space, and g
  assert.match(labels[0].html.textContent,/山手/);
  for (const {point:[y,x]} of labels) assert.ok(x>0 && x<width && y>0 && y<height);
  assert.equal(render(14, paths, [[0,0,width,height]]).length, 0);
+});
+
+test('an uncoded route displays its name without a placeholder badge at detailed zoom', () => {
+ const [label] = render(17, new Map([[2, [[[110,40],[110,400]]]]]));
+ assert.equal(label.html.textContent, '津軽線');
+ assert.equal(label.html.querySelector('b'), null);
 });

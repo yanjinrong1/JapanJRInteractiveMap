@@ -89,24 +89,24 @@ function routeCandidates(paths, map, size, width, tolerance) {
  return choices.sort((a,b) => a.score - b.score);
 }
 
-function labelContent(name, identity, color, detailed, angle, width) {
+function labelContent(name, identity, color, showBadge, angle, width) {
  const el = document.createElement('span');
  el.className = 'jp-route-label-content';
  el.style.width = width + 'px';
  el.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'rad)';
  el.style.setProperty('--route-color', color);
- if (detailed) {
+ if (showBadge) {
   const badge = document.createElement('b');
   badge.className = 'jp-route-badge jp-route-' + identity.symbol;
   badge.setAttribute('aria-hidden', 'true');
   if (identity.code) badge.textContent = identity.code;
-  else badge.classList.add('jp-route-unlettered');
   if (identity.iconUrl) {
    const image = document.createElement('img');
    image.alt = '';
    image.height = 20;
    image.width = Math.round(20 * (identity.iconAspect || 1));
    image.addEventListener('error', () => {
+    if (!identity.code) {badge.remove();return;}
     image.remove();
     badge.classList.remove('jp-route-image');
    }, {once:true});
@@ -137,8 +137,9 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
  const ordered = [...byLine.keys()].sort((a,b) => routePriority(lines[b]) - routePriority(lines[a]) || a - b);
  for (const id of ordered) {
   const identity = routeIdentity(lines[id]), name = identity.name || lines[id].name;
+  const showBadge = detailed && Boolean(identity.code || identity.iconUrl);
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
-  const width = nameWidth + (detailed ? Math.max(20 * (identity.iconAspect || 1), (identity.code || '').length * 8 + 6) + 4 : 0) + 4;
+  const width = nameWidth + (showBadge ? Math.max(20 * (identity.iconAspect || 1), (identity.code || '').length * 8 + 6) + 4 : 0) + 4;
   const cacheKey=zoom+':'+id;
   const stored=anchoredLabels.get(cacheKey)||[];
   const visible=stored.filter(item=>{
@@ -166,7 +167,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
         taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]))) continue;
     
     const localIdentity=lines[id].name==='上野東京ライン'?{...identity,code:map.containerPointToLatLng([cx,cy]).lat<35.6812?'JT':'JU'}:identity;
-    const html = labelContent(name, localIdentity, color?.(lines[id]) || identity.color, detailed, angle, width);
+    const html = labelContent(name, localIdentity, color?.(lines[id]) || identity.color, showBadge, angle, width);
     const title=html.lastElementChild;
     const nearby=byLine.get(id).map(path=>projectedPath(path,map,tolerance)).filter(path=>path.length>1);
     let closest,nearest=Infinity;

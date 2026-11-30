@@ -35,14 +35,6 @@
  box-shadow:0 0 0 1px var(--label-halo);
 }
 .jp-route-ring {border-radius:50%}
-.jp-route-unlettered::after {
- content:'';
- width:9px;
- height:9px;
- box-sizing:border-box;
- border-inline:2px solid var(--route-color);
- background:repeating-linear-gradient(to bottom,transparent 0 2px,var(--route-color) 2px 4px);
-}
 .jp-route-badge.jp-route-image {
  display:block;
  min-width:20px;
@@ -53,7 +45,6 @@
  font-size:0;
  line-height:0;
 }
-.jp-route-image::after {display:none}
 .jp-route-image img {
  display:block;
  max-width:none;
