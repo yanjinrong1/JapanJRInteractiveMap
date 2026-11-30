@@ -2,7 +2,7 @@
 export const westernStations={
  新宿地下:{point:[35.68843,139.69862],lines:[608,380,381],slots:[-5,-4,-3]},
  代々木:{point:[35.68378,139.701525],lines:[595,599],slots:[-1.4,-.4]},
- 大崎:{point:[35.61975,139.727895],lines:[600,609,607,595,384],slots:[-1,-1,0,1,2]},
+ 大崎:{point:[35.61975,139.727895],lines:[600,609,607,384,595],slots:[-1,-1,0,1,2]},
  目黒:{point:[35.632485,139.71566],lines:[367,373,379],slots:[-3,-3,-3]},
  新宿:{point:[35.689985,139.69921],lines:[48,204,595,599,598,600,607],slots:[-4,-3,-2,-1,0,1,2]},
  渋谷:{point:[35.658534,139.699749],lines:[595,600,607],slots:[-1,0,1]},
@@ -265,4 +265,8 @@ function applyWesternClearance(byLine,gap,project,unproject,reference){
   for(const p of path){if(p[0]>35.679&&p[0]<35.687&&p[1]>139.697&&p[1]<139.706){if(run.length>1)chunks.push(run);run=[];}else run.push(p);}
   if(run.length>1)chunks.push(run);return chunks;
  }));
+}
+
+export function westernPlatformGroups(name,groups){
+ return groups.filter((group,index)=>!isWesternPlatform(name,group.lines)||groups.findIndex(g=>isWesternPlatform(name,g.lines)&&westernStationName(name,g.lines)===westernStationName(name,group.lines))===index);
 }

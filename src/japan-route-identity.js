@@ -163,6 +163,7 @@ register('神戸市', 'Kobe Municipal Subway', 'ring', [
 ]);
 
 register('東急電鉄', 'Tokyu', 'square', [
+  ['#890c85', 'SH', '東急新横浜線'],
   ['#20a288', 'DT', '田園都市線'],
   ['#ee86a7', 'IK', '池上線'],
   ['#009bd8', 'MG', '目黒線'],

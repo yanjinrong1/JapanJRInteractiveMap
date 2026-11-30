@@ -25,7 +25,7 @@ const n=JSON.parse(readFileSync(new URL('../public-japan/japan/network.json',imp
 const geometry=JSON.parse(readFileSync(new URL('../public-japan/japan/geometry.json',import.meta.url)));
 const adj=buildAdjacency(n);
 test('all imported stations are attached; all graph geometry references exist',()=>{
- assert.equal(n.metadata.unattached.length,0);assert.equal(n.stations.length,9049);
+ assert.equal(n.metadata.unattached.length,0);assert.equal(n.stations.length,9050);
  for(let i=0;i<n.stations.length;i++)assert.ok(adj[i].length,`isolated station ${n.stations[i].name}`);
  for(const e of n.edges){assert.ok(e.km>0);assert.ok(n.lines[e.line]);for(const [g] of e.path)assert.ok(geometry[g]?.points.length>=2);}
 });

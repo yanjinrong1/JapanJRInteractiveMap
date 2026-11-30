@@ -6838,6 +6838,18 @@
       "symbol": "square",
       "diagramColor": "#14a676",
       "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+    },
+    {
+      "id": 610,
+      "name": "東急新横浜線",
+      "operator": "東急電鉄",
+      "category": "4",
+      "service": true,
+      "code": "SH",
+      "color": "#890c85",
+      "symbol": "square",
+      "diagramColor": "#890c85",
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     }
   ]
 }

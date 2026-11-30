@@ -1,8 +1,9 @@
+import {alignSouthernCorridors} from './japan-southern.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {indexJapanDiagram,layoutJapanDiagram} from './japan-diagram.js';
-import {alignWesternCorridor,westernStations} from './japan-western.js';
+import {alignWesternCorridor,westernStations,westernPlatformGroups} from './japan-western.js';
 import {alignUenoCorridor} from './japan-ueno.js';
 import {alignShinagawa} from './japan-shinagawa.js';
 import {alignTokyoPlatform} from './japan-tokyo-platform.js';
@@ -14,12 +15,13 @@ export function scene(zoom){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
+ const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
  const nippori=alignUenoCorridor(paths,gap,project,unproject);
  const shinagawa=alignShinagawa(paths,gap,project,unproject);
  const tokyo=alignTokyoPlatform(paths,gap,project,unproject);
  extendJobanThrough(paths,gap,project,unproject,{tokyo,shinagawa,ueno:nippori?.ueno,nippori});
  const spans=alignWesternCorridor(paths,gap,project,unproject,source);
+ spans.大崎=alignSouthernCorridors(paths,gap,project,unproject,source);
  return {paths,spans,project,gap};
 }
 for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
@@ -38,17 +40,25 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const hits=[];
   for(const path of paths.get(line))for(let i=1;i<path.length;i++){
    const a=path[i-1],b=path[i];if((a[0]-latitude)*(b[0]-latitude)>0||a[0]===b[0])continue;
-   const lng=a[1]+(b[1]-a[1])*(latitude-a[0])/(b[0]-a[0]);if(lng<139.735)hits.push(lng);
+   const lng=a[1]+(b[1]-a[1])*(latitude-a[0])/(b[0]-a[0]);if(lng<(latitude<35.625?139.76:139.735))hits.push(lng);
   }
   return Math.min(...hits);
  };
- for(const [lat,order]of [[35.705,[595,600,607]],[35.665,[595,600,607]],[35.639,[600,607,595]],[35.687,[595,599,598,600,607]]]){
-  const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite));
+ for(const [lat,order]of [[35.6185,[609,607,384,595]],[35.600,[609,607,601,354]],[35.550,[609,607,601]],[35.53,[597,596]],[35.505,[609,607,601,597,596,72]],[35.705,[595,600,607]],[35.665,[595,600,607]],[35.639,[600,607,595]],[35.687,[595,599,598,600,607]]]){
+  const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite),`${lat} missing: ${order} / ${xs}`);
   assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
  }
  assert.ok(xAt(463,35.735)<xAt(600,35.735),'Kita-Ikebukuro must stay west of Saikyo');
  assert.ok(xAt(289,35.706)>xAt(607,35.706),'Seibu-Shinjuku must stay east of JS');
  assert.ok(xAt(204,35.686)<xAt(595,35.686),'Odakyu must stay west of JR');
+ for(const lat of [35.550,35.600]){
+  const xs=[609,607,601].map(id=>project([lat,xAt(id,lat)]).x);
+  for(let i=1;i<xs.length;i++)assert.ok(xs[i]-xs[i-1]>gap*.65&&xs[i]-xs[i-1]<gap*2.5,`freight lane pitch at ${lat}: ${xs}`);
+ }
+ for(const path of paths.get(384)||[])for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];if(a[1]>139.746||b[1]>139.746||a[0]<35.600||b[0]<35.600)continue;
+  assert.ok(Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500)<250,'R has a splice jump near Osaki');
+ }
  const yAt=(line,lng)=>{
   const hits=[];
   for(const path of paths.get(line))for(let i=1;i<path.length;i++){
@@ -74,4 +84,15 @@ test('JR Sotetsu through geography joins the freight branch and retains JA ident
  for(const name of ['大崎','西大井','武蔵小杉','羽沢横浜国大','西谷'])assert.ok(names.has(name));
  assert.ok(!names.has('横浜'));
  const branch=edges.find(e=>network.stations[e.a].name==='武蔵小杉');assert.ok(branch.km>15&&branch.km<20);
+});
+test('Meguro keeps the merged metro platform even when JR is the first group',()=>{
+ const groups=[{lines:new Set([595])},{lines:new Set([367])},{lines:new Set([373])},{lines:new Set([379])}];
+ assert.deepEqual(westernPlatformGroups('目黒',groups),groups.slice(0,2));
+});
+test('both Shin-Yokohama lines remain drawable and freight stations do not advertise JT',()=>{
+ for(const name of ['東急新横浜線','相鉄新横浜線']){
+  const line=network.lines.find(l=>l.name===name);assert.ok(line,name);assert.ok(source.some(r=>r.line===line.id),name);
+ }
+ for(const station of network.stations.filter(s=>['西大井','武蔵小杉','新川崎'].includes(s.name)&&s.lines.includes(601)))assert.ok(!station.lines.includes(433),station.name);
+ assert.ok(!network.stations.find(s=>s.name==='新川崎').lines.includes(609),'through service passes Shin-Kawasaki without stopping');
 });

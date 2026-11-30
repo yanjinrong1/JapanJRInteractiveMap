@@ -5,6 +5,7 @@ execFileSync(process.execPath,[fileURLToPath(new URL('add-joban-through.mjs',imp
 execFileSync('python3',[fileURLToPath(new URL('add-shonan-shinjuku.py',import.meta.url))]);
 execFileSync('python3',[fileURLToPath(new URL('split-keio-shinsen.py',import.meta.url))]);
 execFileSync('python3',[fileURLToPath(new URL('add-sotetsu-through.py',import.meta.url))]);
+execFileSync('python3',[fileURLToPath(new URL('add-tokyu-shinyokohama.py',import.meta.url))]);
 import {parallelTokyoApproach} from './japan-tokyo-parallel.mjs';
 import {correctTokyoCorridor} from './japan-tokyo-corridor.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -17,7 +18,7 @@ const geometry = read('geometry.json');
 const display = prepareJapanDisplay(network, geometry);
 const rawOwners = new Map();
 const inferredBacking = new Map();
-for (const edge of network.edges) for (const [id] of edge.path) {
+for (const edge of network.edges.filter(edge=>edge.passenger!==false)) for (const [id] of edge.path) {
  const service = network.lines[edge.line].service;
  const geom = service ? display.aliases.get(id).id : id;
  if (!rawOwners.has(geom)) rawOwners.set(geom, new Set());
@@ -41,7 +42,7 @@ const ordered = [...rawOwners].map(([id, lines]) => {
  const services = [...lines].filter(line => network.lines[line].service);
  const segment=geometry[id],backing=segment.line;
  const shonanOnly=services.length===1&&network.lines[services[0]].name==='湘南新宿ライン';
- const retain=shonanOnly&&([400,409,453].includes(backing)
+ const retain=backing===593||shonanOnly&&([400,409,453].includes(backing)
   ||backing===436&&segment.points.every(([lat])=>lat>35.9)
   ||backing===433&&segment.points.every(([lat])=>lat<35.36));
  if(retain)retainedBySource.set(id,[backing]);

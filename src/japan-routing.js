@@ -1,7 +1,7 @@
 // Distance is the primary cost; equal-distance alternatives prefer fewer transfers.
 export function buildAdjacency(network) {
  const adj=Array.from({length:network.stations.length},()=>[]);
- network.edges.forEach((e,i)=>{adj[e.a].push({to:e.b,edge:i,forward:true});adj[e.b].push({to:e.a,edge:i,forward:false});});
+ network.edges.forEach((e,i)=>{if(e.passenger===false)return;adj[e.a].push({to:e.b,edge:i,forward:true});adj[e.b].push({to:e.a,edge:i,forward:false});});
  return adj;
 }
 class Heap {
