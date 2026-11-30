@@ -281,7 +281,7 @@ function drawMap(){
    const spacing=zoom>=9 ? gap*Math.min(1,(zoom-8)/3) : 0;
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
    const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
-   const westernSpans=spacing?alignWesternCorridor(byLine,spacing,project,unpack,japanDiagram):{};
+   let westernSpans={};
    const nipporiSpan=spacing?alignUenoCorridor(byLine,spacing,project,unpack):null;
    const shinagawaSpan=spacing?alignShinagawa(byLine,spacing,project,unpack):null;
    const shiodomeSpan=spacing?alignShiodome(byLine,spacing,project,unpack):null;
@@ -289,6 +289,7 @@ function drawMap(){
    const tokyoSpan=spacing?alignTokyoPlatform(byLine,spacing,project,unpack):null;
    const monorailStop=spacing?offsetHamamatsucho(byLine,spacing,project,unpack):null;
    if(spacing)extendJobanThrough(byLine,spacing,project,unpack,{tokyo:tokyoSpan,shinagawa:shinagawaSpan,ueno:nipporiSpan?.ueno,nippori:nipporiSpan});
+   if(spacing)westernSpans=alignWesternCorridor(byLine,spacing,project,unpack,japanDiagram);
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
    diagramStations=(point,lines)=>isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[stationNamesByPoint.get(point)] ? westernSpans[stationNamesByPoint.get(point)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :

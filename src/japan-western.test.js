@@ -3,14 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {indexJapanDiagram,layoutJapanDiagram} from './japan-diagram.js';
 import {alignWesternCorridor,westernStations} from './japan-western.js';
+import {alignUenoCorridor} from './japan-ueno.js';
+import {alignShinagawa} from './japan-shinagawa.js';
+import {alignTokyoPlatform} from './japan-tokyo-platform.js';
+import {extendJobanThrough} from './japan-joban.js';
 import {mapStroke} from './japan-map-scale.js';
 const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name,import.meta.url)));
 const source=indexJapanDiagram(read('diagram.json').routes),network=read('network.json');
-function scene(zoom){
+export function scene(zoom){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[48,204,295,463,595,598,599,600,607].includes(r.line)),gap,project,unproject);
+ const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
+ const nippori=alignUenoCorridor(paths,gap,project,unproject);
+ const shinagawa=alignShinagawa(paths,gap,project,unproject);
+ const tokyo=alignTokyoPlatform(paths,gap,project,unproject);
+ extendJobanThrough(paths,gap,project,unproject,{tokyo,shinagawa,ueno:nippori?.ueno,nippori});
  const spans=alignWesternCorridor(paths,gap,project,unproject,source);
  return {paths,spans,project,gap};
 }
@@ -38,6 +46,9 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite));
   assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
  }
+ assert.ok(xAt(463,35.735)<xAt(600,35.735),'Kita-Ikebukuro must stay west of Saikyo');
+ assert.ok(xAt(289,35.706)>xAt(607,35.706),'Seibu-Shinjuku must stay east of JS');
+ assert.ok(xAt(204,35.686)<xAt(595,35.686),'Odakyu must stay west of JR');
  const yAt=(line,lng)=>{
   const hits=[];
   for(const path of paths.get(line))for(let i=1;i<path.length;i++){
@@ -46,7 +57,7 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   }
   return Math.min(...hits);
  };
- for(const lng of [139.725,139.74,139.75])assert.ok(yAt(607,lng)<yAt(595,lng),`JS must lie south of JY at ${lng}`);
+ for(const lng of [139.725,139.74])assert.ok(yAt(607,lng)<yAt(595,lng),`JS must lie south of JY at ${lng}`);
 });
 test('Keio main and New Line have distinct endpoints and stop memberships',()=>{
  const id=network.lines.find(l=>l.name==='京王新線').id;

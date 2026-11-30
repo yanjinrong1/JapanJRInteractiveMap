@@ -1,6 +1,7 @@
 // One geographic centreline and fixed service lanes, independent of the viewport.
 export const westernStations={
  新宿:{point:[35.689985,139.69921],lines:[48,204,595,599,598,600,607],slots:[-4,-3,-2,-1,0,1,2]},
+ 渋谷:{point:[35.658534,139.699749],lines:[595,600,607],slots:[-1,0,1]},
  池袋:{point:[35.72766,139.71083],lines:[463,595,600,607,295],slots:[-2,-1,0,1,2]}
 };
 const step=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
@@ -9,7 +10,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const nearest=(points,target)=>points.reduce((best,p,i)=>distance(p,target)<distance(points[best],target)?i:best,0);
 const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const geographic=p=>({x:p[1]*87500,y:-p[0]*111320});
-const osaki=[35.61975,139.727895],tabata=[35.738,139.7605];
+const osaki=[35.61975,139.727895],tabata=[35.7365,139.746];
 const cache=new WeakMap();
 function reference(routes){
  if(cache.has(routes))return cache.get(routes);
@@ -45,7 +46,7 @@ function reference(routes){
  cache.set(routes,smooth);return smooth;
 }
 export function westernLane(line,lat){
- const wide=band(35.6795,35.683,35.695,35.702,lat),south=1-step(35.6445,35.6495,lat);
+ const wide=band(35.682,35.6855,35.695,35.702,lat),south=1-step(35.6445,35.6495,lat);
  if(line===595)return -1-wide+2*south;
  if(line===600)return wide-south;
  if(line===607)return 1+wide-south;
@@ -123,6 +124,86 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
    }
   }
  }
+ applyWesternClearance(byLine,gap,project,unproject,raw);
  return spans;
 }
 export const isWesternPlatform=(name,lines)=>westernStations[name]?.lines.some(id=>lines.has(id))||false;
+
+// Clearance is applied after every other local corridor edit. Otherwise the
+// Shinagawa and Ueno corrections can overwrite the western half of the ring.
+function applyWesternClearance(byLine,gap,project,unproject,reference){
+ const interpolate=(points,value,axis)=>{
+  const sorted=points.toSorted((a,b)=>a[axis]-b[axis]);
+  let i=1;while(i<sorted.length-1&&sorted[i][axis]<value)i++;
+  const a=sorted[i-1],b=sorted[i],t=Math.max(0,Math.min(1,(value-a[axis])/(b[axis]-a[axis]||1)));
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ };
+ const centerAt=lat=>{
+  const candidates=reference.filter(p=>p[1]<139.73);
+  return project(interpolate(candidates,lat,0));
+ };
+ const clampSide=(line,lo,hi,slot)=>{
+  for(const path of byLine.get(line)||[])for(let i=0;i<path.length;i++){
+   const [lat,lng]=path[i];if(lat<lo||lat>hi||lng>139.73)continue;
+   const p=project(path[i]),c=centerAt(lat),t=band(lo,lo+.0008,hi-.0008,hi,lat);
+   const x=slot<0?Math.min(p.x,c.x+slot*gap):Math.max(p.x,c.x+slot*gap);
+   path[i]=unproject({x:p.x+(x-p.x)*t,y:p.y});
+  }
+ };
+ clampSide(289,35.695,35.714,4); // Seibu-Shinjuku remains east of JS.
+ clampSide(204,35.681,35.691,-3); // Odakyu remains west of the JR bundle.
+ // North of Ikebukuro, Tobu and Saikyo run alongside each other before diverging.
+ const ja=(byLine.get(600)||[]).flat().filter(([lat,lng])=>lat>35.729&&lat<35.745&&lng<139.72);
+ for(const path of byLine.get(463)||[])for(let i=0;i<path.length;i++){
+  const [lat,lng]=path[i];if(lat<35.729||lat>35.745||lng>139.72||!ja.length)continue;
+  const q=project(interpolate(ja,lat,0)),p=project(path[i]);
+  const t=band(35.729,35.731,35.742,35.745,lat);
+  path[i]=unproject({x:p.x+(Math.min(p.x,q.x-gap*1.3)-p.x)*t,y:p.y});
+ }
+ // Use the local tangent, not a horizontal displacement, for shared southern tracks.
+ const separate=(line,other,bounds,side)=>{
+  const tracks=(byLine.get(other)||[]).map(path=>path.map(project));
+  for(const path of byLine.get(line)||[])for(let i=0;i<path.length;i++){
+   const [lat,lng]=path[i], [south,west,north,east]=bounds;
+   if(lat<south||lat>north||lng<west||lng>east)continue;
+   const p=project(path[i]);let best;
+   for(const track of tracks)for(let j=1;j<track.length;j++){
+    const a=track[j-1],b=track[j],dx=b.x-a.x,dy=b.y-a.y,size=dx*dx+dy*dy;if(!size)continue;
+    const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/size)),q={x:a.x+t*dx,y:a.y+t*dy},d=distance(p,q);
+    if(!best||d<best.d)best={q,dx,dy,d,size};
+   }
+   if(!best||best.d>gap*4)continue;
+   const {q,dx,dy,size}=best,norm=Math.sqrt(size),sign=dy>=0?1:-1;
+   const fade=band(south,south+.001,north-.001,north,lat)*(1-step(gap*1.2,gap*4,best.d));
+   const target={x:q.x+Math.abs(dy)/norm*side*gap,y:q.y-dx*sign/norm*side*gap};
+   path[i]=unproject(lerp(p,target,fade));
+  }
+ };
+ separate(384,607,[35.605,139.715,35.620,139.74],-1);
+ separate(607,601,[35.54,139.65,35.612,139.74],1);
+ // Smooth the clearance entry so a distance threshold cannot create a kink.
+ for(const line of [384,607])for(const path of byLine.get(line)||[]){
+  const ps=path.map(project),ds=[0];for(let i=1;i<ps.length;i++)ds[i]=ds[i-1]+distance(ps[i-1],ps[i]);
+  const radius=Math.max(gap*1.2,Math.abs(project([35.61,139.731]).x-project([35.61,139.730]).x));
+  for(let i=1;i<ps.length-1;i++){
+   const lat=path[i][0];if(lat<35.54||lat>35.619)continue;
+   let x=0,y=0,sum=0;
+   for(let j=i;j>=0&&ds[i]-ds[j]<radius*2;j--){const w=Math.exp(-.5*((ds[i]-ds[j])/radius)**2);x+=ps[j].x*w;y+=ps[j].y*w;sum+=w;}
+   for(let j=i+1;j<ps.length&&ds[j]-ds[i]<radius*2;j++){const w=Math.exp(-.5*((ds[j]-ds[i])/radius)**2);x+=ps[j].x*w;y+=ps[j].y*w;sum+=w;}
+   const fade=band(35.54,35.542,35.617,35.619,lat);path[i]=unproject(lerp(ps[i],{x:x/sum,y:y/sum},fade));
+  }
+ }
+ // Chuo rapid stays south of the local line until the crossing south of Yotsuya.
+ const locals=(byLine.get(599)||[]).flat().filter(([lat,lng])=>lat>35.680&&lat<35.693&&lng>139.703&&lng<139.733);
+ for(const path of byLine.get(598)||[])for(let i=0;i<path.length;i++){
+  const [lat,lng]=path[i];if(lat<35.680||lat>35.693||lng<139.703||lng>139.733||!locals.length)continue;
+  const target=interpolate(locals,lng,1),p=project(path[i]),q=project(target);
+  const side=1-2*step(139.727,139.730,lng),fade=band(139.703,139.706,139.731,139.733,lng);
+  path[i]=unproject({x:p.x,y:p.y+(q.y+side*gap-p.y)*fade});
+ }
+ if(byLine.has(429))byLine.set(429,byLine.get(429).flatMap(path=>{
+  const chunks=[];let run=[];
+  for(const p of path){if(p[0]>35.679&&p[0]<35.687&&p[1]>139.697&&p[1]<139.706){if(run.length>1)chunks.push(run);run=[];}else run.push(p);}
+  if(run.length>1)chunks.push(run);return chunks;
+ }));
+}
