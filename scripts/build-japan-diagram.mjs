@@ -6,6 +6,7 @@ execFileSync('python3',[fileURLToPath(new URL('add-shonan-shinjuku.py',import.me
 execFileSync('python3',[fileURLToPath(new URL('split-keio-shinsen.py',import.meta.url))]);
 execFileSync('python3',[fileURLToPath(new URL('add-sotetsu-through.py',import.meta.url))]);
 execFileSync('python3',[fileURLToPath(new URL('add-tokyu-shinyokohama.py',import.meta.url))]);
+execFileSync('python3',[fileURLToPath(new URL('extend-yokohama-service.py',import.meta.url))]);
 import {parallelTokyoApproach} from './japan-tokyo-parallel.mjs';
 import {correctTokyoCorridor} from './japan-tokyo-corridor.mjs';
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -45,8 +46,9 @@ const ordered = [...rawOwners].map(([id, lines]) => {
  const retain=backing===593||shonanOnly&&([400,409,453].includes(backing)
   ||backing===436&&segment.points.every(([lat])=>lat>35.9)
   ||backing===433&&segment.points.every(([lat])=>lat<35.36));
- if(retain)retainedBySource.set(id,[backing]);
- return {id, lines: retain?[...services,backing]:services.length ? services : [...lines], priority: services.length};
+ const retained=lines.has(593)?[593]:retain?[backing]:[];
+ if(retained.length)retainedBySource.set(id,retained);
+ return {id, lines: retained.length?[...new Set([...services,...retained])]:services.length ? services : [...lines], priority: services.length};
 });
 const represented = new Set(ordered.flatMap(item => item.lines));
 const backingLines = new Set([...inferredBacking.values()].flatMap(ids=>[...ids]));

@@ -4,13 +4,15 @@ root=Path(__file__).resolve().parents[1]/'public-japan/japan';n=json.loads((root
 l=next((l for l in n['lines'] if l['name']=='JR相鉄線直通'),None)
 if l is None:
  l={'id':len(n['lines']),'name':'JR相鉄線直通','operator':'東日本旅客鉄道','category':'2','service':True,'code':'JA','color':'#14a676'};n['lines'].append(l)
-id=l['id'];n['edges']=[e for e in n['edges'] if e['line']!=id]
+id=l['id'];
+for s in n['stations']:s['lines']=[v for v in s['lines'] if v!=id]
+n['edges']=[e for e in n['edges'] if e['line']!=id]
 def station(name):return next(i for i,s in enumerate(n['stations']) if s['name']==name and any(x in s['lines'] for x in [600,607,433,593]))
 adj={}
 for e in n['edges']:
  if e['line'] not in [607,433,593]:continue
  for a,b,f in [(e['a'],e['b'],True),(e['b'],e['a'],False)]:adj.setdefault(a,[]).append((b,e,f))
-for an,bn in zip(['大崎','西大井','武蔵小杉','羽沢横浜国大'],['西大井','武蔵小杉','羽沢横浜国大','西谷']):
+for an,bn in zip(['大崎','西大井','武蔵小杉'],['西大井','武蔵小杉','羽沢横浜国大']):
  a,b=station(an),station(bn);q=[(0,a,[])];best={a:0}
  while q:
   d,v,path=heapq.heappop(q)

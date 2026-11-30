@@ -1,3 +1,4 @@
+import {southernHubs} from './japan-yokohama.js';
 // One geographic centreline and fixed service lanes, independent of the viewport.
 export const westernStations={
  新宿地下:{point:[35.68843,139.69862],lines:[608,380,381],slots:[-5,-4,-3]},
@@ -167,7 +168,7 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
  return spans;
 }
 export const westernStationName=(name,lines)=>name==='新線新宿'||name==='新宿'&&[380,381].some(id=>lines.has(id))?'新宿地下':name;
-export const isWesternPlatform=(name,lines)=>westernStations[westernStationName(name,lines)]?.lines.some(id=>lines.has(id))||false;
+export const isWesternPlatform=(name,lines)=>(westernStations[westernStationName(name,lines)]||southernHubs[westernStationName(name,lines)])?.lines.some(id=>lines.has(id))||false;
 
 // Clearance is applied after every other local corridor edit. Otherwise the
 // Shinagawa and Ueno corrections can overwrite the western half of the ring.

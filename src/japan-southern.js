@@ -30,8 +30,8 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   return {x:p.x+dy/d*slot*gap,y:p.y-dx/d*slot*gap};
  };
- const specs=[[609,-1,-2.5,35.499,35.61975,center],[607,0,-1.5,35.499,35.61975,center],[601,1,-.5,35.499,35.612,center],
- [597,-.5,.5,35.499,35.624,coastal],[596,.5,1.5,35.499,35.624,coastal],[72,2.5,2.5,35.499,35.521,coastal],
+ const specs=[[609,-1,-2.5,35.505,35.61975,center],[607,0,-1.5,35.499,35.61975,center],[601,1,-.5,35.499,35.612,center],
+
  [384,1,1,35.6135,35.61975,freight],[595,2,2,35.617,35.61975,freight]];
  for(const [id,upper,lower,south,north,ref]of specs)for(const path of byLine.get(id)||[]){
   for(let i=0;i<path.length;i++){
@@ -67,6 +67,10 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
  const samples=(north,south,id,ref=freight)=>{
   const ps=[];for(let lat=north;lat>south;lat-=.00015){const slot=id===601?1-1.5*(1-blend(35.514,35.533,lat)):id;ps.push(at(ref,lat,slot));}ps.push(at(ref,south,id===601?-.5:id));return ps;
  };
+ for(const [id,upper,lower]of [[597,-.5,.5],[596,.5,1.5]])rewrite(id,[35.62768,139.737982],[35.498,139.666],(a,b,from,to)=>{
+  const ps=[];for(let lat=35.623;lat>35.500;lat-=.00015){const slot=upper+(lower-upper)*(1-blend(35.514,35.533,lat));ps.push(at(coastal,lat,slot));}
+  return [...bezier(a,ps[0],{x:0,y:1},delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
+ });
  rewrite(595,[35.61975,139.727895],[35.62768,139.737982],(a,b,from,to)=>{
   const ps=samples(35.61975,35.6160,2);return [...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
  });
@@ -75,11 +79,17 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
   const east={x:1,y:0},north={x:0,y:-1};
   return [...ps,...bezier(ps.at(-1),oimachi,delta(ps.at(-2),ps.at(-1)),east),...bezier(oimachi,seaside,east,north),...bezier(seaside,b,north,to)];
  });
- rewrite(354,[35.62768,139.737982],[35.566,139.650],(a,b,from,to)=>{
-  const ps=samples(35.61975,35.568,2);return [...bezier(a,ps[0],from,delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
+ const shinagawa=project([35.62768,139.737982]);
+ const shinkansenPoints=(byLine.get(354)||[]).flat().map(project);
+ const shinkansenPin=shinkansenPoints.length?shinkansenPoints.reduce((a,b)=>Math.hypot(a.x-shinagawa.x,a.y-shinagawa.y)<Math.hypot(b.x-shinagawa.x,b.y-shinagawa.y)?a:b):shinagawa;
+ // The fixed station anchor also removes a nearest-point reversal immediately
+ // before the old splice at low zooms.
+ rewrite(354,[35.639,139.740],[35.566,139.650],(a,b,from,to)=>{
+  const ps=samples(35.610,35.568,2),pin=shinkansenPin;
+  return [...bezier(a,pin,from,{x:0,y:1}),...bezier(pin,ps[0],{x:0,y:1},delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
  });
  rewrite(601,[35.62768,139.737982],[35.497,139.666],(a,b,from,to)=>{
-  const ps=samples(35.610,35.501,601,center);return [...bezier(a,ps[0],from,delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
+  const ps=samples(35.610,35.501,601,center);return [...bezier(a,ps[0],{x:0,y:1},delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
  });
  const a=at(freight,35.61975,-1),b=at(freight,35.61975,2);
  // Pin the five service records to the four visible Osaki lanes.

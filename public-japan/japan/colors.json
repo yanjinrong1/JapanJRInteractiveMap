@@ -4312,6 +4312,8 @@
       "name": "横浜線",
       "operator": "東日本旅客鉄道",
       "category": "2",
+      "service": true,
+      "throughExtension": "東神奈川–大船（根岸線経由）",
       "code": "JH",
       "symbol": "square",
       "color": "#b1cb39",

@@ -1,8 +1,9 @@
+import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {indexJapanDiagram,layoutJapanDiagram} from './japan-diagram.js';
+import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
 import {alignWesternCorridor,westernStations,westernPlatformGroups} from './japan-western.js';
 import {alignUenoCorridor} from './japan-ueno.js';
 import {alignShinagawa} from './japan-shinagawa.js';
@@ -11,22 +12,24 @@ import {extendJobanThrough} from './japan-joban.js';
 import {mapStroke} from './japan-map-scale.js';
 const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name,import.meta.url)));
 const source=indexJapanDiagram(read('diagram.json').routes),network=read('network.json');
-export function scene(zoom){
+export function scene(zoom,bounds){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
+ const {gap}=mapStroke(5,zoom),filtered=source.filter(r=>[35,304,365,391,438,433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line));
+ const paths=layoutJapanDiagram(bounds?selectJapanDiagram(filtered,bounds):filtered,gap,project,unproject);
  const nippori=alignUenoCorridor(paths,gap,project,unproject);
  const shinagawa=alignShinagawa(paths,gap,project,unproject);
  const tokyo=alignTokyoPlatform(paths,gap,project,unproject);
  extendJobanThrough(paths,gap,project,unproject,{tokyo,shinagawa,ueno:nippori?.ueno,nippori});
  const spans=alignWesternCorridor(paths,gap,project,unproject,source);
  spans.大崎=alignSouthernCorridors(paths,gap,project,unproject,source);
+ Object.assign(spans,alignYokohamaCorridors(paths,gap,project,unproject,source));
  return {paths,spans,project,gap};
 }
 for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
  const {paths,spans,project,gap}=scene(zoom);
- for(const [name,definition]of Object.entries(westernStations)){
+ for(const [name,definition]of Object.entries({...westernStations,...southernHubs})){
   const span=spans[name],width=Math.max(1,definition.slots.at(-1)-definition.slots[0]);
   assert.ok(Math.abs(span.distance-width*gap)<.0001);
   for(let i=0;i<definition.lines.length;i++){
@@ -34,6 +37,9 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
    const target={x:span.a.x+(span.b.x-span.a.x)*t,y:span.a.y+(span.b.y-span.a.y)*t};
    const error=Math.min(...paths.get(definition.lines[i]).flat().map(point=>{const p=project(point);return Math.hypot(p.x-target.x,p.y-target.y);}));
    assert.ok(error<gap*.025,`${name} line ${definition.lines[i]} misses shared block by ${error}`);
+   const id=definition.lines[i],terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='川崎'&&id===438||name==='羽沢横浜国大'&&[609,610].includes(id);
+   if(terminal){const endpoints=paths.get(id).flatMap(path=>[path[0],path.at(-1)]).map(project);assert.ok(Math.min(...endpoints.map(p=>Math.hypot(p.x-target.x,p.y-target.y)))<gap*.025,`${name} terminal ${id} has a stub beyond the platform`);}
+
   }
  }
  const xAt=(line,latitude)=>{
@@ -44,7 +50,7 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   }
   return Math.min(...hits);
  };
- for(const [lat,order]of [[35.6185,[609,607,384,595]],[35.600,[609,607,601,354]],[35.550,[609,607,601]],[35.53,[597,596]],[35.505,[609,607,601,597,596,72]],[35.705,[595,600,607]],[35.665,[595,600,607]],[35.639,[600,607,595]],[35.687,[595,599,598,600,607]]]){
+ for(const [lat,order]of [[35.470,[607,601,597,596,391,72]],[35.495,[607,601,597,596,72]],[35.440,[596,391]],[35.6185,[609,607,384,595]],[35.600,[609,607,601,354]],[35.550,[609,607,601]],[35.53,[597,596]],[35.503,[609,607,601,597,596,72]],[35.705,[595,600,607]],[35.665,[595,600,607]],[35.639,[600,607,595]],[35.687,[595,599,598,600,607]]]){
   const xs=order.map(id=>xAt(id,lat));assert.ok(xs.every(Number.isFinite),`${lat} missing: ${order} / ${xs}`);
   assert.ok(xs.every((x,i)=>!i||x>xs[i-1]),`${lat}: ${xs}`);
  }
@@ -59,6 +65,26 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const a=path[i-1],b=path[i];if(a[1]>139.746||b[1]>139.746||a[0]<35.600||b[0]<35.600)continue;
   assert.ok(Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500)<250,'R has a splice jump near Osaki');
  }
+ assert.ok(xAt(72,35.515)-xAt(596,35.515)>.0015,'KK must retain its separate route north of Tsurumi');
+ for(const path of paths.get(354)||[])for(let i=1;i<path.length-1;i++){
+  const [a,b,c]=[path[i-1],path[i],path[i+1]];
+  if(b[0]<35.623||b[0]>35.629||b[1]<139.725||b[1]>139.75)continue;
+  const u=[(b[0]-a[0])*111320,(b[1]-a[1])*87500],v=[(c[0]-b[0])*111320,(c[1]-b[1])*87500];
+  if(Math.hypot(...u)>10&&Math.hypot(...v)>10)assert.ok((u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v))>-.1,'Shinkansen reverses south of Shinagawa');
+ }
+
+ const orient=(a,b,c)=>(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);
+ for(const path of paths.get(438)||[]){
+  const segments=[];
+  for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];if(a[0]>35.530&&a[0]<35.538&&b[0]>35.530&&b[0]<35.538&&a[1]>139.689&&a[1]<139.701&&b[1]>139.689&&b[1]<139.701)segments.push({a,b,i});}
+  for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){
+   const a=segments[i],b=segments[j];if(Math.abs(a.i-b.i)<3)continue;
+   assert.ok(!(orient(a.a,a.b,b.a)*orient(a.a,a.b,b.b)<-1e-22&&orient(b.a,b.b,a.a)*orient(b.a,b.b,a.b)<-1e-22),'JN crosses itself at Kawasaki');
+  }
+ }
+
+ const localSegments=id=>paths.get(id).flatMap(path=>path.slice(1).map((b,i)=>({a:path[i],b})).filter(({a,b})=>a[0]>35.492&&a[0]<35.504&&b[0]>35.492&&b[0]<35.504&&a[1]>139.65&&b[1]>139.65));
+ for(const a of localSegments(609))for(const b of localSegments(607))assert.ok(!(orient(a.a,a.b,b.a)*orient(a.a,a.b,b.b)<-1e-22&&orient(b.a,b.b,a.a)*orient(b.a,b.b,a.b)<-1e-22),'JA crosses JS near Namamugi');
  const yAt=(line,lng)=>{
   const hits=[];
   for(const path of paths.get(line))for(let i=1;i<path.length;i++){
@@ -81,8 +107,8 @@ test('JR Sotetsu through geography joins the freight branch and retains JA ident
  const route=network.lines.find(l=>l.name==='JR相鉄線直通');assert.equal(route.code,'JA');assert.equal(route.color,'#14a676');
  const edges=network.edges.filter(e=>e.line===route.id);
  const names=new Set(edges.flatMap(e=>[network.stations[e.a].name,network.stations[e.b].name]));
- for(const name of ['大崎','西大井','武蔵小杉','羽沢横浜国大','西谷'])assert.ok(names.has(name));
- assert.ok(!names.has('横浜'));
+ for(const name of ['大崎','西大井','武蔵小杉','羽沢横浜国大'])assert.ok(names.has(name));
+ assert.ok(!names.has('横浜'));assert.ok(!names.has('西谷'));
  const branch=edges.find(e=>network.stations[e.a].name==='武蔵小杉');assert.ok(branch.km>15&&branch.km<20);
 });
 test('Meguro keeps the merged metro platform even when JR is the first group',()=>{
@@ -95,4 +121,23 @@ test('both Shin-Yokohama lines remain drawable and freight stations do not adver
  }
  for(const station of network.stations.filter(s=>['西大井','武蔵小杉','新川崎'].includes(s.name)&&s.lines.includes(601)))assert.ok(!station.lines.includes(433),station.name);
  assert.ok(!network.stations.find(s=>s.name==='新川崎').lines.includes(609),'through service passes Shin-Kawasaki without stopping');
+});
+test('JH serves the Negishi corridor to Ofuna and SH joins Hazawa',()=>{
+ const jh=network.stations.filter(s=>s.lines.includes(391)).map(s=>s.name);
+ for(const name of ['東神奈川','横浜','桜木町','関内','根岸','磯子','大船'])assert.ok(jh.includes(name),name);
+ const hazawa=network.stations.find(s=>s.name==='羽沢横浜国大');for(const id of [593,609,610])assert.ok(hazawa.lines.includes(id));
+ assert.ok(network.edges.some(e=>e.line===610&&[network.stations[e.a].name,network.stations[e.b].name].includes('羽沢横浜国大')));
+});
+for(const zoom of [11,13,14,15,16,18])test(`Shinagawa viewport clipping retains the Shinkansen correction at zoom ${zoom}`,()=>{
+ const size=256*2**zoom,latSpan=900/size*360*.82/2,lngSpan=1300/size*360/2;
+ const bounds={getSouth:()=>35.62768-latSpan,getNorth:()=>35.62768+latSpan,getWest:()=>139.737982-lngSpan,getEast:()=>139.737982+lngSpan};
+ const visible=scene(zoom,bounds),complete=scene(zoom);
+ const crossing=(paths,lat)=>paths.flatMap(path=>path.slice(1).flatMap((b,i)=>{
+  const a=path[i];if((a[0]-lat)*(b[0]-lat)>0||a[0]===b[0])return [];
+  return [a[1]+(b[1]-a[1])*(lat-a[0])/(b[0]-a[0])];})).filter(lng=>lng>139.7&&lng<139.76).sort((a,b)=>a-b);
+ for(const lat of [35.624,35.600]){
+  const a=crossing(visible.paths.get(354),lat)[0],b=crossing(complete.paths.get(354),lat)[0];
+  assert.ok(Number.isFinite(a)&&Number.isFinite(b));
+  assert.ok(Math.abs(visible.project([lat,a]).x-visible.project([lat,b]).x)<visible.gap,'viewport clipping changes the corrected Shinkansen route');
+ }
 });

@@ -34,12 +34,20 @@ export function selectJapanDiagram(index,bounds) {
   if(route.points.length<500 || (route.extent[2]-route.extent[0]<.9&&route.extent[3]-route.extent[1]<.9)){
    selected.push(route);continue;
   }
+  // Regional edits need their complete entry and exit anchors. Keep the Kanto
+  // context for long Shinkansen routes instead of clipping an anchor away at
+  // high zoom, while retaining normal viewport clipping elsewhere in Japan.
+  const kanto=[35.345,139.51,35.95,139.86];
+  const context=[354,435].includes(route.line)&&overlaps(kanto);
+  const routeSouth=context?Math.min(south,kanto[0]):south,routeWest=context?Math.min(west,kanto[1]):west;
+  const routeNorth=context?Math.max(north,kanto[2]):north,routeEast=context?Math.max(east,kanto[3]):east;
+  const routeOverlaps=([a,b,c,d])=>c>=routeSouth&&d>=routeWest&&a<=routeNorth&&b<=routeEast;
   // Split work at viewport boundaries only, never within the visible area.
   let start=-1;
   const points=route.points;
   for(let i=1;i<=points.length;i++){
    const a=points[i-1],b=points[i];
-   const visible=b&&overlaps([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);
+   const visible=b&&routeOverlaps([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);
    if(visible&&start<0)start=i-1;
    if(visible||start<0)continue;
    const from=Math.max(0,start-6),to=Math.min(points.length,i+6);
