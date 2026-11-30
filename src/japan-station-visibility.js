@@ -1,5 +1,5 @@
 // Initial values for the transfer-symbol trial.
-export const transferDisplayDefaults = {angle:45, distance:150};
+export const transferDisplayDefaults = {angle:45, distance:150, parallelAngle:10};
 
 export function transferDisplaySettings(params) {
  const read = (key, fallback, max) => {
@@ -8,7 +8,8 @@ export function transferDisplaySettings(params) {
  };
  return {
   angle:read('transferAngle',transferDisplayDefaults.angle,90),
-  distance:read('transferDistance',transferDisplayDefaults.distance,1000)
+  distance:read('transferDistance',transferDisplayDefaults.distance,1000),
+  parallelAngle:read('parallelAngle',transferDisplayDefaults.parallelAngle,45)
  };
 }
 
@@ -17,35 +18,77 @@ const minus=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 const magnitude=v=>Math.hypot(v.x,v.y);
 const metresBetween=(a,b)=>Math.hypot(b[0]-a[0],(b[1]-a[1])*Math.cos((a[0]+b[0])*Math.PI/360))*111320;
 
-export function mergeCrossingStations(candidates, links, settings, newSymbol) {
- const byGroup = new Map(candidates.map(candidate=>[candidate.group,candidate]));
- const matches = [];
- for (const {from,to,outdoor} of links) {
-  const a=byGroup.get(from),b=byGroup.get(to);
-  if(outdoor||!a||!b||a.protected&&b.protected) continue;
-  const distance=metresBetween(from.point,to.point);
-  if(distance>settings.distance)continue;
-  let best;
-  const tracksA=a.directions(),tracksB=b.directions();
-  for(const trackA of tracksA)for(const trackB of tracksB){
-   if(trackA.line===trackB.line)continue;
-   const u={x:trackA.dx,y:trackA.dy},v={x:trackB.dx,y:trackB.dy};
-   const angle=Math.atan2(Math.abs(cross(u,v)),Math.abs(u.x*v.x+u.y*v.y))*180/Math.PI;
-   if(angle<=settings.angle||angle<=0||best&&angle<=best.angle)continue;
-   const t=cross(minus(trackB,trackA),v)/cross(u,v);
-   const intersection={x:trackA.x+u.x*t,y:trackA.y+u.y*t};
-   // Only use an intersection inside the immediate station footprint.
-   const reach=magnitude(minus(a.center,b.center))+Math.max(a.diameter,b.diameter);
-   const usable=magnitude(minus(intersection,a.center))<=reach&&magnitude(minus(intersection,b.center))<=reach;
-   if(usable)best={angle,intersection,tracks:[trackA,trackB]};
-  }
-  if(best)matches.push({a,b,distance,center:best.intersection,tracks:best.tracks});
+function trackAngle(a,b){
+ const u={x:a.dx,y:a.dy},v={x:b.dx,y:b.dy};
+ return Math.atan2(Math.abs(cross(u,v)),Math.abs(u.x*v.x+u.y*v.y))*180/Math.PI;
+}
+
+export function mergeTransferStations(candidates, links, settings, newSymbol) {
+ const byGroup=new Map(candidates.map(candidate=>[candidate.group,candidate]));
+ const tracks=new Map();
+ const directions=candidate=>{
+  if(!tracks.has(candidate))tracks.set(candidate,candidate.directions());
+  return tracks.get(candidate);
+ };
+ const parallelAngle=settings.parallelAngle??transferDisplayDefaults.parallelAngle;
+ const parallelTracks=(u,v)=>u.line!==v.line&&trackAngle(u,v)<parallelAngle;
+ const parallel=(a,b)=>directions(a).some(u=>directions(b).some(v=>parallelTracks(u,v)));
+ const close=(a,b)=>metresBetween(a.group.point,b.group.point)<=settings.distance;
+ const shared=[],aligned=[],crossing=[];
+ const outdoorPairs=new Map();
+ for(const {from,to,outdoor} of links)if(outdoor){
+  if(!outdoorPairs.has(from))outdoorPairs.set(from,new Set());
+  outdoorPairs.get(from).add(to);
  }
- const consumed=new Set(),merged=[];
- for(const {a,b,center,tracks} of matches.sort((a,b)=>a.distance-b.distance)){
+ const outside=(a,b)=>outdoorPairs.get(a.group)?.has(b.group)||outdoorPairs.get(b.group)?.has(a.group);
+ for (const {from,to,outdoor,sharedStation} of links) {
+  const a=byGroup.get(from),b=byGroup.get(to);
+  if(outdoor||!a||!b||a.protected&&b.protected)continue;
+  const separation=metresBetween(from.point,to.point);
+  if(sharedStation){shared.push({a,b,separation});continue;}
+  if(!close(a,b))continue;
+  if(parallel(a,b)){aligned.push({a,b,separation});continue;}
+  let best;
+  for(const trackA of directions(a))for(const trackB of directions(b)){
+   if(trackA.line===trackB.line)continue;
+   const angle=trackAngle(trackA,trackB);
+   if(angle<=settings.angle||angle<=0||best&&angle<=best.angle)continue;
+   const u={x:trackA.dx,y:trackA.dy},v={x:trackB.dx,y:trackB.dy};
+   const t=cross(minus(trackB,trackA),v)/cross(u,v);
+   const center={x:trackA.x+u.x*t,y:trackA.y+u.y*t};
+   const reach=magnitude(minus(a.center,b.center))+Math.max(a.diameter,b.diameter);
+   if(magnitude(minus(center,a.center))<=reach&&magnitude(minus(center,b.center))<=reach){
+    best={angle,center,tracks:[trackA,trackB]};
+   }
+  }
+  if(best)crossing.push({a,b,separation,...best});
+ }
+
+ const clusters=new Map(),merged=[],consumed=new Set();
+ function combine(a,b,kind){
+  const left=clusters.get(a)??{members:[a]},right=clusters.get(b)??{members:[b]};
+  if(left===right)return;
+  const members=[...left.members,...right.members];
+  if(members.filter(item=>item.protected).length>1)return;
+  // A chain of short gaps must not glue platforms more than 150 m apart.
+  if(kind==='parallel'&&!left.members.every(u=>right.members.every(v=>!outside(u,v)&&close(u,v)&&parallel(u,v))))return;
+  const cluster={members,kind:left.kind==='shared'||right.kind==='shared'?'shared':kind};
+  for(const member of members)clusters.set(member,cluster);
+ }
+ const byDistance=(a,b)=>a.separation-b.separation;
+ for(const {a,b} of shared.sort(byDistance))combine(a,b,'shared');
+ for(const {a,b} of aligned.sort(byDistance))combine(a,b,'parallel');
+ for(const {members,kind} of new Set(clusters.values())){
+  for(const member of members)consumed.add(member);
+  const tracks=members.flatMap(member=>kind==='parallel'?directions(member).filter(track=>
+   members.some(other=>other!==member&&directions(other).some(otherTrack=>parallelTracks(track,otherTrack)))
+  ):directions(member));
+  merged.push(newSymbol({members,kind,tracks}));
+ }
+ for(const {a,b,center,tracks} of crossing.sort(byDistance)){
   if(consumed.has(a)||consumed.has(b))continue;
   consumed.add(a);consumed.add(b);
-  merged.push(newSymbol(a,b,center,tracks));
+  merged.push(newSymbol({members:[a,b],kind:'crossing',center,tracks}));
  }
  return [...candidates.filter(candidate=>!consumed.has(candidate)),...merged];
 }
@@ -95,7 +138,7 @@ export function roundedStationBlock(center, axis, span, lineWidth, border, minim
  const length=width*2;
  const ux=axis.x/(magnitude(axis)||1), uy=axis.y/(magnitude(axis)||1);
  const halfLength=(length-border)/2,halfWidth=(width-border)/2;
- const radius=halfWidth*.45,polygon=[];
+ const radius=halfWidth*.72,polygon=[];
  const corners=[
   [halfLength-radius,halfWidth-radius,0],[-halfLength+radius,halfWidth-radius,90],
   [-halfLength+radius,-halfWidth+radius,180],[halfLength-radius,-halfWidth+radius,270]

@@ -71,7 +71,7 @@ const outdoorPairs = [
 ];
 const inTokyo = ([lat,lng]) => lat>=35.48 && lat<=35.9 && lng>=138.9 && lng<=139.93;
 
-export function indexJapanTransfers(network, stationGroups) {
+export function indexJapanTransfers(network, stationGroups, junctions=new Map()) {
  const links=[], seen=new Set();
  const ids=new Map(stationGroups.flat().map((group,id)=>[group,id]));
  const parents=new Map();
@@ -134,6 +134,13 @@ export function indexJapanTransfers(network, stationGroups) {
    }
   });
   connect(entries,950);
+ }
+ for(const {id,pairs,branches} of junctions.values()){
+  for(const [a,b] of [...pairs,...branches.map(({trunk,branch})=>[trunk,branch])]){
+   const groups=stationGroups[id];
+   const from=groups.find(group=>group.lines.has(a)),to=groups.find(group=>group.lines.has(b));
+   if(from&&to&&from!==to)links.push({from,to,outdoor:false,sharedStation:true});
+  }
  }
  return links;
 }

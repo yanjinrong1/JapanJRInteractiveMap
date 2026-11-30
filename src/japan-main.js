@@ -1,4 +1,5 @@
-import {hideCoveredStations, mergeCrossingStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
+import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
+import {hideCoveredStations, mergeTransferStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -99,6 +100,8 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
+const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap();
+let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
@@ -171,7 +174,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
  const routeStops = new Set(journey?.stations);
  const ranked=[];
  for (const [id, groups] of stationGroups.entries()) {
-  if (zoom < 13 && !stationRanks[id].interchange && !southernHubs[network.stations[id].name]) continue;
+  if (zoom < 13 && !stationRanks[id].interchange && !southernHubs[network.stations[id].name] && !(showingDiagram()&&railJunctions.has(id))) continue;
   const visible=groups.filter(group=>bounds.contains(platformPoint(group)));
   if (!visible.length) continue;
   ranked.push({id,groups:visible,...project(platformPoint(visible[0])),priority:stationRanks[id].score});
@@ -186,7 +189,9 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   for (const group of orderedPlatforms) {
    const {marker,bar}=group;
    const selected = id === start || id === end;
-   const interchange=group.transfer || stationRanks[id].interchange;
+   const junction=showingDiagram()&&railJunctions.get(id);
+   const sharedRailStop=junction&&[...group.lines].some(line=>junction.lines.has(line));
+   const interchange=sharedRailStop || group.transfer || stationRanks[id].interchange;
    let diameter = selected ? Math.max(9, weight*1.1) : weight*(interchange?1.1:1);
    const border = selected ? 1.8 : Math.min(1.1, weight / 3);
    const muted = journey && !routeStops.has(id) && !selected;
@@ -201,7 +206,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
    if(interchange && !span?.a){
     const center=span?.point || project(platformPoint(group));
     const tracks=showingDiagram()?trackDirections?.(center,group.lines)??[]:[];
-    const primary=primaryStationTrack(tracks,network.lines)??center;
+    const primary=(sharedRailStop&&span?.point?.dx!==undefined)?span.point:primaryStationTrack(tracks,network.lines)??center;
     const axis=primary.dx||primary.dy?{x:-primary.dy,y:primary.dx}:{x:1,y:0};
     symbolSpan={a:center,b:center,distance:0,axis};
    }
@@ -222,12 +227,24 @@ function drawStations(weight, zoom, project, unproject, bounds) {
     directions:()=>trackDirections?.(center,group.lines)??[], shape:symbolSpan?.a ? bar : marker});
   }
  }
- const merged=showingDiagram()?mergeCrossingStations(candidates,transfers,transferSettings,(a,b,crossing,tracks)=>{
-  const lead=[a,b].sort((u,v)=>Number(v.protected)-Number(u.protected)||Number(v.major)-Number(u.major)||v.priority-u.priority)[0];
-  const members=[a,b], center=lead.major||lead.protected?lead.center:crossing;
+ const merged=showingDiagram()?mergeTransferStations(candidates,transfers,transferSettings,({members,kind,center:crossing,tracks})=>{
+  const lead=members.toSorted((u,v)=>Number(v.protected)-Number(u.protected)||Number(v.major)-Number(u.major)||v.priority-u.priority)[0];
   const track=primaryStationTrack(tracks,network.lines);
-  const axis={x:-track.dy,y:track.dx};
-  const span=lead.major?lead.span?.distance??0:0;
+  const fallback=lead.span?.a?{x:lead.span.b.x-lead.span.a.x,y:lead.span.b.y-lead.span.a.y}:{x:1,y:0};
+  const axis=track?{x:-track.dy,y:track.dx}:fallback;
+  const direction=Math.hypot(axis.x,axis.y)||1;
+  const unit={x:axis.x/direction,y:axis.y/direction};
+  const chosen=members.find(member=>track&&member.group.lines.has(track.line));
+  let center=lead.major||lead.protected?lead.center:crossing??chosen?.center??lead.center;
+  let span=lead.major?lead.span?.distance??0:0;
+  if(kind==='parallel'&&!lead.major){
+   const extents=members.flatMap(member=>member.span?.a?[member.span.a,member.span.b]:[member.center]);
+   const offsets=extents.map(point=>(point.x-center.x)*unit.x+(point.y-center.y)*unit.y);
+   const low=Math.min(...offsets),high=Math.max(...offsets);
+   const shift=(high+low)/2;
+   center={x:center.x+unit.x*shift,y:center.y+unit.y*shift};
+   span=high-low;
+  }
   const {polygon,width}=roundedStationBlock(center,axis,span,lineWidth,lead.style.weight,lead.selected?9:0);
   return {...lead,members,center,polygon,diameter:width,span:lead.major?lead.span:undefined};
  }):candidates;
@@ -248,10 +265,11 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   const anchor=unproject(center),point=map.latLngToContainerPoint(anchor);
   let shape=symbol.shape;
   if(symbol.members){
-   const [left,right]=symbol.members;
-   if(!mergedStationLayers.has(left.group))mergedStationLayers.set(left.group,new WeakMap());
-   const pairs=mergedStationLayers.get(left.group);
-   shape=pairs.get(right.group);
+   const [left]=symbol.members;
+   const key=symbol.members.map(member=>stationGroupKeys.get(member.group)).sort().join('/');
+   if(!mergedStationLayers.has(left.group))mergedStationLayers.set(left.group,new Map());
+   const variants=mergedStationLayers.get(left.group);
+   shape=variants.get(key);
    if(!shape){
     const ids=[...new Set(symbol.members.map(member=>member.id))];
     const names=[...new Set(ids.map(stationName))];
@@ -270,7 +288,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
      }
      combined.bindPopup(choices);
     }
-    pairs.set(right.group,combined);
+    variants.set(key,combined);
     shape=combined;
    }
    shape.setLatLngs(polygon.map(unproject)).setStyle(symbol.style);
@@ -346,11 +364,21 @@ function drawMap(){
    if(spacing)westernSpans=alignWesternCorridor(byLine,spacing,project,unpack,japanDiagram);
    if(spacing)westernSpans.大崎=alignSouthernCorridors(byLine,spacing,project,unpack,japanDiagram);
    if(spacing)Object.assign(westernSpans,alignYokohamaCorridors(byLine,spacing,project,unpack,japanDiagram));
+   if(spacing){
+    const custom=[...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
+    const junctions=new Map([...railJunctions].filter(([id])=>!custom.includes(network.stations[id].name)));
+    junctionAnchors=alignRailJunctions(byLine,junctions,project,unpack,spacing,bounds);
+   }
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
    trackDirections=stationShapes?.trackDirections;
-   diagramStations=(point,lines)=>lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+   const junctionShape=(point,lines)=>{
+    const anchors=junctionAnchors.get(stationIdsByPoint.get(point));
+    const match=anchors&&[...lines].map(line=>anchors.get(line)).find(Boolean);
+    return match?{point:{...match.point,dx:match.axis.x,dy:match.axis.y}}:undefined;
+   };
+   diagramStations=(point,lines)=>junctionShape(point,lines)??(lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
-    tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
+    tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines));
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
@@ -513,15 +541,19 @@ async function loadNetwork(){
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
    const groups=stationPlatformGroups(display,network,id);
-   return groups.map(group=>{
+   return groups.map((group,index)=>{
     stationNamesByPoint.set(group.point,station.name);
+    stationIdsByPoint.set(group.point,id);
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
-    return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
+    const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
+    stationGroupKeys.set(rendered,id+':'+index);
+    return rendered;
    });
   });
   stationRanks=network.stations.map(station=>stationRank(station,network.lines));
-  transfers=indexJapanTransfers(network,stationGroups);
+  railJunctions=japanDiagram?indexRailJunctions(network,japanDiagram):new Map();
+  transfers=indexJapanTransfers(network,stationGroups,railJunctions);
   for(const {from,to} of transfers){from.transfer=true;to.transfer=true;}
   renderPanel();
   const params=new URLSearchParams(location.search);

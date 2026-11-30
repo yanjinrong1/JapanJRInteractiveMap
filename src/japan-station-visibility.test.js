@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hideCoveredStations, mergeCrossingStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
+import {hideCoveredStations, mergeTransferStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
 
 test('hide stations entirely covered by a larger station, preserving selected stops',()=>{
  const hub={center:{x:0,y:0},polygon:[{x:-10,y:-4},{x:10,y:-4},{x:10,y:4},{x:-10,y:4}],priority:5};
@@ -17,7 +17,7 @@ test('only confirmed, nearby crossing transfers merge into one symbol',()=>{
   directions:()=>[{line:1,x:0,y:0,dx:1,dy:0}]};
  const b={group:{point:[35.001,139]},center:{x:4,y:5},diameter:6,
   directions:()=>[{line:2,x:4,y:5,dx:0,dy:-1}]};
- const merge=(links,angle=45,distance=150)=>mergeCrossingStations([a,b],links,{angle,distance},(a,b,center)=>({center}));
+ const merge=(links,angle=45,distance=150)=>mergeTransferStations([a,b],links,{angle,distance},({center})=>({center}));
  const link={from:a.group,to:b.group};
  assert.deepEqual(merge([link]),[{center:{x:4,y:0}}]);
  assert.deepEqual(merge([]),[a,b]);
@@ -29,9 +29,9 @@ test('only confirmed, nearby crossing transfers merge into one symbol',()=>{
 });
 
 test('the initial transfer thresholds can be tuned separately through the URL',()=>{
- assert.deepEqual(transferDisplaySettings(new URLSearchParams()),{angle:45,distance:150});
- assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=55&transferDistance=120')),{angle:55,distance:120});
- assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=foo&transferDistance=-1')),{angle:45,distance:150});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams()),{angle:45,distance:150,parallelAngle:10});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=55&transferDistance=120')),{angle:55,distance:120,parallelAngle:10});
+ assert.deepEqual(transferDisplaySettings(new URLSearchParams('transferAngle=foo&transferDistance=-1')),{angle:45,distance:150,parallelAngle:10});
 });
 
 test('station blocks keep a rounded 2:1 shape and clear the outermost tracks',()=>{
@@ -54,4 +54,27 @@ test('the JR track sets the crossing block orientation even when the other track
  const primary=primaryStationTrack([subway,jr],lines);
  assert.equal(primary,jr);
  assert.equal(primaryStationTrack([subway],lines),subway);
+});
+
+test('parallel stations can share one block only if every platform is within the threshold',()=>{
+ const candidates=Array.from({length:4},(_,i)=>({
+  group:{point:[35+i*.00059,139]},center:{x:i*4,y:0},diameter:5,
+  directions:()=>[{line:i,x:i*4,y:0,dx:0,dy:1}]
+ }));
+ const links=candidates.slice(1).map((b,i)=>({from:candidates[i].group,to:b.group}));
+ const use=members=>members.map(c=>c.directions()[0].line);
+ const merged=mergeTransferStations(candidates,links,{angle:45,distance:150,parallelAngle:10},
+  ({members,kind})=>({lines:use(members),kind}));
+ assert.ok(merged.some(symbol=>symbol.kind==='parallel'&&symbol.lines.length===3));
+ assert.ok(merged.every(symbol=>!symbol.lines||symbol.lines.length<=3));
+});
+
+test('confirmed through services share a symbol outside the angle thresholds',()=>{
+ const a={group:{point:[35,139]},center:{x:0,y:0},diameter:5,directions:()=>[]};
+ const b={group:{point:[35,139.001]},center:{x:5,y:0},diameter:5,directions:()=>[]};
+ const links=[{from:a.group,to:b.group,sharedStation:true}];
+ const result=mergeTransferStations([a,b],links,{angle:45,distance:150,parallelAngle:10},value=>value);
+ assert.equal(result.length,1);
+ assert.equal(result[0].kind,'shared');
+ assert.deepEqual(result[0].members,[a,b]);
 });
