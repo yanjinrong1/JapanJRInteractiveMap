@@ -1,3 +1,5 @@
+import {applyDiagramEdits} from './japan-diagram-edits.js';
+import savedDiagramEdits from './japan-diagram-edits.json';
 import {alignPlatformApproaches} from './japan-platform-approaches.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
@@ -102,10 +104,10 @@ let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
-let developerMode, developerApproaches = [];
+let developerMode, developerApproaches = [], developerOriginals;
 if (import.meta.env.DEV || import.meta.env.VITE_RAIL_DEVELOPER_MODE === '1') {
  import('./japan-developer-mode.js').then(({createDeveloperMode}) => {
-  developerMode = createDeveloperMode({L, map, toolbar: $('.map-tools'), translate: t, redraw: invalidateDraw});
+  developerMode = createDeveloperMode({L, map, toolbar: $('.map-tools'), translate: t, redraw: invalidateDraw, saved: savedDiagramEdits});
  });
 }
 const osmTiles = new Map();
@@ -321,6 +323,8 @@ function drawMap(){
     const approaches = alignPlatformApproaches(byLine,platforms,spacing,project,unpack);
     if (developerMode?.enabled) developerApproaches = approaches;
    }
+   const edits = developerMode?.current() ?? savedDiagramEdits;
+   developerOriginals = applyDiagramEdits(byLine, edits.edits, zoom);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
@@ -363,7 +367,7 @@ function drawMap(){
    marker.getElement()?.querySelector('button').addEventListener('click',event=>{event.stopPropagation();removeEndpoint(type);});
   }
  }
- developerMode?.draw(developerApproaches,unproject,network.lines);
+ developerMode?.draw(developerApproaches,unproject,network.lines,showingDiagram() ? labelPaths : null,developerOriginals);
  const visibleGroups=drawStations(weight, zoom, project, unproject,bounds);
  const occupied=stationSymbolBounds(visibleGroups);
  transferLayer.clearLayers();

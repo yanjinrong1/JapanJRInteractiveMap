@@ -29,3 +29,39 @@
   max-width: calc(100% - 78px);
  }
 }
+
+.rail-developer-readout:has(.rail-editor-actions) {
+ pointer-events: auto;
+}
+
+.rail-editor-actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-top: 6px;
+}
+
+.rail-editor-actions button {
+ border: 1px solid var(--control-border);
+ border-radius: 5px;
+ padding: 4px 7px;
+ color: var(--control-text);
+ background: var(--control-bg);
+}
+
+.rail-editor-actions button[aria-pressed="true"] {
+ background: var(--control-accent);
+ color: white;
+}
+
+.rail-editor-actions button:disabled {
+ opacity: .5;
+}
+
+.rail-editor-vertex {
+ border-radius: 50%;
+ border: 2px solid white;
+ background: #197ed1;
+ box-shadow: 0 0 2px #102b40;
+ cursor: grab;
+}

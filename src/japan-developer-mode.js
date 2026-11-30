@@ -1,8 +1,9 @@
+import {createDiagramEditor} from './japan-diagram-editor.js';
 import './japan-developer-mode.css';
 
 const coordinates = ({lat, lng}) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
 
-export function createDeveloperMode({L, map, toolbar, translate, redraw}) {
+export function createDeveloperMode({L, map, toolbar, translate, redraw, saved}) {
  const button = document.createElement('button');
  button.type = 'button';
  button.className = 'rail-developer-toggle';
@@ -22,6 +23,7 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw}) {
  pane.style.zIndex = '475';
  const renderer = L.canvas({pane: 'railDeveloperPoints'});
  const markers = L.layerGroup();
+ const editor = createDiagramEditor({L, map, panel: readout, translate, redraw, saved});
  let enabled = false;
 
  function showPosition(point, label) {
@@ -34,6 +36,7 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw}) {
   button.setAttribute('aria-label', label);
   button.title = label;
   legend.textContent = translate('○ 站点接线控制点 · 经纬度', '○ Platform approach control points · lat, lng');
+  editor.updateLanguage();
   if (enabled) showCenter();
  }
 
@@ -43,19 +46,22 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw}) {
   readout.hidden = !enabled;
   if (enabled) {
    markers.addTo(map);
+   editor.open();
    map.on('mousemove', showCursor).on('mouseout moveend', showCenter);
    showCenter();
   } else {
    map.off('mousemove', showCursor).off('mouseout moveend', showCenter);
+   editor.close();
    markers.clearLayers();
    markers.remove();
   }
   redraw();
  });
 
- function draw(approaches, unproject, lines) {
+ function draw(approaches, unproject, lines, paths, originals) {
   if (!enabled) return;
   markers.clearLayers();
+  editor.draw(paths, originals, lines);
   const bounds = map.getBounds();
   const seen = new Set();
   for (const approach of approaches) {
@@ -78,5 +84,5 @@ export function createDeveloperMode({L, map, toolbar, translate, redraw}) {
  }
 
  updateLanguage();
- return {get enabled() { return enabled; }, draw, updateLanguage};
+ return {get enabled() { return enabled; }, draw, updateLanguage, current: editor.current};
 }
