@@ -2,7 +2,7 @@
 // Negishi coast. Latitude alone cannot parameterize this railway.
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
-export function alignOfunaGeography(byLine,gap,project,unproject,routes){
+export function alignOfunaGeography(byLine,gap,project,unproject,routes,{inlandEntry,approach}){
  const source=id=>routes.filter(r=>(r.line??r[0])===id).map(r=>(r.points??r[3]).map(p=>p.slice(0,2)));
  const closest=(ps,p)=>ps.reduce((a,q,i)=>distance(q,p)<distance(ps[a],p)?i:a,0);
  const ofuna=[35.354107,139.53123];
@@ -39,25 +39,34 @@ export function alignOfunaGeography(byLine,gap,project,unproject,routes){
   });
  }
  const reach=1200*metres;
- function rewrite(id,raw,slots,{first,last,fadeStart=0,fadeEnd=0}={}){
+ function rewrite(id,raw,slots,{first,last,entry,fadeStart=0,fadeEnd=0}={}){
   if(raw.length<2)return;
   const ref=spine(raw),points=offset(ref,slots),start=raw[0],end=raw.at(-1);
   if(first)points[0]=first;if(last)points[points.length-1]=last;
   for(const path of byLine.get(id)||[]){
-   let ps=path.map(project),i=closest(ps,start),j=closest(ps,end);
-   if(i===j||distance(ps[i],start)>reach||distance(ps[j],end)>reach)continue;
+   let ps=path.map(project),i=closest(ps,entry??start),j=closest(ps,end);
+   if(i===j||distance(ps[i],entry??start)>reach||distance(ps[j],end)>reach)continue;
    const reverse=i>j;if(reverse){ps.reverse();i=ps.length-1-i;j=ps.length-1-j;}
    const a=ps[i],b=ps[j],next=points.map((p,k)=>{
     const t=k/(points.length-1),from=fadeStart?1-ease(t*ref.total/(fadeStart*metres)):0,to=fadeEnd?1-ease((1-t)*ref.total/(fadeEnd*metres)):0;
     return {x:p.x+(a.x-points[0].x)*from+(b.x-points.at(-1).x)*to,y:p.y+(a.y-points[0].y)*from+(b.y-points.at(-1).y)*to};
    });
+   if (entry && i > 0) {
+    const from={x:a.x-ps[i-1].x,y:a.y-ps[i-1].y};
+    const to={x:next[1].x-next[0].x,y:next[1].y-next[0].y};
+    next.unshift(...approach(a,next[0],from,to,Infinity).slice(0,-1));
+   }
    const result=[...ps.slice(0,i),...next,...ps.slice(j+1)];if(reverse)result.reverse();path.splice(0,path.length,...result.map(unproject));
   }
  }
  const northRaw=section(597,[35.4545,139.6105],ofuna);northRaw[northRaw.length-1]=project(ofuna);
- for(const [id,a,b]of [[607,-2.5,-1],[601,-1.5,0],[597,-.5,1]])rewrite(id,northRaw,t=>a+(b-a)*ease(t/.12),{last:platform(b),fadeStart:650});
+ for(const [id,a,b]of [[607,-2.5,-1],[601,-1.5,0],[597,-.5,1]])rewrite(id,northRaw,t=>a+(b-a)*ease(t/.12),{last:platform(b),entry:inlandEntry(a)});
  const coast=section(596,[35.4545,139.627],ofuna);coast[coast.length-1]=project(ofuna);
- for(const [id,slot]of [[596,2],[391,3]])rewrite(id,coast,slot,{last:platform(slot),fadeStart:650});
+ for(const [id,slot]of [[596,2],[391,3]]) {
+  // The shared tracks sit between the two service strokes. Fan back out only
+  // at the station approaches, where the corridor has assigned platform lanes.
+  rewrite(id,coast,t=>slot-2.5*ease(t/.045)*ease((1-t)/.045),{last:platform(slot),fadeStart:650});
+ }
  const west=section(433,ofuna,[35.2561,139.15576]);west[0]=project(ofuna);
  for(const [id,startSlot,slot]of [[607,-1,-.5],[433,1,.5]])rewrite(id,west,t=>slot+(startSlot-slot)*(1-ease(t/.035)),{first:platform(startSlot)});
  const south=section(601,ofuna,[35.29739,139.57837]);south[0]=project(ofuna);

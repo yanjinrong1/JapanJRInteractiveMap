@@ -68,6 +68,27 @@ for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachmen
   const edges=segments(other),samples=(paths.get(607)||[]).flat().filter((p,i)=>i%9===0&&inside(p));assert.ok(samples.length>5);
   for(const p of samples){const d=pointDistance(project(p),edges);assert.ok(d>gap*.65&&d<gap*1.35,`JS and ${other} overlap or diverge south of Ofuna at zoom ${zoom}: ${d/gap}`);}
  }
+ const nishi=spans.西横浜?.point;
+ assert.ok(nishi,'Nishi-Yokohama is pinned to the displayed SO line');
+ assert.ok(pointDistance(nishi,segments(304)) < .0001);
+ const junctionSegments=id=>(paths.get(id)||[]).flatMap(path=>path.slice(1).flatMap((b,i)=>{
+  const a=path[i], inside=p=>p[0]>35.447&&p[0]<35.464&&p[1]>139.595&&p[1]<139.625;
+  return inside(a)&&inside(b) ? [[a,b]] : [];
+ }));
+ const side=(a,b,p)=>(b[1]-a[1])*(p[0]-a[0])-(b[0]-a[0])*(p[1]-a[1]);
+ const so=junctionSegments(304);
+ assert.ok(so.length>10);
+ for(const id of [597,601,607])for(const [a,b] of junctionSegments(id))for(const [c,d] of so){
+  assert.ok(!(side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0),`SO crosses JR line ${id} near Nishi-Yokohama at zoom ${zoom}`);
+ }
+ // The two Negishi strokes straddle the source track rather than stacking on one side.
+ for(const point of [[35.44577,139.63602],[35.41586,139.636095],[35.367855,139.550115]]){
+  const raw=source.find(route=>route.line===596).points;
+  const target=project(point);
+  const nearest=raw.reduce((best,p,i)=>Math.hypot(project(p).x-target.x,project(p).y-target.y)<Math.hypot(project(raw[best]).x-target.x,project(raw[best]).y-target.y)?i:best,0);
+  const p=project(raw[nearest]),distances=[596,391].map(id=>pointDistance(p,segments(id)));
+  assert.ok(Math.max(...distances)<gap+45*metres,`Negishi service strokes drift from the source at ${point}`);
+ }
  // South of Yokohama the inland services remain parallel through Hodogaya,
  // and SO stays on their northwest side rather than crossing the bundle twice.
  for(const lat of [35.435,35.445,35.456,35.460]){

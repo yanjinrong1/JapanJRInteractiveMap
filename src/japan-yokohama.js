@@ -85,7 +85,9 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
   }
  }
 
- const ofunaPlatform=alignOfunaGeography(byLine,gap,project,unproject,routes);
+ const ofunaPlatform=alignOfunaGeography(byLine,gap,project,unproject,routes,{
+  inlandEntry:slot=>at(ref,35.4575,slot),approach
+ });
  const spans={};
  const localAt=(name,index)=>{
   const hub=southernHubs[name],slot=hub.slots[index];
@@ -135,7 +137,11 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
  // occupy the seaside slot below KK, with a continuous bend at the shared stop.
  for(const id of [304,365,35,72]){
   const station=project(southernHubs.横浜.point);
-  const stop={304:[35.453595,139.60897],365:[35.474148,139.625318],35:[35.461955,139.626485],72:[35.45666,139.61956]}[id];
+  // At overview zoom the screen-space lanes occupy more ground. Start the
+  // turn farther west before SO reaches the widened JR bundle.
+  const latitudeStep=distance(station,project([35.467435,139.62235]));
+  const west=smooth(.85,1.65,gap/latitudeStep);
+  const stop={304:[35.45395+.0018*west,139.6031-.0046*west],365:[35.474148,139.625318],35:[35.461955,139.626485],72:[35.45666,139.61956]}[id];
   let best;for(const path of originals.get(id)||[])for(const end of [0,path.length-1]){const d=distance(project(path[end]),station);if(!best||d<best.d)best={path,end,d};}
   if(!best)continue;
   const original=best.path,path=(byLine.get(id)||[])[(originals.get(id)||[]).indexOf(original)];let ps=original.map(project),reverse=best.end===0;if(reverse)ps.reverse();
@@ -157,11 +163,36 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
   const hookPoint=project(stop),hook=ps.reduce((a,p,i)=>distance(p,hookPoint)<distance(ps[a],hookPoint)?i:a,0);
   const target=localAt('横浜',southernHubs.横浜.lines.indexOf(id));let curve=[];
   if(id===304){
-   for(let lat=stop[0];lat<=35.466435;lat+=.00005)curve.push(at(ref,lat,-3.5));curve.push(target);
-   // The source station remains an anchor; connect its westward continuation smoothly.
-   const from=hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:1,y:-1};
-   const join=curve[Math.min(30,curve.length-1)],next=curve[Math.min(31,curve.length-1)];
-   curve=[...approach(ps[hook],join,from,{x:next.x-join.x,y:next.y-join.y},1e8),...curve.slice(31)];
+   // SO follows the northwest edge of the *final* JR path, including its
+   // splice onto geographic tracks. Depart westward only after the station.
+   const stationLat=35.453595;
+   const stopRef=at(ref,stationLat,-2.5);
+   const jr=(byLine.get(607)||[]).flatMap(track=>{
+    const region=track.filter(([lat,lng])=>lat>35.450&&lat<35.470&&lng>139.60&&lng<139.63);
+    return region.length>1 ? [region] : [];
+   }).sort((a,b)=>b.length-a.length)[0];
+   if(!jr)continue;
+   const points=jr.map(project);
+   if(jr[0][0]>jr.at(-1)[0])points.reverse();
+   const nearest=target=>points.reduce((best,point,i)=>distance(point,target)<distance(points[best],target)?i:best,0);
+   const first=nearest(stopRef), last=nearest(localAt('横浜',1));
+   if(first>=last)continue;
+   const shared=points.slice(first,last+1).map((point,i)=>{
+    const index=first+i,a=points[Math.max(0,index-2)],b=points[Math.min(points.length-1,index+2)];
+    const length=distance(a,b)||1;
+    return {x:point.x+(b.y-a.y)/length*gap,y:point.y-(b.x-a.x)/length*gap};
+   });
+   const nishi=shared[0],following=shared[1];
+   spans.西横浜={point:nishi};
+   const from=hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:1,y:0};
+   let entrance=shared.length-1;
+   while(entrance>1&&distance(shared[entrance],target)<Math.max(gap*2,latitudeStep*.8))entrance--;
+   const join=shared[entrance], before=shared[entrance-1], terminalGuide=at(jk,35.466235,-3.5);
+   curve=[
+    ...approach(ps[hook],nishi,from,{x:following.x-nishi.x,y:following.y-nishi.y},Infinity).slice(0,-1),
+    ...shared.slice(0,entrance),
+    ...approach(join,target,{x:join.x-before.x,y:join.y-before.y},{x:target.x-terminalGuide.x,y:target.y-terminalGuide.y},Infinity)
+   ];
   }else{
    const latitude=id===365?35.4692:35.4648,bend=at(jk,latitude,3.5),toward=at(jk,latitude+(id===365?-.0002:.0002),3.5);
    const from=id===365?{x:.8,y:1}:hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:bend.x-ps[hook].x,y:bend.y-ps[hook].y};
