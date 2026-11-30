@@ -14,7 +14,7 @@ export function scene(zoom){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
+ const {gap}=mapStroke(5,zoom),paths=layoutJapanDiagram(source.filter(r=>[367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line)),gap,project,unproject);
  const nippori=alignUenoCorridor(paths,gap,project,unproject);
  const shinagawa=alignShinagawa(paths,gap,project,unproject);
  const tokyo=alignTokyoPlatform(paths,gap,project,unproject);
@@ -25,10 +25,10 @@ export function scene(zoom){
 for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
  const {paths,spans,project,gap}=scene(zoom);
  for(const [name,definition]of Object.entries(westernStations)){
-  const span=spans[name],width=definition.slots.at(-1)-definition.slots[0];
+  const span=spans[name],width=Math.max(1,definition.slots.at(-1)-definition.slots[0]);
   assert.ok(Math.abs(span.distance-width*gap)<.0001);
   for(let i=0;i<definition.lines.length;i++){
-   const t=(definition.slots[i]-definition.slots[0])/width;
+   const t=definition.slots[0]===definition.slots.at(-1)?.5:(definition.slots[i]-definition.slots[0])/width;
    const target={x:span.a.x+(span.b.x-span.a.x)*t,y:span.a.y+(span.b.y-span.a.y)*t};
    const error=Math.min(...paths.get(definition.lines[i]).flat().map(point=>{const p=project(point);return Math.hypot(p.x-target.x,p.y-target.y);}));
    assert.ok(error<gap*.025,`${name} line ${definition.lines[i]} misses shared block by ${error}`);
@@ -66,4 +66,12 @@ test('Keio main and New Line have distinct endpoints and stop memberships',()=>{
  assert.ok(named('幡ヶ谷').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
  assert.ok(named('新線新宿').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
  assert.ok(network.edges.some(e=>e.line===48&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('新宿')&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('笹塚')));
+});
+test('JR Sotetsu through geography joins the freight branch and retains JA identity',()=>{
+ const route=network.lines.find(l=>l.name==='JR相鉄線直通');assert.equal(route.code,'JA');assert.equal(route.color,'#14a676');
+ const edges=network.edges.filter(e=>e.line===route.id);
+ const names=new Set(edges.flatMap(e=>[network.stations[e.a].name,network.stations[e.b].name]));
+ for(const name of ['大崎','西大井','武蔵小杉','羽沢横浜国大','西谷'])assert.ok(names.has(name));
+ assert.ok(!names.has('横浜'));
+ const branch=edges.find(e=>network.stations[e.a].name==='武蔵小杉');assert.ok(branch.km>15&&branch.km<20);
 });

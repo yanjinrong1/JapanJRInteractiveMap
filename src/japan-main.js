@@ -1,4 +1,4 @@
-import {alignWesternCorridor,isWesternPlatform} from './japan-western.js';
+import {alignWesternCorridor,isWesternPlatform,westernStationName} from './japan-western.js';
 import {extendJobanThrough} from './japan-joban.js';
 import {alignUenoCorridor} from './japan-ueno.js';
 import {alignShinagawa} from './japan-shinagawa.js';
@@ -173,7 +173,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   if (hubs && !hubs.has(id)) continue;
   const westernName=network.stations[id].name;
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
-  const platformGroups=showingDiagram()&&westernGroup>=0 ? groups.filter((group,index)=>!isWesternPlatform(westernName,group.lines)||index===westernGroup) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
+  const platformGroups=showingDiagram()&&westernGroup>=0 ? groups.filter((group,index)=>!isWesternPlatform(westernName,group.lines)||groups.findIndex(g=>westernStationName(westernName,g.lines)===westernStationName(westernName,group.lines))===index) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
   for (const group of hubs ? platformGroups.slice(0,1) : platformGroups) {
    const {marker,bar}=group;
    const selected = id === start || id === end;
@@ -291,7 +291,7 @@ function drawMap(){
    if(spacing)extendJobanThrough(byLine,spacing,project,unpack,{tokyo:tokyoSpan,shinagawa:shinagawaSpan,ueno:nipporiSpan?.ueno,nippori:nipporiSpan});
    if(spacing)westernSpans=alignWesternCorridor(byLine,spacing,project,unpack,japanDiagram);
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
-   diagramStations=(point,lines)=>isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[stationNamesByPoint.get(point)] ? westernSpans[stationNamesByPoint.get(point)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+   diagramStations=(point,lines)=>isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines);
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
@@ -458,8 +458,8 @@ async function loadNetwork(){
    const groups=stationPlatformGroups(display,network,id);
    return groups.map(group=>{
     stationNamesByPoint.set(group.point,station.name);
-    const label=groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
-    const bind=layer=>layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
+    const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
+    const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
     return {...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
    });
   });

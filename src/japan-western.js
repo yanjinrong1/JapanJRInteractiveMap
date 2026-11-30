@@ -1,5 +1,9 @@
 // One geographic centreline and fixed service lanes, independent of the viewport.
 export const westernStations={
+ 新宿地下:{point:[35.68843,139.69862],lines:[608,380,381],slots:[-5,-4,-3]},
+ 代々木:{point:[35.68378,139.701525],lines:[595,599],slots:[-1.4,-.4]},
+ 大崎:{point:[35.61975,139.727895],lines:[600,609,607,595,384],slots:[-1,-1,0,1,2]},
+ 目黒:{point:[35.632485,139.71566],lines:[367,373,379],slots:[-3,-3,-3]},
  新宿:{point:[35.689985,139.69921],lines:[48,204,595,599,598,600,607],slots:[-4,-3,-2,-1,0,1,2]},
  渋谷:{point:[35.658534,139.699749],lines:[595,600,607],slots:[-1,0,1]},
  池袋:{point:[35.72766,139.71083],lines:[463,595,600,607,295],slots:[-2,-1,0,1,2]}
@@ -46,7 +50,7 @@ function reference(routes){
  cache.set(routes,smooth);return smooth;
 }
 export function westernLane(line,lat){
- const wide=band(35.682,35.6855,35.695,35.702,lat),south=1-step(35.6445,35.6495,lat);
+ const wide=band(35.682,35.6855,35.695,35.702,lat),south=1-step(35.641,35.6455,lat);
  if(line===595)return -1-wide+2*south;
  if(line===600)return wide-south;
  if(line===607)return 1+wide-south;
@@ -106,9 +110,9 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
  for(const [name,station]of Object.entries(westernStations)){
   const index=nearest(spine,project(station.point)),a=at(index,station.slots[0]),b=at(index,station.slots.at(-1));
   if(!station.lines.some(id=>byLine.has(id)))continue;
-  spans[name]={a,b,distance:distance(a,b)};
+  spans[name]=distance(a,b)>0?{a,b,distance:distance(a,b)}:{a:at(index,station.slots[0]-.5),b:at(index,station.slots[0]+.5),distance:gap};
   for(let j=0;j<station.lines.length;j++){
-   const line=station.lines[j];if([595,598,599,600,607].includes(line))continue;
+   const line=station.lines[j];if(['新宿地下','代々木','目黒','大崎'].includes(name))continue;if([595,598,599,600,607,384].includes(line))continue;
    const target=at(index,station.slots[j]);
    for(const path of byLine.get(line)||[]){
     let ps=path.map(project);if(ps.length<2)continue;
@@ -125,15 +129,52 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   }
  }
  applyWesternClearance(byLine,gap,project,unproject,raw);
+ for(const name of ['新宿地下','代々木','目黒','大崎']){
+  const station=westernStations[name],index=nearest(spine,project(station.point));
+  for(let k=0;k<station.lines.length;k++){
+   const line=station.lines[k];
+   const target=at(index,station.slots[k]);
+   for(const path of byLine.get(line)||[]){
+    const points=path.map(project),j=nearest(points,project(station.point)),origin=points[j];
+    const reach=Math.max(gap*7,geographicalReach);
+    if(distance(origin,project(station.point))>reach)continue;
+    for(let i=0;i<points.length;i++){
+     const influence=1-step(0,reach,distance(points[i],origin));
+     path[i]=unproject({x:points[i].x+(target.x-origin.x)*influence,y:points[i].y+(target.y-origin.y)*influence});
+    }
+   }
+  }
+ }
+ // Preserve every shared platform pin after neighboring approach warps.
+ for(const [name,station]of Object.entries(westernStations)){
+  if(!spans[name])continue;
+  const index=nearest(spine,project(station.point));
+  for(let k=0;k<station.lines.length;k++){
+   const target=at(index,station.slots[k]);let best;
+   for(const path of byLine.get(station.lines[k])||[]){
+    const points=path.map(project),j=nearest(points,target),d=distance(points[j],target);
+    if(!best||d<best.d)best={path,j,d};
+   }
+   if(best&&best.d<Math.max(gap*8,geographicalReach)){
+    const origin=project(best.path[best.j]),radius=Math.max(gap,geographicalReach*.15);
+    for(let i=0;i<best.path.length;i++){
+     const p=project(best.path[i]),t=1-step(0,radius,distance(p,origin));
+     best.path[i]=unproject({x:p.x+(target.x-origin.x)*t,y:p.y+(target.y-origin.y)*t});
+    }
+   }
+  }
+ }
  return spans;
 }
-export const isWesternPlatform=(name,lines)=>westernStations[name]?.lines.some(id=>lines.has(id))||false;
+export const westernStationName=(name,lines)=>name==='新線新宿'||name==='新宿'&&[380,381].some(id=>lines.has(id))?'新宿地下':name;
+export const isWesternPlatform=(name,lines)=>westernStations[westernStationName(name,lines)]?.lines.some(id=>lines.has(id))||false;
 
 // Clearance is applied after every other local corridor edit. Otherwise the
 // Shinagawa and Ueno corrections can overwrite the western half of the ring.
 function applyWesternClearance(byLine,gap,project,unproject,reference){
  const interpolate=(points,value,axis)=>{
   const sorted=points.toSorted((a,b)=>a[axis]-b[axis]);
+  if(sorted.length===1)return sorted[0];
   let i=1;while(i<sorted.length-1&&sorted[i][axis]<value)i++;
   const a=sorted[i-1],b=sorted[i],t=Math.max(0,Math.min(1,(value-a[axis])/(b[axis]-a[axis]||1)));
   return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -146,11 +187,18 @@ function applyWesternClearance(byLine,gap,project,unproject,reference){
   for(const path of byLine.get(line)||[])for(let i=0;i<path.length;i++){
    const [lat,lng]=path[i];if(lat<lo||lat>hi||lng>139.73)continue;
    const p=project(path[i]),c=centerAt(lat),t=band(lo,lo+.0008,hi-.0008,hi,lat);
-   const x=slot<0?Math.min(p.x,c.x+slot*gap):Math.max(p.x,c.x+slot*gap);
+   const x=line===289?c.x+slot*gap:slot<0?Math.min(p.x,c.x+slot*gap):Math.max(p.x,c.x+slot*gap);
    path[i]=unproject({x:p.x+(x-p.x)*t,y:p.y});
   }
  };
- clampSide(289,35.695,35.714,4); // Seibu-Shinjuku remains east of JS.
+ // Let JY cross to the right after leaving Ikebukuro, before the northbound split.
+ for(const path of byLine.get(595)||[])for(let i=0;i<path.length;i++){
+  const [lat,lng]=path[i];if(lat<35.730||lat>35.735||lng>139.715)continue;
+  const ja=(byLine.get(600)||[]).flat().filter(p=>Math.abs(p[0]-lat)<.001&&p[1]<139.72);if(!ja.length)continue;
+  const q=project(interpolate(ja,lat,0)),p=project(path[i]),t=band(35.730,35.732,35.7335,35.735,lat);
+  path[i]=unproject({x:p.x+(Math.max(p.x,q.x+gap)-p.x)*t,y:p.y});
+ }
+ clampSide(289,35.695,35.714,2.3); // Seibu-Shinjuku remains east of JS.
  clampSide(204,35.681,35.691,-3); // Odakyu remains west of the JR bundle.
  // North of Ikebukuro, Tobu and Saikyo run alongside each other before diverging.
  const ja=(byLine.get(600)||[]).flat().filter(([lat,lng])=>lat>35.729&&lat<35.745&&lng<139.72);
@@ -180,17 +228,19 @@ function applyWesternClearance(byLine,gap,project,unproject,reference){
   }
  };
  separate(384,607,[35.605,139.715,35.620,139.74],-1);
+ separate(354,601,[35.565,139.64,35.628,139.75],1);
+ separate(609,607,[35.48,139.58,35.619,139.74],-1);
  separate(607,601,[35.54,139.65,35.612,139.74],1);
  // Smooth the clearance entry so a distance threshold cannot create a kink.
- for(const line of [384,607])for(const path of byLine.get(line)||[]){
+ for(const line of [204,289,463,384,607])for(const path of byLine.get(line)||[]){
   const ps=path.map(project),ds=[0];for(let i=1;i<ps.length;i++)ds[i]=ds[i-1]+distance(ps[i-1],ps[i]);
   const radius=Math.max(gap*1.2,Math.abs(project([35.61,139.731]).x-project([35.61,139.730]).x));
   for(let i=1;i<ps.length-1;i++){
-   const lat=path[i][0];if(lat<35.54||lat>35.619)continue;
+   const lat=path[i][0];if(line===384||line===607){if(lat<35.54||lat>35.619)continue;}else if(lat<35.68||lat>35.75)continue;
    let x=0,y=0,sum=0;
    for(let j=i;j>=0&&ds[i]-ds[j]<radius*2;j--){const w=Math.exp(-.5*((ds[i]-ds[j])/radius)**2);x+=ps[j].x*w;y+=ps[j].y*w;sum+=w;}
    for(let j=i+1;j<ps.length&&ds[j]-ds[i]<radius*2;j++){const w=Math.exp(-.5*((ds[j]-ds[i])/radius)**2);x+=ps[j].x*w;y+=ps[j].y*w;sum+=w;}
-   const fade=band(35.54,35.542,35.617,35.619,lat);path[i]=unproject(lerp(ps[i],{x:x/sum,y:y/sum},fade));
+   const fade=line===384||line===607?band(35.54,35.542,35.617,35.619,lat):band(35.68,35.682,35.748,35.75,lat);path[i]=unproject(lerp(ps[i],{x:x/sum,y:y/sum},fade));
   }
  }
  // Chuo rapid stays south of the local line until the crossing south of Yotsuya.
@@ -201,6 +251,15 @@ function applyWesternClearance(byLine,gap,project,unproject,reference){
   const side=1-2*step(139.727,139.730,lng),fade=band(139.703,139.706,139.731,139.733,lng);
   path[i]=unproject({x:p.x,y:p.y+(q.y+side*gap-p.y)*fade});
  }
+ // Legal-line backing geometry must not masquerade as another passenger service.
+ for(const line of [433])if(byLine.has(line))byLine.set(line,byLine.get(line).flatMap(path=>{
+  const runs=[];let run=[];
+  for(const p of path){
+   const hidden=p[0]>35.475&&p[0]<35.625&&p[1]>139.575&&p[1]<139.735;
+   if(hidden){if(run.length>1)runs.push(run);run=[];}else run.push(p);
+  }
+  if(run.length>1)runs.push(run);return runs;
+ }));
  if(byLine.has(429))byLine.set(429,byLine.get(429).flatMap(path=>{
   const chunks=[];let run=[];
   for(const p of path){if(p[0]>35.679&&p[0]<35.687&&p[1]>139.697&&p[1]<139.706){if(run.length>1)chunks.push(run);run=[];}else run.push(p);}

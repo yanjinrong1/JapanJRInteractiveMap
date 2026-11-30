@@ -6826,6 +6826,18 @@
       "color": "#e7007e",
       "diagramColor": "#e7007e",
       "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+    },
+    {
+      "id": 609,
+      "name": "JR相鉄線直通",
+      "operator": "東日本旅客鉄道",
+      "category": "2",
+      "service": true,
+      "code": "JA",
+      "color": "#14a676",
+      "symbol": "square",
+      "diagramColor": "#14a676",
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
     }
   ]
 }
