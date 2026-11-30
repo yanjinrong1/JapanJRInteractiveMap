@@ -1,5 +1,6 @@
-const anchoredLabels=new Map();
+const anchoredLabels=new WeakMap();
 import {routeIdentity} from './japan-route-identity.js';
+import {routeIcon} from './japan-route-icons.js';
 import {routePriority} from './japan-map-scale.js';
 
 // Keep the search in screen space so label density stays consistent across latitudes.
@@ -89,31 +90,19 @@ function routeCandidates(paths, map, size, width, tolerance) {
  return choices.sort((a,b) => a.score - b.score);
 }
 
-function labelContent(name, identity, color, showBadge, angle, width) {
+function labelContent(name, iconUrl, angle, width) {
  const el = document.createElement('span');
  el.className = 'jp-route-label-content';
  el.style.width = width + 'px';
  el.style.transform = 'translate(-50%, -50%) rotate(' + angle + 'rad)';
- el.style.setProperty('--route-color', color);
- if (showBadge) {
-  const badge = document.createElement('b');
-  badge.className = 'jp-route-badge jp-route-' + identity.symbol;
-  badge.setAttribute('aria-hidden', 'true');
-  if (identity.code) badge.textContent = identity.code;
-  if (identity.iconUrl) {
-   const image = document.createElement('img');
-   image.alt = '';
-   image.height = 20;
-   image.width = Math.round(20 * (identity.iconAspect || 1));
-   image.addEventListener('error', () => {
-    if (!identity.code) {badge.remove();return;}
-    image.remove();
-    badge.classList.remove('jp-route-image');
-   }, {once:true});
-   image.src = identity.iconUrl;
-   badge.classList.add('jp-route-image');
-   badge.append(image);
-  }
+ if (iconUrl) {
+  const badge=document.createElement('img');
+  badge.className='jp-route-badge';
+  badge.alt='';
+  badge.width=20;
+  badge.height=20;
+  badge.addEventListener('error',()=>badge.remove(),{once:true});
+  badge.src=iconUrl;
   el.append(badge);
  }
  const title=document.createElement('span');
@@ -122,7 +111,7 @@ function labelContent(name, identity, color, showBadge, angle, width) {
  return el;
 }
 
-export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupied = [], color}) {
+export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupied = []}) {
  layer.clearLayers();
  if (!byLine?.size) return occupied;
  const size = map.getSize(), bounds = map.getBounds();
@@ -136,19 +125,20 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
  const padding = detailed ? 5 : 12;
  const ordered = [...byLine.keys()].sort((a,b) => routePriority(lines[b]) - routePriority(lines[a]) || a - b);
  for (const id of ordered) {
-  const identity = routeIdentity(lines[id]), name = identity.name || lines[id].name;
-  const showBadge = detailed && Boolean(identity.code || identity.iconUrl);
+  const line=lines[id], identity=routeIdentity(line), name=identity.name;
+  const showBadge=detailed&&identity.iconUrl;
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
-  const width = nameWidth + (showBadge ? Math.max(20 * (identity.iconAspect || 1), (identity.code || '').length * 8 + 6) + 4 : 0) + 4;
-  const cacheKey=zoom+':'+id;
-  const stored=anchoredLabels.get(cacheKey)||[];
+  const width=nameWidth+(showBadge?24:0)+4;
+  if(!anchoredLabels.has(line))anchoredLabels.set(line,new Map());
+  const cached=anchoredLabels.get(line);
+  const stored=cached.get(zoom)??[];
   const visible=stored.filter(item=>{
    const p=map.latLngToContainerPoint(item.anchor);
    return !occupied.some(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]) && p.x>-width&&p.y>-width&&p.x<size.x+width&&p.y<size.y+width;
   });
   for(const item of visible){
    const p=map.latLngToContainerPoint(item.anchor);
-   L.marker(item.anchor,{icon:L.divIcon({className:'jp-route-label',html:item.html.cloneNode(true),iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(layer);
+   L.marker(item.anchor,{icon:L.divIcon({className:'jp-route-label',html:item.html,iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(layer);
    taken.push([p.x-width/2-18,p.y-width/2-18,p.x+width/2+18,p.y+width/2+18]);
   }
   const anchors=visible.map(item=>map.latLngToContainerPoint(item.anchor));
@@ -166,8 +156,10 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
     if (!saved && (box[0] < 3 || box[1] < 3 || box[2] > size.x-3 || box[3] > size.y-3 ||
         taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]))) continue;
     
-    const localIdentity=lines[id].name==='上野東京ライン'?{...identity,code:map.containerPointToLatLng([cx,cy]).lat<35.6812?'JT':'JU'}:identity;
-    const html = labelContent(name, localIdentity, color?.(lines[id]) || identity.color, showBadge, angle, width);
+    const anchor=map.containerPointToLatLng([cx,cy]);
+    const iconUrl=showBadge&&line.operator==='東日本旅客鉄道'&&name==='上野東京ライン'&&anchor.lat<35.6812
+     ?routeIcon(line.operator,'東海道線')?.iconUrl:showBadge;
+    const html=labelContent(name,iconUrl,angle,width);
     const title=html.lastElementChild;
     const nearby=byLine.get(id).map(path=>projectedPath(path,map,tolerance)).filter(path=>path.length>1);
     let closest,nearest=Infinity;
@@ -183,7 +175,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
      const letters=Array.from(name),advance=nameWidth/letters.length;
      title.textContent='';
      title.style.cssText='position:absolute;left:0;top:0;width:'+width+'px;height:20px';
-     const badge=html.querySelector('b');
+     const badge=html.querySelector('.jp-route-badge');
      if(badge){
       const d=Math.max(0,Math.min(path.at(-1).length,distance+(-width/2+12)*reverse));
       const p=atDistance(path,d),a=atDistance(path,Math.max(0,d-3)),b=atDistance(path,Math.min(path.at(-1).length,d+3));
@@ -209,10 +201,10 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
      });
     }
     anchors.push({x:cx,y:cy});
-    stored.push({anchor:map.containerPointToLatLng([cx,cy]),html:html.cloneNode(true)});
-    anchoredLabels.set(cacheKey,stored.slice(-160));
+    stored.push({anchor,html});
+    cached.set(zoom,stored.slice(-160));
     const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
-    L.marker(map.containerPointToLatLng([cx,cy]), {icon, interactive:false, keyboard:false}).addTo(layer);
+    L.marker(anchor,{icon,interactive:false,keyboard:false}).addTo(layer);
     taken.push([box[0]-100,box[1]-100,box[2]+100,box[3]+100]);
     placed = true;
     break;

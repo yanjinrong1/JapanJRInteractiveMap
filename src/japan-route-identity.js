@@ -1,3 +1,5 @@
+import {routeIcon} from './japan-route-icons.js';
+
 // Operator and line together identify a service: several cities operate a 南北線.
 // RGB values and route symbols follow the operators' Adjacent stations modules.
 // https://en.wikipedia.org/wiki/Category:Japan_rail_succession_modules
@@ -288,7 +290,7 @@ export function routeIdentity(line) {
   if (line.operator === '横浜市') name = yokohamaNames[line.name] || name;
   if (line.operator === '首都圏新都市鉄道' && name === '常磐新線') name = 'つくばエクスプレス';
   const known = catalog.get(line.operator)?.get(name);
-  if (known) return known;
   const code = line.code || '';
-  return { name, code, color: line.color || null, symbol: code ? 'square' : 'rail' };
+  const base=known??{name,code,color:line.color||null,symbol:code?'square':'rail'};
+  return {...base,...routeIcon(line.operator,name)};
 }

@@ -1,0 +1,408 @@
+{
+  "category": "https://en.wikipedia.org/wiki/Category:Japan_rail_succession_modules",
+  "modules": {
+    "AbukumaExpress": [],
+    "Ainokaze Toyama Railway": [],
+    "Aizu": [],
+    "Yagan Railway": [],
+    "Akita": [],
+    "Jomo Electric Railway": [],
+    "Alpico": [],
+    "Aoimori": [],
+    "Chiba": [
+      "Number prefix Chiba monorail.svg"
+    ],
+    "Chichibu": [],
+    "Choshi": [
+      "Number prefix Choshi.svg"
+    ],
+    "Echigo": [],
+    "Eizan Railway": [
+      "Eizan Line icon.svg",
+      "Kurama Line icon.svg"
+    ],
+    "Enoshima": [
+      "Number prefix Enoden.svg"
+    ],
+    "Fuji Kyuko": [],
+    "Fukuoka City Subway": [
+      "Subway FukuokaHakozaki.svg",
+      "Subway FukuokaKuko.svg",
+      "Subway FukuokaNanakuma.svg"
+    ],
+    "Fukushima Transportation": [],
+    "Hakone Ropeway": [
+      "Odakyu Hakone StaNo.svg"
+    ],
+    "Hakone Tozan Railway": [
+      "Odakyu Hakone StaNo.svg"
+    ],
+    "Hankyu": [
+      "Number prefix Hankyu Kyōto line.svg",
+      "Number prefix Hankyu Kōbe line.svg",
+      "Number prefix Hankyu Takarazuka line.svg",
+      "Number prefix Hanshin line.svg"
+    ],
+    "Hanshin": [
+      "Number prefix Hanshin line.svg"
+    ],
+    "Hapi-Line Fukui": [],
+    "Heisei Chikuhō Railway": [],
+    "Hiroden": [],
+    "Hiroshima Rapid Transit": [
+      "Astram Logo.svg"
+    ],
+    "Hitachinaka Seaside Railway": [],
+    "Hokuhoku": [],
+    "Hokuriku Railroad": [],
+    "Hokuso": [
+      "Number prefix Hokusō.svg"
+    ],
+    "Ichibata": [],
+    "IR Ishikawa Railway": [],
+    "Isumi": [],
+    "Iwate Galaxy": [
+      "Igrail.svg"
+    ],
+    "Iyotetsu": [],
+    "Izuhakone": [
+      "Number prefix Daiyuzan.svg",
+      "Number prefix Sunzu.svg"
+    ],
+    "Izukyu": [
+      "Number prefix Izukyu.svg"
+    ],
+    "JNR": [],
+    "Joshin": [],
+    "JR Central": [
+      "JR Central Chuo Line.svg",
+      "JR Central Gotemba Line.svg",
+      "JR Central Iida Line.svg",
+      "JR Central Kansai Line.svg",
+      "JR Central Minobu Line.svg",
+      "JR Central Taita Line.svg",
+      "JR Central Takayama Line.svg",
+      "JR Central Taketoyo Line.svg",
+      "JR Central Tokaido Line.svg",
+      "Shinkansen jrc.svg"
+    ],
+    "JR East": [
+      "JR CO line symbol.svg",
+      "JR JA line symbol.svg",
+      "JR JB line symbol.svg",
+      "JR JC line symbol.svg",
+      "JR JE line symbol.svg",
+      "JR JH line symbol.svg",
+      "JR JI line symbol.svg",
+      "JR JJ line symbol.svg",
+      "JR JK line symbol.svg",
+      "JR JL line symbol.svg",
+      "JR JM line symbol.svg",
+      "JR JN line symbol.svg",
+      "JR JO line symbol.svg",
+      "JR JS line symbol.svg",
+      "JR JT line symbol.svg",
+      "JR JU line symbol.svg",
+      "JR JY line symbol.svg",
+      "JR SE line symbol.svg",
+      "JR SN line symbol.svg",
+      "Shinkansen jre.svg",
+      "Sotetsu line symbol.svg"
+    ],
+    "JR Group": [],
+    "JR Hokkaido": [
+      "Shinkansen jrh.svg"
+    ],
+    "JR Kyushu": [
+      "JRK number JA.svg",
+      "JRK number JC.svg",
+      "JRK number JD.svg",
+      "JRK number JE.svg",
+      "JRK number JF.svg",
+      "JRK number JG.svg",
+      "JRK number JH.svg",
+      "JRK number JI.svg",
+      "JRK number JJ.svg",
+      "JRK number JK.svg",
+      "Shinkansen jrk.svg"
+    ],
+    "JR Shikoku": [],
+    "JR West": [
+      "JRW hiro-B.svg",
+      "JRW hiro-G.svg",
+      "JRW hiro-P.svg",
+      "JRW hiro-R.svg",
+      "JRW hiro-Y.svg",
+      "JRW kinki-A.svg",
+      "JRW kinki-B.svg",
+      "JRW kinki-C.svg",
+      "JRW kinki-D.svg",
+      "JRW kinki-E.svg",
+      "JRW kinki-F.svg",
+      "JRW kinki-G.svg",
+      "JRW kinki-H.svg",
+      "JRW kinki-I.svg",
+      "JRW kinki-J.svg",
+      "JRW kinki-K.svg",
+      "JRW kinki-L.svg",
+      "JRW kinki-O.svg",
+      "JRW kinki-P.svg",
+      "JRW kinki-R.svg",
+      "JRW kinki-S.svg",
+      "JRW kinki-T.svg",
+      "JRW kinki-U.svg",
+      "JRW kinki-V.svg",
+      "JRW kinki-W.svg",
+      "JRW oka-L.svg",
+      "JRW oka-M.svg",
+      "JRW oka-S.svg",
+      "JRW oka-U.svg",
+      "JRW oka-W.svg",
+      "JRW oka-X.svg",
+      "JRW oka-Z.svg",
+      "JRW san-A.svg",
+      "JRW san-B.svg",
+      "JRW san-C.svg",
+      "JRW san-D.svg",
+      "JRW san-E.svg",
+      "JRW san-V.svg",
+      "Shinkansen jrw.svg"
+    ],
+    "Kanto": [],
+    "Kashima Rinkai Railway": [
+      "OKL Symbol.svg"
+    ],
+    "Keihan": [
+      "Keihan Ishiyama-Sakamoto line symbol.svg",
+      "Keihan Keishin line symbol.svg",
+      "Number prefix Keihan lines.svg"
+    ],
+    "Keikyu": [
+      "Keikyu logo small.svg",
+      "Number prefix Keikyū.svg"
+    ],
+    "Keio": [
+      "Number prefix Keio-Inokashira-line.svg",
+      "Number prefix Keio-line.svg"
+    ],
+    "Keisei": [
+      "Number prefix Keisei.svg",
+      "Number prefix SkyAccess.svg"
+    ],
+    "Keisei Electric Railway": [
+      "Number prefix Keisei.svg",
+      "Number prefix SkyAccess.svg"
+    ],
+    "Kintetsu": [
+      "KT number-A.svg",
+      "KT number-B.svg",
+      "KT number-C.svg",
+      "KT number-D.svg",
+      "KT number-E.svg",
+      "KT number-F.svg",
+      "KT number-G.svg",
+      "KT number-H.svg",
+      "KT number-I.svg",
+      "KT number-J.svg",
+      "KT number-K.svg",
+      "KT number-L.svg",
+      "KT number-M.svg",
+      "KT number-N.svg",
+      "KT number-O.svg",
+      "KT number-P.svg",
+      "KT number-Y.svg",
+      "KT number-Z.svg"
+    ],
+    "Kitakyu": [],
+    "Kitakyushu Monorail": [],
+    "Kobe Electric Railway": [],
+    "Kobe Municipal Subway": [
+      "Subway KobeKaigan.svg",
+      "Subway KobeSeishin.svg"
+    ],
+    "Kominato": [],
+    "Konan": [],
+    "Kotoden": [],
+    "Kumaden": [],
+    "Kyoto Municipal Subway": [
+      "Subway KyotoKarasuma.svg",
+      "Subway KyotoTozai.svg"
+    ],
+    "Meitetsu": [],
+    "Minamiaso Railway": [],
+    "Mooka": [],
+    "Nagano": [],
+    "Nagoya Municipal Subway": [
+      "Nagoya Subway Logo V2 (%1 Line).svg"
+    ],
+    "Nankai": [
+      "Nankai airport line symbol.svg",
+      "Nankai koya line symbol.svg",
+      "Nankai mainline symbol.svg",
+      "Nankai semboku line symbol.svg"
+    ],
+    "New Shuttle": [
+      "New Shuttle Line symbol.svg"
+    ],
+    "Nishitetsu": [],
+    "Noseden": [
+      "Number prefix Nose Railway line.svg"
+    ],
+    "Noto": [],
+    "Odakyu": [
+      "Odakyu Hakone StaNo.svg",
+      "Odakyu enoshima.svg",
+      "Odakyu odawara.svg",
+      "Odakyu tama.svg"
+    ],
+    "Oigawa": [],
+    "Okinawa Urban Monorail": [],
+    "Osaka Metro": [
+      "Osaka Metro Chuo line symbol.svg",
+      "Osaka Metro Imazatosuji line symbol.svg",
+      "Osaka Metro Midosuji line symbol.svg",
+      "Osaka Metro Nagahori Tsurumi-ryokuchi line symbol.svg",
+      "Osaka Metro Nanko Port Town line symbol.svg",
+      "Osaka Metro Sakaisuji line symbol.svg",
+      "Osaka Metro Sennichimae line symbol.svg",
+      "Osaka Metro Tanimachi line symbol.svg",
+      "Osaka Metro Yotsubashi line symbol.svg"
+    ],
+    "Rinkai": [
+      "Rinkai Line symbol.svg"
+    ],
+    "South Hokkaido Railway": [
+      "Donan Isaribi Logomark.svg"
+    ],
+    "Ryutetsu": [
+      "流鉄流山線ナンバリング.png"
+    ],
+    "Saitama": [
+      "Saitama Stadium Line symbol.svg"
+    ],
+    "Sangi": [
+      "SG number-H.svg",
+      "SG number-S.svg"
+    ],
+    "Sanriku": [],
+    "Sanyo": [
+      "Number prefix Hanshin line.svg",
+      "Number prefix San-yo Railway line.svg"
+    ],
+    "Sapporo Municipal Subway": [
+      "Subway Sapporo%1.svg",
+      "Subway SapporoToho.svg",
+      "Subway SapporoTozai.svg"
+    ],
+    "Seaside": [],
+    "Seibu": [
+      "F Line logo.svg",
+      "Haijima Liner logo.svg",
+      "S-TRAIN Logo notext.svg",
+      "SeibuIkebukuro.svg",
+      "SeibuKokubunji.svg",
+      "SeibuShinjuku.svg",
+      "SeibuTamagawa.svg",
+      "SeibuTamako.svg",
+      "SeibuYamaguchi.svg"
+    ],
+    "Seibu Railway": [
+      "F Line logo.svg",
+      "Haijima Liner logo.svg",
+      "S-TRAIN Logo notext.svg",
+      "SeibuIkebukuro.svg",
+      "SeibuKokubunji.svg",
+      "SeibuShinjuku.svg",
+      "SeibuTamagawa.svg",
+      "SeibuTamako.svg",
+      "SeibuYamaguchi.svg"
+    ],
+    "Sendai Airport Transit": [
+      "Sendai Airport Transit Logo.svg"
+    ],
+    "Sendai Subway": [],
+    "Shibayama": [
+      "Number prefix Shibayama.svg"
+    ],
+    "Shimabara Railway": [],
+    "Shin-Keisei": [],
+    "Shinano": [],
+    "Shizutetsu": [],
+    "Shonan": [],
+    "Sotetsu": [
+      "Sotetsu line symbol.svg"
+    ],
+    "Tama": [
+      "Tama Monorail Line symbol.svg"
+    ],
+    "Tobu": [
+      "F Line logo.svg",
+      "TJ Liner logo.svg",
+      "Tobu Isesaki Line (TI) symbol.svg",
+      "Tobu Nikko Line (TN) symbol.svg",
+      "Tobu Noda Line (TD) symbol.svg",
+      "Tobu Skytree Line (TS) symbol.svg",
+      "Tobu Tojo Line (TJ) symbol.svg"
+    ],
+    "Toei": [
+      "Nippori-Toneri Liner symbol.svg",
+      "Tokyo Sakura Tram symbol.svg"
+    ],
+    "Toei Subway": [
+      "Toei %1 line symbol.svg"
+    ],
+    "Tokyo Metro": [
+      "F Line logo.svg",
+      "Logo of Tokyo Metro Chiyoda Line.svg",
+      "Logo of Tokyo Metro Fukutoshin Line.svg",
+      "Logo of Tokyo Metro Ginza Line.svg",
+      "Logo of Tokyo Metro Hanzōmon Line.svg",
+      "Logo of Tokyo Metro Hibiya Line.svg",
+      "Logo of Tokyo Metro Marunouchi Line.svg",
+      "Logo of Tokyo Metro Marunouchi branch Line.svg",
+      "Logo of Tokyo Metro Namboku Line.svg",
+      "Logo of Tokyo Metro Tōzai Line.svg",
+      "Logo of Tokyo Metro Yūrakuchō Line.svg",
+      "S-TRAIN Logo notext.svg"
+    ],
+    "Tokyo Monorail": [
+      "Tokyo Monorail Line symbol.svg"
+    ],
+    "Tokyu": [
+      "F Line logo.svg",
+      "S-TRAIN Logo notext.svg",
+      "Tokyu DT line symbol.svg",
+      "Tokyu IK line symbol.svg",
+      "Tokyu KD line symbol.svg",
+      "Tokyu MG line symbol.svg",
+      "Tokyu OM line symbol.svg",
+      "Tokyu SG line symbol.svg",
+      "Tokyu SH line symbol.svg",
+      "Tokyu TM line symbol.svg",
+      "Tokyu TY line symbol.svg"
+    ],
+    "Tōyō Rapid Railway Line": [
+      "Number prefix Toyo-Rapid.svg"
+    ],
+    "Tsukuba Express": [
+      "Tsukuba Express symbol.svg"
+    ],
+    "Tsutetsu": [],
+    "Ueda Electric Railway": [],
+    "Utsunomiya Light Rail": [],
+    "Watarase Keikoku Railway": [],
+    "Yamagata Railway": [],
+    "Yamaman": [],
+    "Yokohama Minatomirai Railway": [
+      "F Line logo.svg",
+      "Number prefix Minatomirai.svg",
+      "S-TRAIN Logo notext.svg"
+    ],
+    "Yokohama Municipal Subway": [
+      "Yokohama Municipal Subway Blue Line symbol.svg",
+      "Yokohama Municipal Subway Green Line symbol.svg"
+    ],
+    "Yuri Kōgen Railway": [],
+    "Yurikamome": []
+  }
+}

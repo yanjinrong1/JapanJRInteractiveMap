@@ -1,5 +1,5 @@
 {
-  "note": "Passenger line identities and schematic display colors. Routes without an identified line code use a generic rail symbol.",
+  "note": "Passenger line identities and schematic display colors. The map uses line-specific icon files where identified and text labels otherwise.",
   "sources": {
     "east": "https://www.jreast.co.jp/map/",
     "west": "https://www.jr-odekake.net/route/",
@@ -26,7 +26,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Igrail.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Igrail.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Iwate_Galaxy"
     },
     {
       "id": 2,
@@ -191,7 +194,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/08/Number_prefix_Izukyu.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Izukyu.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Izukyu"
     },
     {
       "id": 17,
@@ -213,7 +219,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Number_prefix_Sunzu.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Sunzu.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Izuhakone"
     },
     {
       "id": 19,
@@ -224,7 +233,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Number_prefix_Daiyuzan.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Daiyuzan.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Izuhakone"
     },
     {
       "id": 20,
@@ -367,7 +379,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#b26961",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Kurama_Line_icon.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Kurama_Line_icon.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Eizan_Railway"
     },
     {
       "id": 33,
@@ -378,7 +393,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/Eizan_Line_icon.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Eizan_Line_icon.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Eizan_Railway"
     },
     {
       "id": 34,
@@ -400,7 +418,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Number_prefix_Minatomirai.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Minatomirai.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Minatomirai_Railway"
     },
     {
       "id": 36,
@@ -411,7 +432,10 @@
       "symbol": "ring",
       "color": "#2f56a5",
       "diagramColor": "#2f56a5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Yokohama_Municipal_Subway_Blue_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Subway_Blue_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 37,
@@ -422,7 +446,10 @@
       "symbol": "ring",
       "color": "#2f56a5",
       "diagramColor": "#2f56a5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Yokohama_Municipal_Subway_Blue_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Subway_Blue_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 38,
@@ -532,7 +559,10 @@
       "symbol": "square",
       "color": "#1a417b",
       "diagramColor": "#1a417b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Number_prefix_Keio-Inokashira-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-Inokashira-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 48,
@@ -543,7 +573,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 49,
@@ -554,7 +587,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 50,
@@ -565,7 +601,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 51,
@@ -576,7 +615,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 52,
@@ -587,7 +629,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 53,
@@ -598,7 +643,10 @@
       "symbol": "square",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 54,
@@ -609,7 +657,10 @@
       "symbol": "square",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 55,
@@ -620,7 +671,10 @@
       "symbol": "square",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 56,
@@ -631,7 +685,10 @@
       "symbol": "square",
       "color": "#aace24",
       "diagramColor": "#aace24",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Keihan_Keishin_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Keihan_Keishin_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 57,
@@ -642,7 +699,10 @@
       "symbol": "square",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 58,
@@ -653,7 +713,10 @@
       "symbol": "rail",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 59,
@@ -664,7 +727,10 @@
       "symbol": "square",
       "color": "#70c8e0",
       "diagramColor": "#70c8e0",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Keihan_Ishiyama-Sakamoto_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Keihan_Ishiyama-Sakamoto_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 60,
@@ -675,7 +741,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 61,
@@ -686,7 +755,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 62,
@@ -697,7 +769,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 63,
@@ -708,7 +783,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 64,
@@ -719,7 +797,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 65,
@@ -730,7 +811,10 @@
       "symbol": "square",
       "color": "#011a68",
       "diagramColor": "#011a68",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Number_prefix_Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 66,
@@ -741,7 +825,10 @@
       "symbol": "ring",
       "color": "#3cb371",
       "diagramColor": "#3cb371",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Subway_KyotoKarasuma.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KyotoKarasuma.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
     },
     {
       "id": 67,
@@ -752,7 +839,10 @@
       "symbol": "ring",
       "color": "#ff4500",
       "diagramColor": "#ff4500",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Subway_KyotoTozai.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KyotoTozai.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kyoto_Municipal_Subway"
     },
     {
       "id": 68,
@@ -763,7 +853,10 @@
       "symbol": "square",
       "color": "#00bfff",
       "diagramColor": "#00bfff",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Number_prefix_Keiky%C5%AB.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keiky%C5%AB.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 69,
@@ -774,7 +867,10 @@
       "symbol": "square",
       "color": "#00bfff",
       "diagramColor": "#00bfff",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Number_prefix_Keiky%C5%AB.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keiky%C5%AB.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 70,
@@ -785,7 +881,10 @@
       "symbol": "square",
       "color": "#00bfff",
       "diagramColor": "#00bfff",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Number_prefix_Keiky%C5%AB.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keiky%C5%AB.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 71,
@@ -796,7 +895,10 @@
       "symbol": "square",
       "color": "#00bfff",
       "diagramColor": "#00bfff",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Number_prefix_Keiky%C5%AB.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keiky%C5%AB.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 72,
@@ -807,7 +909,10 @@
       "symbol": "square",
       "color": "#00bfff",
       "diagramColor": "#00bfff",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Number_prefix_Keiky%C5%AB.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keiky%C5%AB.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keikyu"
     },
     {
       "id": 73,
@@ -862,7 +967,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/KT_number-B.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-B.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 78,
@@ -873,7 +981,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/KT_number-F.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-F.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 79,
@@ -884,7 +995,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/KT_number-B.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-B.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 80,
@@ -895,7 +1009,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/KT_number-P.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-P.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 81,
@@ -906,7 +1023,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/KT_number-M.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-M.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 82,
@@ -917,7 +1037,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#b26961",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/KT_number-M.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-M.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 83,
@@ -928,7 +1051,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/KT_number-J.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-J.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 84,
@@ -939,7 +1065,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/KT_number-Y.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-Y.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 85,
@@ -950,7 +1079,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/89/KT_number-G.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-G.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 86,
@@ -961,7 +1093,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/KT_number-Z.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-Z.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 87,
@@ -972,7 +1107,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/KT_number-D.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-D.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 88,
@@ -983,7 +1121,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/KT_number-O.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-O.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 89,
@@ -994,7 +1135,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/KT_number-M.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-M.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 90,
@@ -1005,7 +1149,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/KT_number-H.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-H.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 91,
@@ -1016,7 +1163,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/KT_number-I.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-I.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 92,
@@ -1027,7 +1177,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/KT_number-K.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-K.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 93,
@@ -1038,7 +1191,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/KT_number-N.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-N.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 94,
@@ -1049,7 +1205,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/KT_number-A.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-A.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 95,
@@ -1071,7 +1230,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/KT_number-F.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-F.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 97,
@@ -1082,7 +1244,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/26/KT_number-A.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-A.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 98,
@@ -1093,7 +1258,10 @@
       "symbol": "square",
       "color": "#1f64b1",
       "diagramColor": "#1f64b1",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Number_prefix_Hanshin_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hanshin_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 99,
@@ -1115,7 +1283,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/27/KT_number-E.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-E.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 101,
@@ -1126,7 +1297,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/KT_number-L.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-L.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 102,
@@ -1203,7 +1377,10 @@
       "symbol": "rail",
       "color": "#e50012",
       "diagramColor": "#e50012",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Shinkansen_jrk.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrk.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 109,
@@ -1214,7 +1391,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9d/JRK_number_JJ.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JJ.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 110,
@@ -1225,7 +1405,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/JRK_number_JD.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JD.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 111,
@@ -1291,7 +1474,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/JRK_number_JC.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JC.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 117,
@@ -1313,7 +1499,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/62/JRK_number_JK.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JK.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 119,
@@ -1335,7 +1524,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/JRK_number_JH.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JH.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 121,
@@ -1357,7 +1549,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/da/JRK_number_JI.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRK_number_JI.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 123,
@@ -1500,7 +1695,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Astram_Logo.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Astram_Logo.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hiroshima_Rapid_Transit"
     },
     {
       "id": 136,
@@ -1610,7 +1808,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Number_prefix_Enoden.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Enoden.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Enoshima"
     },
     {
       "id": 146,
@@ -1687,7 +1888,10 @@
       "symbol": "square",
       "color": "#007ac2",
       "diagramColor": "#007ac2",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 153,
@@ -1698,7 +1902,10 @@
       "symbol": "square",
       "color": "#34b580",
       "diagramColor": "#34b580",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/81/Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 154,
@@ -1709,7 +1916,10 @@
       "symbol": "square",
       "color": "#007ac2",
       "diagramColor": "#007ac2",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 155,
@@ -1720,7 +1930,10 @@
       "symbol": "square",
       "color": "#007ac2",
       "diagramColor": "#007ac2",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 156,
@@ -1731,7 +1944,10 @@
       "symbol": "square",
       "color": "#1f64b1",
       "diagramColor": "#1f64b1",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Number_prefix_Hanshin_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hanshin_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 157,
@@ -1742,7 +1958,10 @@
       "symbol": "square",
       "color": "#007ac2",
       "diagramColor": "#007ac2",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_K%C5%8Dbe_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 158,
@@ -1753,7 +1972,10 @@
       "symbol": "square",
       "color": "#34b580",
       "diagramColor": "#34b580",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/81/Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 159,
@@ -1764,7 +1986,10 @@
       "symbol": "square",
       "color": "#f1662b",
       "diagramColor": "#f1662b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Number_prefix_Hankyu_Takarazuka_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_Takarazuka_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 160,
@@ -1775,7 +2000,10 @@
       "symbol": "square",
       "color": "#f1662b",
       "diagramColor": "#f1662b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Number_prefix_Hankyu_Takarazuka_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_Takarazuka_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 161,
@@ -1786,7 +2014,10 @@
       "symbol": "square",
       "color": "#34b580",
       "diagramColor": "#34b580",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/81/Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hankyu_Ky%C5%8Dto_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hankyu"
     },
     {
       "id": 162,
@@ -1819,7 +2050,10 @@
       "symbol": "square",
       "color": "#1f64b1",
       "diagramColor": "#1f64b1",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Number_prefix_Hanshin_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hanshin_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 165,
@@ -1830,7 +2064,10 @@
       "symbol": "square",
       "color": "#1f64b1",
       "diagramColor": "#1f64b1",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Number_prefix_Hanshin_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hanshin_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 166,
@@ -1841,7 +2078,10 @@
       "symbol": "square",
       "color": "#1f64b1",
       "diagramColor": "#1f64b1",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Number_prefix_Hanshin_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hanshin_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hanshin"
     },
     {
       "id": 167,
@@ -1852,7 +2092,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/Saitama_Stadium_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Saitama_Stadium_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Saitama"
     },
     {
       "id": 168,
@@ -1863,7 +2106,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c7/New_Shuttle_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:New_Shuttle_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/New_Shuttle"
     },
     {
       "id": 169,
@@ -1907,7 +2153,10 @@
       "symbol": "ring",
       "color": "#ff9100",
       "diagramColor": "#ff9100",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/88/Subway_SapporoTozai.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_SapporoTozai.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 173,
@@ -1918,7 +2167,10 @@
       "symbol": "ring",
       "color": "#0077dd",
       "diagramColor": "#0077dd",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Subway_SapporoToho.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_SapporoToho.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 174,
@@ -1929,7 +2181,10 @@
       "symbol": "ring",
       "color": "#00947f",
       "diagramColor": "#00947f",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/54/Subway_SapporoNamboku.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_SapporoNamboku.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sapporo_Municipal_Subway"
     },
     {
       "id": 175,
@@ -1951,7 +2206,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/08/SG_number-S.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SG_number-S.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sangi"
     },
     {
       "id": 177,
@@ -1962,7 +2220,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/SG_number-H.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SG_number-H.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sangi"
     },
     {
       "id": 178,
@@ -2017,7 +2278,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/85/Number_prefix_San-yo_Railway_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_San-yo_Railway_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sanyo"
     },
     {
       "id": 183,
@@ -2028,7 +2292,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/85/Number_prefix_San-yo_Railway_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_San-yo_Railway_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sanyo"
     },
     {
       "id": 184,
@@ -2193,7 +2460,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/OKL_Symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:OKL_Symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kashima_Rinkai_Railway"
     },
     {
       "id": 199,
@@ -2204,7 +2474,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Number_prefix_Shibayama.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Shibayama.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Shibayama"
     },
     {
       "id": 200,
@@ -2226,7 +2499,10 @@
       "symbol": "square",
       "color": "#17008a",
       "diagramColor": "#17008a",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tsukuba_Express"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tsukuba_Express",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Tsukuba_Express_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tsukuba_Express_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tsukuba_Express"
     },
     {
       "id": 202,
@@ -2248,7 +2524,10 @@
       "symbol": "square",
       "color": "#007ed5",
       "diagramColor": "#007ed5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Odakyu_enoshima.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Odakyu_enoshima.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 204,
@@ -2259,7 +2538,10 @@
       "symbol": "square",
       "color": "#007ed5",
       "diagramColor": "#007ed5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Odakyu_odawara.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Odakyu_odawara.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 205,
@@ -2270,7 +2552,10 @@
       "symbol": "square",
       "color": "#007ed5",
       "diagramColor": "#007ed5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Odakyu_tama.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Odakyu_tama.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Odakyu"
     },
     {
       "id": 206,
@@ -2369,7 +2654,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Number_prefix_Shin-Keisei.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Shin-Keisei.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Shin-Keisei"
     },
     {
       "id": 215,
@@ -2391,7 +2679,10 @@
       "symbol": "ring",
       "color": "#267dce",
       "diagramColor": "#267dce",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Subway_KobeKaigan.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KobeKaigan.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 217,
@@ -2402,7 +2693,10 @@
       "symbol": "ring",
       "color": "#00ae8e",
       "diagramColor": "#00ae8e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Subway_KobeSeishin.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KobeSeishin.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 218,
@@ -2413,7 +2707,10 @@
       "symbol": "ring",
       "color": "#00ae8e",
       "diagramColor": "#00ae8e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Subway_KobeSeishin.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KobeSeishin.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 219,
@@ -2424,7 +2721,10 @@
       "symbol": "ring",
       "color": "#00ae8e",
       "diagramColor": "#00ae8e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Subway_KobeSeishin.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KobeSeishin.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 220,
@@ -2578,7 +2878,10 @@
       "symbol": "rail",
       "color": "#f06292",
       "diagramColor": "#f06292",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/JRW_kinki-H.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-H.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 234,
@@ -2589,7 +2892,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/82/JRW_san-B.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_san-B.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 235,
@@ -2611,7 +2917,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/JRW_oka-L.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_oka-L.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 237,
@@ -2633,7 +2942,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/63/JRW_kinki-I.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-I.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 239,
@@ -2644,7 +2956,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3f/JRW_hiro-B.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_hiro-B.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 240,
@@ -2655,7 +2970,10 @@
       "symbol": "rail",
       "color": "#0072bc",
       "diagramColor": "#0072bc",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b9/JRW_kinki-S.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-S.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 241,
@@ -2666,7 +2984,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/JRW_kinki-V.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-V.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 242,
@@ -2688,7 +3009,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/JRW_kinki-W.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-W.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 244,
@@ -2699,7 +3023,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#b26961",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/JRW_oka-U.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_oka-U.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 245,
@@ -2710,7 +3037,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/25/JRW_san-C.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_san-C.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 246,
@@ -2721,7 +3051,10 @@
       "symbol": "rail",
       "color": "#8f76d6",
       "diagramColor": "#8f76d6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cc/JRW_hiro-P.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_hiro-P.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 247,
@@ -2732,7 +3065,10 @@
       "symbol": "rail",
       "color": "#00a8e3",
       "diagramColor": "#00a8e3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9e/JRW_kinki-B.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-B.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 248,
@@ -2743,7 +3079,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/JRW_hiro-Y.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_hiro-Y.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 249,
@@ -2765,7 +3104,10 @@
       "symbol": "rail",
       "color": "#f7931d",
       "diagramColor": "#f7931d",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e5/JRW_kinki-R.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-R.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 251,
@@ -2776,7 +3118,10 @@
       "symbol": "rail",
       "color": "#a30b6b",
       "diagramColor": "#a30b6b",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cb/JRW_kinki-U.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-U.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 252,
@@ -2787,7 +3132,10 @@
       "symbol": "rail",
       "color": "#173b8f",
       "diagramColor": "#173b8f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/JRW_kinki-P.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-P.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 253,
@@ -2820,7 +3168,10 @@
       "symbol": "rail",
       "color": "#24197c",
       "diagramColor": "#24197c",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Shinkansen_jrw.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrw.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 256,
@@ -2897,7 +3248,10 @@
       "symbol": "rail",
       "color": "#72bc4a",
       "diagramColor": "#72bc4a",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/JRW_kinki-C.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-C.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 263,
@@ -2908,7 +3262,10 @@
       "symbol": "rail",
       "color": "#e80000",
       "diagramColor": "#e80000",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/JRW_kinki-O.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-O.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 264,
@@ -2952,7 +3309,10 @@
       "symbol": "rail",
       "color": "#b67c2b",
       "diagramColor": "#b67c2b",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/06/JRW_kinki-D.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-D.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 268,
@@ -2963,7 +3323,10 @@
       "symbol": "square",
       "color": "#b11e52",
       "diagramColor": "#b11e52",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d8/JRW_kinki-J.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-J.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 269,
@@ -2974,7 +3337,10 @@
       "symbol": "rail",
       "color": "#378640",
       "diagramColor": "#378640",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/02/JRW_san-V.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_san-V.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 270,
@@ -3007,7 +3373,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/JRW_kinki-K.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-K.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 273,
@@ -3029,7 +3398,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/64/JRW_kinki-L.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-L.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 275,
@@ -3040,7 +3412,10 @@
       "symbol": "rail",
       "color": "#49479e",
       "diagramColor": "#49479e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/JRW_oka-Z.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_oka-Z.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 276,
@@ -3051,7 +3426,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/JRW_kinki-G.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-G.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 277,
@@ -3062,7 +3440,10 @@
       "symbol": "square",
       "color": "#ff1493",
       "diagramColor": "#ff1493",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/JRW_kinki-H.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-H.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 278,
@@ -3128,7 +3509,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/JRW_oka-M.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_oka-M.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 284,
@@ -3139,7 +3523,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/10/JRW_san-E.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_san-E.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 285,
@@ -3150,7 +3537,10 @@
       "symbol": "rail",
       "color": "#ed6d46",
       "diagramColor": "#ed6d46",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/JRW_kinki-T.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-T.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 286,
@@ -3161,7 +3551,10 @@
       "symbol": "square",
       "color": "#ed772d",
       "diagramColor": "#ed772d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/SeibuIkebukuro.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuIkebukuro.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 287,
@@ -3172,7 +3565,10 @@
       "symbol": "square",
       "color": "#34b559",
       "diagramColor": "#34b559",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/SeibuKokubunji.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuKokubunji.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 288,
@@ -3183,7 +3579,10 @@
       "symbol": "square",
       "color": "#ef473d",
       "diagramColor": "#ef473d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/SeibuYamaguchi.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuYamaguchi.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 289,
@@ -3194,7 +3593,10 @@
       "symbol": "square",
       "color": "#00a6bf",
       "diagramColor": "#00a6bf",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/SeibuShinjuku.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuShinjuku.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 290,
@@ -3205,7 +3607,10 @@
       "symbol": "square",
       "color": "#34b559",
       "diagramColor": "#34b559",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b4/SeibuKokubunji.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuKokubunji.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 291,
@@ -3216,7 +3621,10 @@
       "symbol": "square",
       "color": "#ed772d",
       "diagramColor": "#ed772d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/SeibuIkebukuro.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuIkebukuro.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 292,
@@ -3227,7 +3635,10 @@
       "symbol": "square",
       "color": "#ed772d",
       "diagramColor": "#ed772d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/SeibuIkebukuro.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuIkebukuro.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 293,
@@ -3238,7 +3649,10 @@
       "symbol": "square",
       "color": "#ffb000",
       "diagramColor": "#ffb000",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/SeibuTamako.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuTamako.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 294,
@@ -3249,7 +3663,10 @@
       "symbol": "square",
       "color": "#fd7400",
       "diagramColor": "#fd7400",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/SeibuTamagawa.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuTamagawa.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 295,
@@ -3260,7 +3677,10 @@
       "symbol": "square",
       "color": "#ed772d",
       "diagramColor": "#ed772d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/SeibuIkebukuro.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuIkebukuro.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 296,
@@ -3271,7 +3691,10 @@
       "symbol": "square",
       "color": "#00a6bf",
       "diagramColor": "#00a6bf",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/SeibuShinjuku.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuShinjuku.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 297,
@@ -3282,7 +3705,10 @@
       "symbol": "square",
       "color": "#ed772d",
       "diagramColor": "#ed772d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/SeibuIkebukuro.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:SeibuIkebukuro.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Seibu"
     },
     {
       "id": 298,
@@ -3315,7 +3741,10 @@
       "symbol": "ring",
       "color": "#009678",
       "diagramColor": "#009678",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway",
+      "iconUrl": "/japan/icons/sendai-namboku.svg",
+      "iconSource": "https://www.kotsu.city.sendai.jp/subway/station/",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
     },
     {
       "id": 301,
@@ -3326,7 +3755,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Number_prefix_Chiba_monorail.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Chiba_monorail.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Chiba"
     },
     {
       "id": 302,
@@ -3337,7 +3769,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Number_prefix_Chiba_monorail.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Chiba_monorail.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Chiba"
     },
     {
       "id": 303,
@@ -3348,7 +3783,10 @@
       "symbol": "square",
       "color": "#0f0536",
       "diagramColor": "#0f0536",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Sotetsu_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Sotetsu_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 304,
@@ -3359,7 +3797,10 @@
       "symbol": "square",
       "color": "#0f0536",
       "diagramColor": "#0f0536",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Sotetsu_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Sotetsu_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 305,
@@ -3370,7 +3811,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/%E6%B5%81%E9%89%84%E6%B5%81%E5%B1%B1%E7%B7%9A%E3%83%8A%E3%83%B3%E3%83%90%E3%83%AA%E3%83%B3%E3%82%B0.png",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:%E6%B5%81%E9%89%84%E6%B5%81%E5%B1%B1%E7%B7%9A%E3%83%8A%E3%83%B3%E3%83%90%E3%83%AA%E3%83%B3%E3%82%B0.png",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Ryutetsu"
     },
     {
       "id": 306,
@@ -3381,7 +3825,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Tama_Monorail_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tama_Monorail_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tama"
     },
     {
       "id": 307,
@@ -3436,7 +3883,10 @@
       "symbol": "ring",
       "color": "#e5171f",
       "diagramColor": "#e5171f",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/67/Osaka_Metro_Midosuji_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Midosuji_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 312,
@@ -3447,7 +3897,10 @@
       "symbol": "ring",
       "color": "#522886",
       "diagramColor": "#522886",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Osaka_Metro_Tanimachi_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Tanimachi_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 313,
@@ -3458,7 +3911,10 @@
       "symbol": "ring",
       "color": "#0078be",
       "diagramColor": "#0078be",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/de/Osaka_Metro_Yotsubashi_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Yotsubashi_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 314,
@@ -3469,7 +3925,10 @@
       "symbol": "ring",
       "color": "#019a66",
       "diagramColor": "#019a66",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/39/Osaka_Metro_Chuo_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Chuo_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 315,
@@ -3480,7 +3939,10 @@
       "symbol": "ring",
       "color": "#e44d93",
       "diagramColor": "#e44d93",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Osaka_Metro_Sennichimae_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Sennichimae_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 316,
@@ -3491,7 +3953,10 @@
       "symbol": "ring",
       "color": "#814721",
       "diagramColor": "#814721",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Osaka_Metro_Sakaisuji_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Sakaisuji_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 317,
@@ -3502,7 +3967,10 @@
       "symbol": "ring",
       "color": "#a9cc51",
       "diagramColor": "#a9cc51",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Osaka_Metro_Nagahori_Tsurumi-ryokuchi_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Nagahori_Tsurumi-ryokuchi_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 318,
@@ -3513,7 +3981,10 @@
       "symbol": "ring",
       "color": "#00a0de",
       "diagramColor": "#00a0de",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Osaka_Metro_Nanko_Port_Town_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Nanko_Port_Town_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 319,
@@ -3524,7 +3995,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Nankai_semboku_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_semboku_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 320,
@@ -3612,7 +4086,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Number_prefix_Choshi.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Choshi.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Choshi"
     },
     {
       "id": 328,
@@ -3821,7 +4298,10 @@
       "symbol": "square",
       "color": "#16b68f",
       "diagramColor": "#16b68f",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/JR_Central_Kansai_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Kansai_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 347,
@@ -3843,7 +4323,10 @@
       "symbol": "square",
       "color": "#477543",
       "diagramColor": "#477543",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/JR_Central_Gotemba_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Gotemba_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 349,
@@ -3854,7 +4337,10 @@
       "symbol": "square",
       "color": "#9e1813",
       "diagramColor": "#9e1813",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/JR_Central_Takayama_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Takayama_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 350,
@@ -3876,7 +4362,10 @@
       "symbol": "square",
       "color": "#773c97",
       "diagramColor": "#773c97",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b0/JR_Central_Minobu_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Minobu_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 352,
@@ -3887,7 +4376,10 @@
       "symbol": "square",
       "color": "#c8ba45",
       "diagramColor": "#c8ba45",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/JR_Central_Taita_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Taita_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 353,
@@ -3898,7 +4390,10 @@
       "symbol": "square",
       "color": "#327198",
       "diagramColor": "#327198",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/be/JR_Central_Chuo_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Chuo_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 354,
@@ -3909,7 +4404,10 @@
       "symbol": "rail",
       "color": "#1153af",
       "diagramColor": "#1153af",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/25/Shinkansen_jrc.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrc.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 355,
@@ -3920,7 +4418,10 @@
       "symbol": "rail",
       "color": "#f6861f",
       "diagramColor": "#f6861f",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4c/JR_Central_Tokaido_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Tokaido_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 356,
@@ -3931,7 +4432,10 @@
       "symbol": "square",
       "color": "#6fa3d7",
       "diagramColor": "#6fa3d7",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/JR_Central_Iida_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Iida_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 357,
@@ -3942,7 +4446,10 @@
       "symbol": "square",
       "color": "#8c5a38",
       "diagramColor": "#8c5a38",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/94/JR_Central_Taketoyo_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_Central_Taketoyo_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Central"
     },
     {
       "id": 358,
@@ -3964,7 +4471,10 @@
       "symbol": "square",
       "color": "#022b8b",
       "diagramColor": "#022b8b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Monorail"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Monorail",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/07/Tokyo_Monorail_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyo_Monorail_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Monorail"
     },
     {
       "id": 360,
@@ -3975,7 +4485,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Tokyu_KD_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_KD_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 361,
@@ -3986,7 +4499,10 @@
       "symbol": "square",
       "color": "#fcc70d",
       "diagramColor": "#fcc70d",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Tokyu_SG_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_SG_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 362,
@@ -3997,7 +4513,10 @@
       "symbol": "square",
       "color": "#f18c43",
       "diagramColor": "#f18c43",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/Tokyu_OM_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_OM_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 363,
@@ -4008,7 +4527,10 @@
       "symbol": "square",
       "color": "#ee86a7",
       "diagramColor": "#ee86a7",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Tokyu_IK_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_IK_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 364,
@@ -4019,7 +4541,10 @@
       "symbol": "square",
       "color": "#20a288",
       "diagramColor": "#20a288",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/80/Tokyu_DT_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_DT_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 365,
@@ -4030,7 +4555,10 @@
       "symbol": "square",
       "color": "#da0442",
       "diagramColor": "#da0442",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Tokyu_TY_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_TY_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 366,
@@ -4041,7 +4569,10 @@
       "symbol": "square",
       "color": "#ae0378",
       "diagramColor": "#ae0378",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Tokyu_TM_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_TM_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 367,
@@ -4052,7 +4583,10 @@
       "symbol": "square",
       "color": "#009bd8",
       "diagramColor": "#009bd8",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Tokyu_MG_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_MG_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     },
     {
       "id": 368,
@@ -4063,7 +4597,10 @@
       "symbol": "ring",
       "color": "#b5b5ac",
       "diagramColor": "#b5b5ac",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Logo_of_Tokyo_Metro_Hibiya_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Hibiya_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 369,
@@ -4074,7 +4611,10 @@
       "symbol": "ring",
       "color": "#ff9500",
       "diagramColor": "#ff9500",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/73/Logo_of_Tokyo_Metro_Ginza_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Ginza_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 370,
@@ -4085,7 +4625,10 @@
       "symbol": "ring",
       "color": "#f62e36",
       "diagramColor": "#f62e36",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Logo_of_Tokyo_Metro_Marunouchi_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Marunouchi_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 371,
@@ -4096,7 +4639,10 @@
       "symbol": "ring",
       "color": "#f62e36",
       "diagramColor": "#f62e36",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Logo_of_Tokyo_Metro_Marunouchi_branch_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Marunouchi_branch_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 372,
@@ -4107,7 +4653,10 @@
       "symbol": "ring",
       "color": "#009bbf",
       "diagramColor": "#009bbf",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/db/Logo_of_Tokyo_Metro_T%C5%8Dzai_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_T%C5%8Dzai_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 373,
@@ -4118,7 +4667,10 @@
       "symbol": "ring",
       "color": "#00ac9b",
       "diagramColor": "#00ac9b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Logo_of_Tokyo_Metro_Namboku_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Namboku_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 374,
@@ -4129,7 +4681,10 @@
       "symbol": "ring",
       "color": "#c1a470",
       "diagramColor": "#c1a470",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Logo_of_Tokyo_Metro_Y%C5%ABrakuch%C5%8D_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Y%C5%ABrakuch%C5%8D_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 375,
@@ -4140,7 +4695,10 @@
       "symbol": "ring",
       "color": "#9c5e31",
       "diagramColor": "#9c5e31",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Logo_of_Tokyo_Metro_Fukutoshin_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Fukutoshin_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 376,
@@ -4151,7 +4709,10 @@
       "symbol": "ring",
       "color": "#00bb85",
       "diagramColor": "#00bb85",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Logo_of_Tokyo_Metro_Chiyoda_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Chiyoda_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 377,
@@ -4162,7 +4723,10 @@
       "symbol": "ring",
       "color": "#8f76d6",
       "diagramColor": "#8f76d6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Logo_of_Tokyo_Metro_Hanz%C5%8Dmon_Line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Logo_of_Tokyo_Metro_Hanz%C5%8Dmon_Line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyo_Metro"
     },
     {
       "id": 378,
@@ -4173,7 +4737,10 @@
       "symbol": "ring",
       "color": "#ec6e65",
       "diagramColor": "#ec6e65",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Toei_Asakusa_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Toei_Asakusa_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 379,
@@ -4184,7 +4751,10 @@
       "symbol": "ring",
       "color": "#006cb6",
       "diagramColor": "#006cb6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Toei_Mita_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Toei_Mita_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 380,
@@ -4195,7 +4765,10 @@
       "symbol": "ring",
       "color": "#b0c124",
       "diagramColor": "#b0c124",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Toei_Shinjuku_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Toei_Shinjuku_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 381,
@@ -4206,7 +4779,10 @@
       "symbol": "ring",
       "color": "#ce045b",
       "diagramColor": "#ce045b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/08/Toei_Oedo_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Toei_Oedo_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei_Subway"
     },
     {
       "id": 382,
@@ -4217,7 +4793,10 @@
       "symbol": "ring",
       "color": "#e43081",
       "diagramColor": "#e43081",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/Tokyo_Sakura_Tram_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyo_Sakura_Tram_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
     },
     {
       "id": 383,
@@ -4239,7 +4818,10 @@
       "symbol": "square",
       "color": "#34208c",
       "diagramColor": "#34208c",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Rinkai"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Rinkai",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Rinkai_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Rinkai_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Rinkai"
     },
     {
       "id": 385,
@@ -4250,7 +4832,10 @@
       "symbol": "square",
       "color": "#22aa33",
       "diagramColor": "#22aa33",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/JR_JT_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JT_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 386,
@@ -4305,7 +4890,10 @@
       "symbol": "square",
       "color": "#1069b4",
       "diagramColor": "#1069b4",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/JR_JO_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JO_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 391,
@@ -4318,7 +4906,10 @@
       "symbol": "square",
       "color": "#b1cb39",
       "diagramColor": "#b1cb39",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/51/JR_JH_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JH_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 392,
@@ -4373,7 +4964,10 @@
       "symbol": "square",
       "color": "#d01827",
       "diagramColor": "#d01827",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/JR_JE_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JE_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 397,
@@ -4384,7 +4978,10 @@
       "symbol": "square",
       "color": "#dd6935",
       "diagramColor": "#dd6935",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/JR_JC_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JC_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 398,
@@ -4417,7 +5014,10 @@
       "symbol": "square",
       "color": "#ffa500",
       "diagramColor": "#ffa500",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/JR_JU_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JU_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 401,
@@ -4428,7 +5028,10 @@
       "symbol": "square",
       "color": "#1daed1",
       "diagramColor": "#1daed1",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/JR_JK_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JK_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 402,
@@ -4450,7 +5053,10 @@
       "symbol": "square",
       "color": "#b1cb39",
       "diagramColor": "#b1cb39",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/JR_JY_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JY_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 404,
@@ -4483,7 +5089,10 @@
       "symbol": "rail",
       "color": "#d56a29",
       "diagramColor": "#d56a29",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/JR_SN_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_SN_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 407,
@@ -4505,7 +5114,10 @@
       "symbol": "rail",
       "color": "#f58d79",
       "diagramColor": "#f58d79",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Shinkansen_jre.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jre.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 409,
@@ -4538,7 +5150,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/JR_SE_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_SE_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 412,
@@ -4593,7 +5208,10 @@
       "symbol": "square",
       "color": "#dd6935",
       "diagramColor": "#dd6935",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/JR_JC_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JC_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 417,
@@ -4615,7 +5233,10 @@
       "symbol": "square",
       "color": "#14a676",
       "diagramColor": "#14a676",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/JR_JA_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JA_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 419,
@@ -4736,7 +5357,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/JR_CO_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_CO_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 430,
@@ -4758,7 +5382,10 @@
       "symbol": "square",
       "color": "#f2d01f",
       "diagramColor": "#f2d01f",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/JR_JI_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JI_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 432,
@@ -4780,7 +5407,10 @@
       "symbol": "square",
       "color": "#ffa500",
       "diagramColor": "#ffa500",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/JR_JT_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JT_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 434,
@@ -4802,7 +5432,10 @@
       "symbol": "rail",
       "color": "#41934c",
       "diagramColor": "#41934c",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Shinkansen_jre.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jre.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 436,
@@ -4835,7 +5468,10 @@
       "symbol": "square",
       "color": "#f2d01f",
       "diagramColor": "#f2d01f",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6a/JR_JN_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JN_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 439,
@@ -4923,7 +5559,10 @@
       "symbol": "square",
       "color": "#eb5a28",
       "diagramColor": "#eb5a28",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/JR_JM_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JM_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 447,
@@ -4956,7 +5595,10 @@
       "symbol": "rail",
       "color": "#800080",
       "diagramColor": "#800080",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Shinkansen_jre.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jre.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 450,
@@ -5011,7 +5653,10 @@
       "symbol": "rail",
       "color": "#e61919",
       "diagramColor": "#e61919",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 455,
@@ -5022,7 +5667,10 @@
       "symbol": "square",
       "color": "#f5a200",
       "diagramColor": "#f5a200",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 456,
@@ -5033,7 +5681,10 @@
       "symbol": "square",
       "color": "#00428e",
       "diagramColor": "#00428e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Tobu_Tojo_Line_%28TJ%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Tojo_Line_%28TJ%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 457,
@@ -5044,7 +5695,10 @@
       "symbol": "square",
       "color": "#f5a200",
       "diagramColor": "#f5a200",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 458,
@@ -5055,7 +5709,10 @@
       "symbol": "square",
       "color": "#006cba",
       "diagramColor": "#006cba",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Tobu_Skytree_Line_%28TS%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Skytree_Line_%28TS%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 459,
@@ -5066,7 +5723,10 @@
       "symbol": "square",
       "color": "#e61919",
       "diagramColor": "#e61919",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 460,
@@ -5077,7 +5737,10 @@
       "symbol": "square",
       "color": "#e61919",
       "diagramColor": "#e61919",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 461,
@@ -5088,7 +5751,10 @@
       "symbol": "square",
       "color": "#e61919",
       "diagramColor": "#e61919",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Isesaki_Line_%28TI%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 462,
@@ -5099,7 +5765,10 @@
       "symbol": "square",
       "color": "#006cba",
       "diagramColor": "#006cba",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Tobu_Skytree_Line_%28TS%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Skytree_Line_%28TS%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 463,
@@ -5110,7 +5779,10 @@
       "symbol": "square",
       "color": "#00428e",
       "diagramColor": "#00428e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/76/Tobu_Tojo_Line_%28TJ%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Tojo_Line_%28TJ%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 464,
@@ -5121,7 +5793,10 @@
       "symbol": "square",
       "color": "#f5a200",
       "diagramColor": "#f5a200",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Nikko_Line_%28TN%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 465,
@@ -5132,7 +5807,10 @@
       "symbol": "square",
       "color": "#40b4e5",
       "diagramColor": "#40b4e5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/68/Tobu_Noda_Line_%28TD%29_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tobu_Noda_Line_%28TD%29_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tobu"
     },
     {
       "id": 466,
@@ -5143,7 +5821,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Number_prefix_Toyo-Rapid.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Toyo-Rapid.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/T%C5%8Dy%C5%8D_Rapid_Railway_Line"
     },
     {
       "id": 467,
@@ -5165,7 +5846,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#26a597",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nankai_mainline_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_mainline_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 469,
@@ -5176,7 +5860,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Nankai_airport_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_airport_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 470,
@@ -5187,7 +5874,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Nankai_koya_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_koya_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 471,
@@ -5198,7 +5888,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nankai_mainline_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_mainline_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 472,
@@ -5209,7 +5902,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Nankai_koya_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_koya_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 473,
@@ -5220,7 +5916,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#b26961",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nankai_mainline_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_mainline_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 474,
@@ -5231,7 +5930,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nankai_mainline_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_mainline_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 475,
@@ -5242,7 +5944,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Nankai_mainline_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nankai_mainline_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nankai"
     },
     {
       "id": 476,
@@ -5253,7 +5958,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Number_prefix_Nose_Railway_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Nose_Railway_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Noseden"
     },
     {
       "id": 477,
@@ -5275,7 +5983,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#ad733c",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Number_prefix_Nose_Railway_line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Nose_Railway_line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Noseden"
     },
     {
       "id": 479,
@@ -5330,7 +6041,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Odakyu_Hakone_StaNo.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Odakyu_Hakone_StaNo.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hakone_Tozan_Railway"
     },
     {
       "id": 484,
@@ -5341,7 +6055,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#55884f",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Odakyu_Hakone_StaNo.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Odakyu_Hakone_StaNo.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hakone_Tozan_Railway"
     },
     {
       "id": 485,
@@ -5506,7 +6223,10 @@
       "symbol": "ring",
       "color": "#ee5511",
       "diagramColor": "#ee5511",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/23/Subway_FukuokaKuko.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_FukuokaKuko.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 500,
@@ -5517,7 +6237,10 @@
       "symbol": "ring",
       "color": "#0077cc",
       "diagramColor": "#0077cc",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Subway_FukuokaHakozaki.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_FukuokaHakozaki.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 501,
@@ -5528,7 +6251,10 @@
       "symbol": "ring",
       "color": "#00936b",
       "diagramColor": "#00936b",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Subway_FukuokaNanakuma.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_FukuokaNanakuma.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Fukuoka_City_Subway"
     },
     {
       "id": 502,
@@ -5638,7 +6364,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#7762b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Donan_Isaribi_Logomark.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Donan_Isaribi_Logomark.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/South_Hokkaido_Railway"
     },
     {
       "id": 512,
@@ -5814,7 +6543,10 @@
       "symbol": "ring",
       "color": "#9a6e5f",
       "diagramColor": "#9a6e5f",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Subway_KobeSeishin.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Subway_KobeSeishin.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kobe_Municipal_Subway"
     },
     {
       "id": 528,
@@ -5825,7 +6557,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Number_prefix_Hokus%C5%8D.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Hokus%C5%8D.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Hokuso"
     },
     {
       "id": 529,
@@ -5902,7 +6637,10 @@
       "symbol": "ring",
       "color": "#fab123",
       "diagramColor": "#fab123",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/5/55/Nagoya_Subway_Logo_V2_%28Higashiyama_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Higashiyama_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 536,
@@ -5913,7 +6651,10 @@
       "symbol": "ring",
       "color": "#b074d6",
       "diagramColor": "#b074d6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/99/Nagoya_Subway_Logo_V2_%28Meiko_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Meiko_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 537,
@@ -5924,7 +6665,10 @@
       "symbol": "ring",
       "color": "#b074d6",
       "diagramColor": "#b074d6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Nagoya_Subway_Logo_V2_%28Meijo_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Meijo_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 538,
@@ -5935,7 +6679,10 @@
       "symbol": "ring",
       "color": "#009bbf",
       "diagramColor": "#009bbf",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/Nagoya_Subway_Logo_V2_%28Tsurumai_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Tsurumai_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 539,
@@ -5946,7 +6693,10 @@
       "symbol": "ring",
       "color": "#b074d6",
       "diagramColor": "#b074d6",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Nagoya_Subway_Logo_V2_%28Meijo_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Meijo_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 540,
@@ -5957,7 +6707,10 @@
       "symbol": "ring",
       "color": "#c92f44",
       "diagramColor": "#c92f44",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Nagoya_Subway_Logo_V2_%28Sakura-dori_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Sakura-dori_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 541,
@@ -5968,7 +6721,10 @@
       "symbol": "ring",
       "color": "#fc78b4",
       "diagramColor": "#fc78b4",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Nagoya_Subway_Logo_V2_%28Kamiiida_Line%29.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nagoya_Subway_Logo_V2_%28Kamiiida_Line%29.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Nagoya_Municipal_Subway"
     },
     {
       "id": 542,
@@ -6287,7 +7043,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#4086b3",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Yurikamome_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Yurikamome_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yurikamome"
     },
     {
       "id": 571,
@@ -6298,7 +7057,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#a55485",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a3/KT_number-C.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:KT_number-C.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Kintetsu"
     },
     {
       "id": 572,
@@ -6331,7 +7093,10 @@
       "symbol": "rail",
       "color": "#7e8994",
       "diagramColor": "#766942",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Sendai_Airport_Transit_Logo.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Sendai_Airport_Transit_Logo.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Airport_Transit"
     },
     {
       "id": 575,
@@ -6342,7 +7107,10 @@
       "symbol": "ring",
       "color": "#ee7b1a",
       "diagramColor": "#ee7b1a",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Osaka_Metro_Imazatosuji_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Osaka_Metro_Imazatosuji_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Osaka_Metro"
     },
     {
       "id": 576,
@@ -6353,7 +7121,10 @@
       "symbol": "square",
       "color": "#1d2088",
       "diagramColor": "#1d2088",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Number_prefix_Keihan_lines.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keihan_lines.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keihan"
     },
     {
       "id": 577,
@@ -6386,7 +7157,10 @@
       "symbol": "ring",
       "color": "#28846e",
       "diagramColor": "#28846e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/8/89/Yokohama_Municipal_Subway_Green_Line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Yokohama_Municipal_Subway_Green_Line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Yokohama_Municipal_Subway"
     },
     {
       "id": 580,
@@ -6397,7 +7171,10 @@
       "symbol": "ring",
       "color": "#e43081",
       "diagramColor": "#e43081",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Nippori-Toneri_Liner_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Nippori-Toneri_Liner_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Toei"
     },
     {
       "id": 581,
@@ -6408,7 +7185,10 @@
       "symbol": "rail",
       "color": "#4066b0",
       "diagramColor": "#4066b0",
-      "reference": null
+      "reference": null,
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a5/JRW_kinki-F.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-F.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 582,
@@ -6430,7 +7210,10 @@
       "symbol": "square",
       "color": "#ee7a00",
       "diagramColor": "#ee7a00",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei_Electric_Railway",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Number_prefix_SkyAccess.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_SkyAccess.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keisei"
     },
     {
       "id": 584,
@@ -6485,7 +7268,10 @@
       "symbol": "rail",
       "color": "#24197c",
       "diagramColor": "#24197c",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Shinkansen_jrw.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrw.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 589,
@@ -6507,7 +7293,10 @@
       "symbol": "ring",
       "color": "#00b7e5",
       "diagramColor": "#00b7e5",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway",
+      "iconUrl": "/japan/icons/sendai-tozai.svg",
+      "iconSource": "https://www.kotsu.city.sendai.jp/subway/station/",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sendai_Subway"
     },
     {
       "id": 591,
@@ -6529,7 +7318,10 @@
       "symbol": "rail",
       "color": "#9acd32",
       "diagramColor": "#9acd32",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Hokkaido"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Hokkaido",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Shinkansen_jrh.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrh.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Hokkaido"
     },
     {
       "id": 593,
@@ -6540,7 +7332,10 @@
       "symbol": "square",
       "color": "#0f0536",
       "diagramColor": "#0f0536",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Sotetsu_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Sotetsu_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sotetsu"
     },
     {
       "id": 594,
@@ -6551,7 +7346,10 @@
       "symbol": "rail",
       "color": "#e50012",
       "diagramColor": "#e50012",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Shinkansen_jrk.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Shinkansen_jrk.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_Kyushu"
     },
     {
       "id": 595,
@@ -6564,7 +7362,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#b1cb39",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/JR_JY_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JY_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 596,
@@ -6577,7 +7378,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#1daed1",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/JR_JK_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JK_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 597,
@@ -6590,7 +7394,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#ffa500",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fc/JR_JU_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JU_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 598,
@@ -6603,7 +7410,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#dd6935",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/JR_JC_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JC_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 599,
@@ -6616,7 +7426,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#f2d01f",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/03/JR_JB_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JB_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 600,
@@ -6629,7 +7442,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#14a676",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/JR_JA_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JA_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 601,
@@ -6642,7 +7458,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#1069b4",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/JR_JO_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JO_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 602,
@@ -6655,7 +7474,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#1069b4",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/JR_JO_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JO_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 603,
@@ -6668,7 +7490,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#0072bc",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/JRW_kinki-A.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-A.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 604,
@@ -6681,7 +7506,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#0072bc",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dd/JRW_kinki-A.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-A.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 605,
@@ -6694,7 +7522,10 @@
       "service": true,
       "symbol": "square",
       "diagramColor": "#ffba00",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/JRW_kinki-G.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JRW_kinki-G.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_West"
     },
     {
       "id": 606,
@@ -6708,7 +7539,10 @@
       "sourceUrl": "https://en.wikipedia.org/wiki/Ueno%E2%80%93Tokyo_Line",
       "symbol": "square",
       "diagramColor": "#00b261",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/JR_JJ_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JJ_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 607,
@@ -6815,7 +7649,10 @@
       ],
       "symbol": "square",
       "diagramColor": "#e21f26",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/JR_JS_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JS_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 608,
@@ -6827,7 +7664,10 @@
       "symbol": "square",
       "color": "#e7007e",
       "diagramColor": "#e7007e",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Number_prefix_Keio-line.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Number_prefix_Keio-line.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Keio"
     },
     {
       "id": 609,
@@ -6839,7 +7679,10 @@
       "color": "#14a676",
       "symbol": "square",
       "diagramColor": "#14a676",
-      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道"
+      "reference": "https://zh.wikipedia.org/wiki/Module:Adjacent_stations/東日本旅客鐵道",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1c/JR_JA_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:JR_JA_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East"
     },
     {
       "id": 610,
@@ -6851,7 +7694,10 @@
       "color": "#890c85",
       "symbol": "square",
       "diagramColor": "#890c85",
-      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
+      "reference": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Tokyu_SH_line_symbol.svg",
+      "iconSource": "https://commons.wikimedia.org/wiki/File:Tokyu_SH_line_symbol.svg",
+      "iconModule": "https://en.wikipedia.org/wiki/Module:Adjacent_stations/Tokyu"
     }
   ]
 }

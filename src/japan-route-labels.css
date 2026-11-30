@@ -20,33 +20,10 @@
  --label-halo:#101923;
 }
 .jp-route-badge {
- display:inline-grid;
- place-items:center;
- min-width:20px;
+ display:block;
+ flex:none;
+ width:20px;
  height:20px;
- box-sizing:border-box;
- border:3px solid var(--route-color);
- border-radius:3px;
- padding:0 1px;
- background:#fff;
- color:#17232a;
- font:800 10px/1 system-ui,sans-serif;
- text-shadow:none;
- box-shadow:0 0 0 1px var(--label-halo);
-}
-.jp-route-ring {border-radius:50%}
-.jp-route-badge.jp-route-image {
- display:block;
- min-width:20px;
- border:0;
- padding:0;
- background:none;
- box-shadow:none;
- font-size:0;
- line-height:0;
-}
-.jp-route-image img {
- display:block;
  max-width:none;
  object-fit:contain;
 }
