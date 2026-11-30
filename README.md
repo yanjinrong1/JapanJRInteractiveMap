@@ -28,6 +28,16 @@ npm test
 npm run build
 ```
 
+The map toolbar includes a developer mode in `npm run dev`. It starts off and
+can be toggled with the `</>` button. It shows pointer or map-center coordinates,
+renders railway strokes at 1.5 px, and marks the platform pins and straight
+approach control points in the service diagram. Hover over a marker for its
+coordinates and line name.
+
+`npm run build` excludes the toolbar control, developer overlay, and their
+assets. For a private build that includes the tool, use
+`VITE_RAIL_DEVELOPER_MODE=1 npm run build`.
+
 ## Reproduce N02 import
 
 ```sh

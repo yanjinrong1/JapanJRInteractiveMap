@@ -102,6 +102,12 @@ let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
+let developerMode, developerApproaches = [];
+if (import.meta.env.DEV || import.meta.env.VITE_RAIL_DEVELOPER_MODE === '1') {
+ import('./japan-developer-mode.js').then(({createDeveloperMode}) => {
+  developerMode = createDeveloperMode({L, map, toolbar: $('.map-tools'), translate: t, redraw: invalidateDraw});
+ });
+}
 const osmTiles = new Map();
 const osmInFlight = new Set();
 const showingDiagram = () => railSource === 'diagram' && Boolean(japanDiagram);
@@ -124,7 +130,7 @@ function drawOsmRail(bounds, keys, weight, zoom) {
  const jrColors = new Set(osmLegend.slice(0,6).map(([color])=>color).concat('#5d88ce'));
  for (const [color, paths] of [...tracks].sort(([a],[b])=>Number(jrColors.has(a))-Number(jrColors.has(b)))) {
   if (!paths.length) continue;
-  L.polyline(paths,{renderer:routeRenderer,color,weight:width,opacity:journey?.legs.length ? .3 : .95,interactive:false,smoothFactor:.4}).addTo(railLayer);
+  L.polyline(paths,{renderer:routeRenderer,color,weight:developerMode?.enabled ? 1.5 : width,opacity:journey?.legs.length ? .3 : .95,interactive:false,smoothFactor:.4}).addTo(railLayer);
  }
  for (const key of keys) {
   if (osmTiles.has(key) || osmInFlight.has(key)) continue;
@@ -276,6 +282,7 @@ function drawMap(){
  if (drawCache !== key) {
   drawCache = key;
   railLayer.clearLayers();
+  developerApproaches = [];
   if (showingOsm()) {
    drawOsmRail(bounds, keys, weight, zoom);
    labelPaths=layoutJapanDiagram(selectJapanDiagram(japanDiagram||[],bounds),0,project,unproject);
@@ -311,13 +318,14 @@ function drawMap(){
      const diameter=id===start||id===end?Math.max(9,weight*1.1):weight*(group.transfer||stationRanks[id].interchange?1.1:1);
      platforms.push({span,lines:group.lines,depth:large?Math.max(diameter,(span.distance+weight*1.1)*.5):diameter});
     }
-    alignPlatformApproaches(byLine,platforms,spacing,project,unpack);
+    const approaches = alignPlatformApproaches(byLine,platforms,spacing,project,unpack);
+    if (developerMode?.enabled) developerApproaches = approaches;
    }
    const lineWidth=zoom>=11?weight:Math.max(1,weight*.55);
    labelPaths=byLine;
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
     const line=network.lines[id];
-    L.polyline(paths,{renderer:routeRenderer,color:diagramColor(line),weight:lineWidth,
+    L.polyline(paths,{renderer:routeRenderer,color:diagramColor(line),weight:developerMode?.enabled ? 1.5 : lineWidth,
      opacity:journey?.legs.length ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
    }
   } else {
@@ -334,7 +342,7 @@ function drawMap(){
    labelPaths=byLine;
    const ordered = [...byLine].sort(([a], [b]) => routePriority(network.lines[a]) - routePriority(network.lines[b]));
    for (const [line, paths] of ordered) {
-    L.polyline(paths,{renderer:routeRenderer,color:lineColor(network.lines[line]),weight,opacity:journey?.legs.length ? .2 : .92,interactive:false,smoothFactor:1.1,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
+    L.polyline(paths,{renderer:routeRenderer,color:lineColor(network.lines[line]),weight:developerMode?.enabled ? 1.5 : weight,opacity:journey?.legs.length ? .2 : .92,interactive:false,smoothFactor:1.1,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
    }
   }
   routeLayer.eachLayer(layer=>layer.bringToFront());
@@ -344,8 +352,8 @@ function drawMap(){
   activeCache=selectedKey;routeLayer.clearLayers();chips.clearLayers();
   if(journey)for(const leg of journey.legs){
    const paths=leg.path.map(([g])=>(railSource==='n02' && drawnPaths[display.aliases.get(g)?.id ?? g].get(leg.line)) || geometry[g].points);
-   L.polyline(paths,{renderer:routeRenderer,color:dark?'#18232c':'#fff',weight:weight+5,opacity:1,interactive:false}).addTo(routeLayer);
-   L.polyline(paths,{renderer:routeRenderer,color:showingDiagram()?diagramColor(network.lines[leg.line]):lineColor(network.lines[leg.line]),weight:weight+1.5,opacity:1,interactive:false}).addTo(routeLayer);
+   if (!developerMode?.enabled) L.polyline(paths,{renderer:routeRenderer,color:dark?'#18232c':'#fff',weight:weight+5,opacity:1,interactive:false}).addTo(routeLayer);
+   L.polyline(paths,{renderer:routeRenderer,color:showingDiagram()?diagramColor(network.lines[leg.line]):lineColor(network.lines[leg.line]),weight:developerMode?.enabled ? 1.5 : weight+1.5,opacity:1,interactive:false}).addTo(routeLayer);
   }
   for(const [sid,type] of [[start,'start'],[end,'end']])if(sid!==null && zoom>=13){
    const station=network.stations[sid];
@@ -355,6 +363,7 @@ function drawMap(){
    marker.getElement()?.querySelector('button').addEventListener('click',event=>{event.stopPropagation();removeEndpoint(type);});
   }
  }
+ developerMode?.draw(developerApproaches,unproject,network.lines);
  const visibleGroups=drawStations(weight, zoom, project, unproject,bounds);
  const occupied=stationSymbolBounds(visibleGroups);
  transferLayer.clearLayers();
@@ -428,7 +437,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'){for(const [
 document.addEventListener('pointerdown',event=>{for(const [p,b] of [['#source-panel','#about'],['#layer-panel','#layers-toggle']])if(!$(p).hidden&&!$(p).contains(event.target)&&!$(b).contains(event.target))showPanel(p,b,false);});
 const staticTranslations={'日本铁路互动地图':'Japan Rail Map','轨道数据':'Track data','个站点':'stations','地图与线条':'Map & lines','深色':'Dark','简洁浅色':'Light','彩色地图':'Color','OSM 标准':'OSM standard','完整街道信息':'Street details','线条粗细 · 全局':'Line width','细':'Fine','粗':'Bold','数据来源与说明':'Sources & notes','地图图例':'Map legend','站点符号':'Station symbols','车站':'Station','共线站':'Shared stop','都市圈服务系统':'Metropolitan systems','查看路线':'View route','重新加载底图':'Retry basemap'};
 const staticNodes=[];const walker=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(staticTranslations[n.textContent.trim()])staticNodes.push([n,n.textContent,staticTranslations[n.textContent.trim()]]);}
-$('#language-toggle').onclick=()=>{language=language==='zh'?'en':'zh';document.documentElement.lang=language==='en'?'en':'zh-CN';updateZoomLevel();const option=$('#snapshot-select option[value=diagram]');if(option)option.textContent=t('线路示意图','Service diagram');$('#language-toggle').setAttribute('aria-checked',String(language==='en'));$('.language-text').textContent=language==='en'?'EN':'CN';staticNodes.forEach(([node,zh,en])=>node.textContent=language==='en'?en:zh);renderPanel();if(network && stationGroups.length)renderRailSource();invalidateDraw();};
+$('#language-toggle').onclick=()=>{language=language==='zh'?'en':'zh';document.documentElement.lang=language==='en'?'en':'zh-CN';updateZoomLevel();developerMode?.updateLanguage();const option=$('#snapshot-select option[value=diagram]');if(option)option.textContent=t('线路示意图','Service diagram');$('#language-toggle').setAttribute('aria-checked',String(language==='en'));$('.language-text').textContent=language==='en'?'EN':'CN';staticNodes.forEach(([node,zh,en])=>node.textContent=language==='en'?en:zh);renderPanel();if(network && stationGroups.length)renderRailSource();invalidateDraw();};
 map.on('moveend resize',drawMap);
 $('#snapshot-select').onchange=async event=>{
  const select=event.target, requested=select.value;

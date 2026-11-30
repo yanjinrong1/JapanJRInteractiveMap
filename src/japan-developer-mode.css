@@ -1,0 +1,31 @@
+.map-tools .rail-developer-toggle {
+ font: 700 14px ui-monospace, monospace;
+}
+
+.map-tools .rail-developer-toggle[aria-pressed="true"] {
+ background: var(--control-accent);
+ color: #fff;
+}
+
+.rail-developer-readout {
+ position: absolute;
+ z-index: 1050;
+ right: 82px;
+ bottom: 26px;
+ max-width: calc(100% - 104px);
+ padding: 7px 10px;
+ border: 1px solid var(--control-border);
+ border-radius: 8px;
+ background: var(--control-bg);
+ color: var(--control-text);
+ font: 12px/1.5 ui-monospace, monospace;
+ pointer-events: none;
+}
+
+@media (max-width: 650px) {
+ .rail-developer-readout {
+  right: 62px;
+  bottom: 16px;
+  max-width: calc(100% - 78px);
+ }
+}
