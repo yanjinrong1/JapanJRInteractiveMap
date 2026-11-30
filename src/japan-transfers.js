@@ -79,6 +79,7 @@ export function indexJapanTransfers(network, stationGroups) {
   while(parents.has(group)){group=parents.get(group);}
   return group;
  };
+ // The name lists describe specific Tokyo facilities; N02 station IDs below are nationwide.
  const byName=new Map();
  network.stations.forEach((station,id)=>{
   for(const group of stationGroups[id]){
@@ -115,7 +116,6 @@ export function indexJapanTransfers(network, stationGroups) {
  };
  // Never infer a transfer just because two differently named stations are close.
  network.stations.forEach((station,id)=>{
-  if(!stationGroups[id].some(group=>inTokyo(group.point)))return;
   connect(stationGroups[id].map(group=>({group,name:station.name,station:id})),950);
  });
  for(const names of tokyoInterchanges){

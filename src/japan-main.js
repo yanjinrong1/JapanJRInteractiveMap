@@ -183,7 +183,7 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
   const platformGroups=showingDiagram()&&westernGroup>=0 ? westernPlatformGroups(westernName,groups) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
   const orderedPlatforms=showingDiagram()&&southernHubs[westernName] ? platformGroups.toSorted((a,b)=>Number(isWesternPlatform(westernName,b.lines))-Number(isWesternPlatform(westernName,a.lines))) : platformGroups;
-  for (const group of hubs ? orderedPlatforms.slice(0,1) : orderedPlatforms) {
+  for (const group of orderedPlatforms) {
    const {marker,bar}=group;
    const selected = id === start || id === end;
    const interchange=group.transfer || stationRanks[id].interchange;
@@ -231,7 +231,16 @@ function drawStations(weight, zoom, project, unproject, bounds) {
   const {polygon,width}=roundedStationBlock(center,axis,span,lineWidth,lead.style.weight,lead.selected?9:0);
   return {...lead,members,center,polygon,diameter:width,span:lead.major?lead.span:undefined};
  }):candidates;
- const {visible,hidden}=hideCoveredStations(merged);
+ // Let the crossing rule see both platforms even when the overview later
+ // limits the number of symbols shown per station.
+ const represented=new Set();
+ const overview=hubs ? merged.toSorted((a,b)=>Number(Boolean(b.members))-Number(Boolean(a.members))).filter(symbol=>{
+  const ids=(symbol.members??[symbol]).map(member=>member.id);
+  if(ids.some(id=>represented.has(id)))return false;
+  for(const id of ids)represented.add(id);
+  return true;
+ }):merged;
+ const {visible,hidden}=hideCoveredStations(overview);
  for(const symbol of hidden)for(const member of symbol.members??[symbol])skipped.add(member.group);
  const keep=new Set(),visibleGroups=[];
  for(const symbol of visible){

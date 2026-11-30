@@ -42,3 +42,16 @@ test('Tokyo cross-operator groups connect, outdoor aliases are gray, and remote 
  assert.ok(links.some(link=>link.from===groups[1][0]&&link.to===groups[2][0]&&link.outdoor));
  assert.ok(!links.some(link=>[link.from,link.to].some(g=>g===groups[3][0]||g===groups[4][0])));
 });
+
+test('N02 station groups generate transfer links throughout Japan without linking nearby namesakes',()=>{
+ const coordinates=[[43.06,141.35],[35.17,136.88],[34.70,135.49],[33.59,130.42]];
+ const grouped=coordinates.map(([lat,lng])=>[
+  {point:[lat,lng],operator:'JR'},
+  {point:[lat+.0008,lng],operator:'地鉄'}
+ ]);
+ const namesake={point:[43.0604,141.35],operator:'地鉄'};
+ const groups=[...grouped,[namesake]];
+ const stations=groups.map(()=>({name:'中央'}));
+ const links=indexJapanTransfers({stations},groups);
+ assert.deepEqual(links,grouped.map(([from,to])=>({from,to,outdoor:false})));
+});
