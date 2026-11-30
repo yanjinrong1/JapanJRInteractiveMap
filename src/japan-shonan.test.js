@@ -43,3 +43,20 @@ test('both complete service patterns preserve their endpoints and geographic con
   assert.ok(points.slice(1).every(([lat,lng],i)=>Math.hypot((lat-points[i][0])*111320,(lng-points[i][1])*87500)<210));
  }
 });
+
+test('directed freight junctions use Osaki branch and the Tabata approach without a hairpin',()=>{
+ for(const [name,gate] of [['大崎',[35.6138,139.732]],['赤羽',[35.745,139.754]]]){
+  const edge=edges.find(edge=>edge.a===station(name));
+  const points=edge.path.flatMap(([id,forward])=>forward?geometry[id].points:geometry[id].points.toReversed());
+  assert.ok(edge.path.some(([id])=>geometry[id].source?.startsWith('OSM geometry snapshot')));
+  const distance=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
+  assert.ok(points.some(point=>distance(point,gate)<(name==='大崎'?90:250)));
+  // Inspect the source approach away from station-centre anchor extensions.
+  for(let i=2;i<points.length-2;i++){
+   const a=points[i-1],b=points[i],c=points[i+1];
+   const u=[(b[0]-a[0])*111320,(b[1]-a[1])*87500],v=[(c[0]-b[0])*111320,(c[1]-b[1])*87500];
+   const size=Math.hypot(...u)*Math.hypot(...v);
+   if(size>1)assert.ok((u[0]*v[0]+u[1]*v[1])/size>=-.401,`${name} reverses at ${b}`);
+  }
+ }
+});

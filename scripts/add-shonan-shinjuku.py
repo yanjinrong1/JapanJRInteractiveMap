@@ -57,80 +57,92 @@ def station_route(start, end, allowed):
             heapq.heappush(heap, (total, target, path + steps))
     raise ValueError(('missing service path', network['stations'][start]['name'], network['stations'][end]['name']))
 
-# N02 station-to-station edges omit the junctions between legal lines.
-# For the two freight approaches, traverse the original vertices themselves.
-def freight_route(start, end, allowed, bounds):
+# Snapshot rail ways omit node IDs, so only nearby vertices are joined. A
+# directed-edge search forbids reversing at geometric crossings (the N02
+# shortest path previously made a hairpin at both freight junctions).
+def freight_route(start, end, bounds):
     nodes, cells, graph = [], {}, {}
     def node(point):
-        column, row = int(point[1] * 87500 // 12), int(point[0] * 111320 // 12)
+        column, row = int(point[1] * 87500 // 3), int(point[0] * 111320 // 3)
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 for index in cells.get((column + dx, row + dy), []):
-                    if meters(nodes[index], point) < 12:
+                    if meters(nodes[index], point) < 3:
                         return index
         index = len(nodes)
         nodes.append(point)
         cells.setdefault((column, row), []).append(index)
         return index
-    for raw, segment in enumerate(geometry):
-        if segment['line'] not in allowed or 'sourceSlice' in segment:
-            continue
-        points = segment['points']
-        if not all(bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3]
-                   for p in (points[0], points[-1])):
-            continue
-        for index, (a, b) in enumerate(zip(points, points[1:])):
-            left, right = node(a), node(b)
-            length = meters(a, b)
-            graph.setdefault(left, []).append((right, length, raw, index, True))
-            graph.setdefault(right, []).append((left, length, raw, index, False))
-    origin, destination = coordinate(start), coordinate(end)
-    starts = [i for i, point in enumerate(nodes) if meters(point, origin) <= 200]
-    ends = {i for i, point in enumerate(nodes) if meters(point, destination) <= 200}
-    heap = [(meters(nodes[i], origin), i, []) for i in starts]
-    heapq.heapify(heap)
-    best = {i: meters(nodes[i], origin) for i in starts}
-    result = None
-    while heap:
-        distance, current, path = heapq.heappop(heap)
-        if distance > best[current]:
-            continue
-        if current in ends:
-            result = path
-            break
-        for target, length, raw, index, forward in graph.get(current, []):
-            total = distance + length
-            if total >= best.get(target, float('inf')):
+    for x in range(int(bounds[1]*2), int(bounds[3]*2)+1):
+        for y in range(int(bounds[0]*2), int(bounds[2]*2)+1):
+            tile = ROOT / 'osm-2026-10-24' / f'{x}-{y}.json'
+            if not tile.exists():
                 continue
-            best[target] = total
-            heapq.heappush(heap, (total, target, path + [(raw, index, forward)]))
+            for tracks in json.loads(tile.read_text()).values():
+                for track in tracks:
+                    points = [[track[i]/100000, track[i+1]/100000] for i in range(0,len(track),2)]
+                    for a,b in zip(points,points[1:]):
+                        if not all(bounds[0]<=p[0]<=bounds[2] and bounds[1]<=p[1]<=bounds[3] for p in (a,b)):
+                            continue
+                        left,right=node(a),node(b)
+                        if left==right:
+                            continue
+                        length=meters(a,b)
+                        graph.setdefault(left,{})[right]=length
+                        graph.setdefault(right,{})[left]=length
+    origin,destination=coordinate(start),coordinate(end)
+    gate, radius = ([35.745,139.754],250) if origin[0]>35.7 else ([35.6138,139.732],90)
+    starts=[i for i in range(len(nodes)) if meters(nodes[i],origin)<80]
+    ends={i for i in range(len(nodes)) if meters(nodes[i],destination)<80}
+    heap=[(meters(nodes[i],origin),-1,i,False) for i in starts]
+    heapq.heapify(heap)
+    best={(-1,i,False):meters(nodes[i],origin) for i in starts}
+    previous={}
+    result=None
+    while heap:
+        distance,before,current,passed=heapq.heappop(heap)
+        state=(before,current,passed)
+        if distance>best[state]:
+            continue
+        if current in ends and passed:
+            result=state
+            break
+        for target,length in graph.get(current,{}).items():
+            if target==before:
+                continue
+            cosine=1
+            if before>=0:
+                a,b,c=nodes[before],nodes[current],nodes[target]
+                u=((b[0]-a[0])*111320,(b[1]-a[1])*87500)
+                v=((c[0]-b[0])*111320,(c[1]-b[1])*87500)
+                cosine=sum(x*y for x,y in zip(u,v))/(math.hypot(*u)*math.hypot(*v))
+                if cosine<-.4:
+                    continue
+            total=distance+length+2*(1-cosine)
+            next_state=(current,target,passed or meters(nodes[target],gate)<radius)
+            if total>=best.get(next_state,float('inf')):
+                continue
+            best[next_state]=total
+            previous[next_state]=state
+            heapq.heappush(heap,(total,*next_state))
     if result is None:
-        raise ValueError(('missing freight approach', start, end))
-    groups = []
-    for raw, index, forward in result:
-        a, b = (index, index + 1) if forward else (index + 1, index)
-        if groups and groups[-1][0] == raw and groups[-1][2] == a:
-            groups[-1][2] = b
-        else:
-            groups.append([raw, a, b])
-    slices = {tuple(segment['sourceSlice']): i for i, segment in enumerate(geometry) if 'sourceSlice' in segment}
-    path, total = [], 0
-    for raw, first, last in groups:
-        low, high = sorted((first, last))
-        original = geometry[raw]
-        points = original['points'][low:high + 1]
-        key = (raw, low, high)
-        if low == 0 and high == len(original['points']) - 1:
-            index = raw
-        elif key in slices:
-            index = slices[key]
-        else:
-            index = len(geometry)
-            geometry.append({'line': original['line'], 'points': points, 'sourceSlice': list(key)})
-            slices[key] = index
-        path.append([index, first < last])
-        total += sum(meters(a, b) for a, b in zip(points, points[1:])) / 1000
-    return total, path
+        raise ValueError(('missing directed freight approach',start,end))
+    points=[]
+    while result in previous:
+        points.append(nodes[result[1]])
+        result=previous[result]
+    points.append(nodes[result[1]])
+    points.reverse()
+    points=[origin,*points,destination]
+    key=f'freight-{start}-{end}'
+    index=next((i for i,g in enumerate(geometry) if g.get('serviceGeometry')==key),len(geometry))
+    segment={'line':line_id,'points':points,'serviceGeometry':key,
+             'source':'OSM geometry snapshot 2026-10-24; direction-constrained freight approach'}
+    if index==len(geometry):
+        geometry.append(segment)
+    else:
+        geometry[index]=segment
+    return sum(meters(a,b) for a,b in zip(points,points[1:]))/1000,[[index,True]]
 
 north_takasaki = '前橋 新前橋 井野 高崎問屋町 高崎 倉賀野 新町 神保原 本庄 岡部 深谷 籠原 熊谷 行田 吹上 北鴻巣 鴻巣 北本 桶川 北上尾 上尾 宮原 大宮'.split()
 north_utsunomiya = '宇都宮 雀宮 石橋 自治医大 小金井 小山 間々田 野木 古河 栗橋 東鷲宮 久喜 新白岡 白岡 蓮田 東大宮 土呂 大宮'.split()
@@ -148,9 +160,9 @@ for names, allowed in sections:
             continue
         seen.add(key)
         if (a, b) == ('赤羽', '池袋'):
-            distance, path = freight_route(start, end, {436, 403}, (35.72, 139.70, 35.79, 139.775))
+            distance, path = freight_route(start, end, (35.72, 139.70, 35.79, 139.775))
         elif (a, b) == ('大崎', '西大井'):
-            distance, path = freight_route(start, end, {403, 433}, (35.59, 139.70, 35.624, 139.745))
+            distance, path = freight_route(start, end, (35.59, 139.70, 35.624, 139.745))
         else:
             distance, path = station_route(start, end, allowed)
         network['edges'].append({'a': start, 'b': end, 'line': line_id, 'km': round(distance, 4), 'path': path})
