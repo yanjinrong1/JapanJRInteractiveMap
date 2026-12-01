@@ -36,6 +36,7 @@
 .jp-tt-table tbody tr:last-child .jp-tt-direction::before{bottom:5px}
 .jp-tt-table tbody tr:last-child .jp-tt-direction::after{content:'';position:absolute;bottom:4px;left:50%;width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateX(-40%) rotate(45deg)}
 .jp-tt-symbol{color:#375348}
+.jp-tt-bypass{display:inline-block;vertical-align:middle;width:5px;height:.9em;border-inline:1px solid currentColor}
 .jp-tt-table tbody .jp-tt-current,.jp-tt-table tbody .jp-tt-current :is(th,td){background:#dcebdd}
 .jp-tt-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-top:8px}
 .jp-tt-controls[hidden]{display:none}

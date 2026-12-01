@@ -58,3 +58,30 @@ markers for the website. The GTFS export skips those cells as non-stops.
 ```sh
 python scripts/export-jreast-chuo-gtfs.py
 ```
+
+## JR East Shōnan–Shinjuku · December 2026
+
+[`jreast-shonan-shinjuku-2026-12.zip`](jreast-shonan-shinjuku-2026-12.zip)
+contains 263 trip records and 4,123 stop times at 20 timed stations. The
+weekday sheets have 67 southbound and 67 northbound trains, and the holiday
+sheets have 64 in each direction. The extra trip record is the northbound
+`2828Y` schedule variant, active only on December 3, 4, 11, 18, 24, 25, 28 and
+29. Its underlying regular trip is excluded on those dates. December 30 and
+31 use the holiday calendars.
+
+This feed covers the four linked line sheets (Ōmiya–Shinjuku–Ōfuna and their
+published rows for Oyama, Kumagaya, Fujisawa and Kamakura). It retains the
+published origin and through destination in the timetable; stop times outside
+the sheets are not extrapolated. The source's Shinagawa bypass row is
+retained in the website table. The feed contains the JS regular passenger
+services, and excludes limited express and date variants outside December.
+Separate arrival and departure times at Shinjuku are retained in GTFS.
+
+JR East source sheets: [weekday southbound](https://timetables.jreast.co.jp/2612/timetable-v/102d1.html),
+[weekday northbound](https://timetables.jreast.co.jp/2612/timetable-v/102u1.html),
+[holiday southbound](https://timetables.jreast.co.jp/2612/timetable-v/102d2.html),
+[holiday northbound](https://timetables.jreast.co.jp/2612/timetable-v/102u2.html).
+
+```sh
+python scripts/export-jreast-shonan-gtfs.py
+```

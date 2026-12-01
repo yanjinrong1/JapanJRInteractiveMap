@@ -1,35 +1,18 @@
 #!/usr/bin/env python3
 """Build a GTFS Schedule feed from the December 2026 Chūō Rapid line tables."""
 
-import csv
-import io
 import json
 from collections import Counter
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from railway.jreast_schedule_gtfs import NON_STOP, PATTERNS, minutes_on_service_day, time_string, write_schedule
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / 'data/gtfs/jreast-chuo-rapid-2026-12.zip'
 SOURCE = TARGET.parent / 'sources/jreast-chuo-rapid-2026-12.json'
 NETWORK = ROOT / 'public-japan/japan/network.json'
-AGENCY = 'jreast'
 ROUTE = 'jp-598'
-START, END = '20261201', '20261231'
-HOLIDAY_EXCEPTIONS = ('20261230', '20261231')
 STATION_ALIAS = {'阿佐ケ谷': '阿佐ヶ谷'}
-NON_STOP = (None, 'レ', '＝', '・')
-PATTERNS = {'weekday': (1, 1, 1, 1, 1, 0, 0), 'holiday': (0, 0, 0, 0, 0, 1, 1), 'daily': (1,) * 7}
-
-
-def write_table(archive, name, header, rows):
-    stream = io.StringIO(newline='')
-    writer = csv.writer(stream, lineterminator='\n')
-    writer.writerow(header.split(','))
-    writer.writerows(rows)
-    entry = ZipInfo(name)
-    entry.compress_type = ZIP_DEFLATED
-    archive.writestr(entry, stream.getvalue().encode('utf-8'))
 
 
 def stops_for_corridor(network, names):
@@ -44,19 +27,6 @@ def stops_for_corridor(network, names):
     if any(len(matches) != 1 for matches in by_name.values()):
         raise ValueError('A JR East Chūō Line stop is missing or ambiguous')
     return {name: matches[0] for name, matches in by_name.items()}
-
-
-def minutes_on_service_day(clock):
-    hour, minute = int(clock[:2]), int(clock[2:])
-    if hour >= 24 or minute >= 60 or len(clock) != 4:
-        raise ValueError(f'Invalid source clock {clock}')
-    # All 00:xx–03:xx clocks in these regular tables belong to late-night trips.
-    return (hour + 24 * (hour < 4)) * 60 + minute
-
-
-def time_string(minutes):
-    hour, minute = divmod(minutes, 60)
-    return f'{hour:02d}:{minute:02d}:00'
 
 
 def main():
@@ -111,21 +81,7 @@ def main():
     if any(day is not None for day, _ in daily.values()):
         raise ValueError('A daily trip did not appear on both source tables')
 
-    with ZipFile(TARGET, 'w') as archive:
-        write_table(archive, 'agency.txt', 'agency_id,agency_name,agency_url,agency_timezone,agency_lang',
-                    [(AGENCY, 'JR東日本', 'https://www.jreast.co.jp/', 'Asia/Tokyo', 'ja')])
-        write_table(archive, 'routes.txt', 'route_id,agency_id,route_short_name,route_long_name,route_type,route_color',
-                    [(ROUTE, AGENCY, 'JC', '中央線（快速）', 2, 'F15A22')])
-        write_table(archive, 'stops.txt', 'stop_id,stop_name,stop_lat,stop_lon',
-                    ((stop['id'], name, stop['lat'], stop['lng']) for name, stop in stops.items()))
-        write_table(archive, 'trips.txt', 'route_id,service_id,trip_id,trip_headsign,trip_short_name,direction_id', trip_rows)
-        write_table(archive, 'stop_times.txt', 'trip_id,arrival_time,departure_time,stop_id,stop_sequence,timepoint', time_rows)
-        write_table(archive, 'calendar.txt', 'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
-                    ((service, *pattern, START, END) for service, pattern in PATTERNS.items()))
-        write_table(archive, 'calendar_dates.txt', 'service_id,date,exception_type',
-                    ((service, day, kind) for day in HOLIDAY_EXCEPTIONS for service, kind in [('weekday', 2), ('holiday', 1)]))
-        write_table(archive, 'feed_info.txt', 'feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version',
-                    [('Japan Interactive Rail Map', 'https://github.com/yanjinrong1/JapanJRInteractiveMap', 'ja', START, END, '2026-12')])
+    write_schedule(TARGET, ROUTE, 'JC', '中央線（快速）', 'F15A22', stops, trip_rows, time_rows, PATTERNS)
 
     print(f'{len(stops)} stations, {len(trip_rows)} trips, {len(time_rows)} stop times')
     print(dict(Counter((trip[1], trip[-1]) for trip in trip_rows)))

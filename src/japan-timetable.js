@@ -2,10 +2,12 @@ import {routeIdentity} from './japan-route-identity.js';
 import './japan-timetable.css';
 
 const CHUO_RAPID = 598;
+const SHONAN_SHINJUKU = 607;
 const chuoWestStations = new Set(['003779','003921','003947','003942','004029']);
-const schedules = new Map([[CHUO_RAPID, () =>
- import('../data/gtfs/sources/jreast-chuo-rapid-2026-12.json').then(module => module.default)
-]]);
+const schedules = new Map([
+ [CHUO_RAPID, () => import('../data/gtfs/sources/jreast-chuo-rapid-2026-12.json').then(module => module.default)],
+ [SHONAN_SHINJUKU, () => import('../data/gtfs/sources/jreast-shonan-shinjuku-2026-12.json').then(module => module.default)]
+]);
 
 export function stationLineIds(station) {
  // The timetable confirms through service west of Tachikawa, where N02 uses
@@ -14,6 +16,7 @@ export function stationLineIds(station) {
 }
 
 export function timetableDirectionLabels(line, translate) {
+ if(line.id===SHONAN_SHINJUKU)return [translate('南行','Southbound'),translate('北行','Northbound')];
  const isLoop = (line.operator==='東日本旅客鉄道'&&line.name==='山手線') ||
   (line.operator==='西日本旅客鉄道'&&line.name==='大阪環状線') ||
   (line.operator==='名古屋市'&&routeIdentity(line).name==='名城線');
@@ -22,7 +25,11 @@ export function timetableDirectionLabels(line, translate) {
 }
 
 function sheetMarkup(sheet, stationName, escape, t) {
- const tracks=sheet.trains.map(([number,name,,destination,clocks])=>({number,name,clocks,
+ const changed=new Set(sheet.trains.filter(train=>train[6]).map(train=>train[0]));
+ const tracks=sheet.trains.map(([number,name,days,destination,clocks,origin,changeDates])=>({number,name,clocks,
+  origin:origin?.replace(/\s+\d{4}$/,'')??'',
+  operatingDays:changeDates?changeDates.map(date=>`12/${Number(date.slice(-2))}`).join('・'):
+   changed.has(number)?t('変更日を除く','Except on changed dates'):days,
   destination:destination?destination.replace(/\s+\d{4}$/,''):sheet.stations[clocks.findLastIndex(clock=>/^\d{4}$/.test(clock))]}));
  const arrow='<td class="jp-tt-direction" aria-hidden="true"></td>';
  const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>
@@ -32,18 +39,19 @@ function sheetMarkup(sheet, stationName, escape, t) {
  const outside=t('不在车次区间','Outside the trip');
  const cell=value=>{
   if(value==='レ')return `<td class="jp-tt-symbol" aria-label="${pass}" title="${pass}">レ</td>`;
-  if(value==='＝')return `<td class="jp-tt-symbol" aria-label="${bypass}" title="${bypass}">∥</td>`;
-  if(!value||value==='・')return `<td class="jp-tt-symbol" aria-label="${outside}" title="${outside}">・・</td>`;
+  if(value==='bypass')return `<td class="jp-tt-symbol" aria-label="${bypass}" title="${bypass}"><span class="jp-tt-bypass" aria-hidden="true"></span></td>`;
+  if(!value||value==='・'||value==='＝')return `<td class="jp-tt-symbol" aria-label="${outside}" title="${outside}">・・</td>`;
   return `<td>${escape(value)}</td>`;
  };
  const rows=sheet.stations.map((name,i)=>{
-  const terminal=i===sheet.stations.length-1;
+  const terminal=sheet.events?sheet.events[i]==='着':i===sheet.stations.length-1;
   const selected=name===stationName||name.replace('ケ','ヶ')===stationName;
   return `<tr${selected?' class="jp-tt-current"':''}><th scope="row" class="jp-tt-station">${escape(name)}</th>`+
    `<td class="jp-tt-event" aria-label="${terminal?t('到着','Arrival'):t('出発','Departure')}">${terminal?'着':'発'}</td>`+
    arrow+tracks.map(({clocks})=>cell(clocks[i])).join('')+'</tr>';
  }).join('');
- return `<table class="jp-tt-table" lang="ja"><thead>${header('列車番号','number')}${header('列車名','name')}`+
+ return `<table class="jp-tt-table" lang="ja"><thead>${header('列車番号','number')}${header('列車名','name')}${sheet.events?header('始発','origin'):''}`+
+  `${changed.size?header('運転日','operatingDays'):''}`+
   `${header('行先','destination')}</thead><tbody>${rows}</tbody></table>`;
 }
 
