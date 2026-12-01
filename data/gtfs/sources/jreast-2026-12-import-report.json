@@ -1,0 +1,1347 @@
+{
+  "source": "JR East digital timetable, December 2026",
+  "source_index": "https://timetables.jreast.co.jp/2612/",
+  "route_audit": "https://ja.wikipedia.org/wiki/東日本旅客鉄道#路線",
+  "generated_at": "2026-12-01",
+  "capture_integrity": {
+    "new_groups": 64,
+    "expected_sheets_per_group": 4,
+    "captured_pages": 256,
+    "raw_line_number_gaps": [
+      {
+        "page_id": "003d1",
+        "line_numbers": [
+          12
+        ]
+      },
+      {
+        "page_id": "003d2",
+        "line_numbers": [
+          12
+        ]
+      },
+      {
+        "page_id": "003u1",
+        "line_numbers": [
+          12
+        ]
+      },
+      {
+        "page_id": "003u2",
+        "line_numbers": [
+          12
+        ]
+      },
+      {
+        "page_id": "004d2",
+        "line_numbers": [
+          12
+        ]
+      },
+      {
+        "page_id": "004u2",
+        "line_numbers": [
+          12
+        ]
+      }
+    ]
+  },
+  "route_coverage_audit": {
+    "reference": "https://ja.wikipedia.org/wiki/東日本旅客鉄道#路線",
+    "method": "Processed every JR East digital timetable group identified from the December 2026 index; see complete_groups for the exact line titles and four source sheets per group.",
+    "preexisting_feeds": [
+      "102",
+      "658"
+    ],
+    "out_of_scope": [
+      "BRT-only train trips (combined groups 267 and 269); conventional rail trips in these tables are kept",
+      "freight-only railway sections without passenger timetable service"
+    ]
+  },
+  "complete_groups": [
+    {
+      "group": "003",
+      "title": "東北・山形・秋田・北海道新幹線",
+      "route_code": "東北・山形・秋田・北海道新幹線",
+      "raw_pages": 4,
+      "stops": 41,
+      "trips": 649,
+      "stop_times": 5202,
+      "trips_by_day_direction": {
+        "holiday-down": 176,
+        "holiday-up": 155,
+        "weekday-down": 165,
+        "weekday-up": 153
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-003-2026-12.zip"
+    },
+    {
+      "group": "004",
+      "title": "上越・北陸新幹線",
+      "route_code": "上越・北陸新幹線",
+      "raw_pages": 4,
+      "stops": 31,
+      "trips": 513,
+      "stop_times": 4548,
+      "trips_by_day_direction": {
+        "holiday-down": 130,
+        "holiday-up": 127,
+        "weekday-down": 131,
+        "weekday-up": 125
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-004-2026-12.zip"
+    },
+    {
+      "group": "101",
+      "title": "東海道線・伊東線・伊豆急行",
+      "route_code": "東海道線・伊東線・伊豆急行",
+      "raw_pages": 4,
+      "stops": 42,
+      "trips": 878,
+      "stop_times": 12961,
+      "trips_by_day_direction": {
+        "holiday-down": 215,
+        "holiday-up": 209,
+        "weekday-down": 228,
+        "weekday-up": 226
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-101-2026-12.zip"
+    },
+    {
+      "group": "103",
+      "title": "相模線",
+      "route_code": "相模線",
+      "raw_pages": 4,
+      "stops": 18,
+      "trips": 242,
+      "stop_times": 4292,
+      "trips_by_day_direction": {
+        "holiday-down": 57,
+        "holiday-up": 58,
+        "weekday-down": 63,
+        "weekday-up": 64
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-103-2026-12.zip"
+    },
+    {
+      "group": "116",
+      "title": "中央本線・篠ノ井線",
+      "route_code": "中央本線・篠ノ井線",
+      "raw_pages": 4,
+      "stops": 40,
+      "trips": 339,
+      "stop_times": 3679,
+      "trips_by_day_direction": {
+        "holiday-down": 85,
+        "holiday-up": 86,
+        "weekday-down": 82,
+        "weekday-up": 86
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-116-2026-12.zip"
+    },
+    {
+      "group": "213",
+      "title": "総武本線・成田線",
+      "route_code": "総武本線・成田線",
+      "raw_pages": 4,
+      "stops": 56,
+      "trips": 888,
+      "stop_times": 8793,
+      "trips_by_day_direction": {
+        "holiday-down": 224,
+        "holiday-up": 222,
+        "weekday-down": 223,
+        "weekday-up": 219
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-213-2026-12.zip"
+    },
+    {
+      "group": "214",
+      "title": "鹿島線",
+      "route_code": "鹿島線",
+      "raw_pages": 4,
+      "stops": 6,
+      "trips": 64,
+      "stop_times": 384,
+      "trips_by_day_direction": {
+        "holiday-down": 16,
+        "holiday-up": 16,
+        "weekday-down": 16,
+        "weekday-up": 16
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-214-2026-12.zip"
+    },
+    {
+      "group": "215",
+      "title": "成田線",
+      "route_code": "成田線",
+      "raw_pages": 4,
+      "stops": 10,
+      "trips": 160,
+      "stop_times": 1600,
+      "trips_by_day_direction": {
+        "holiday-down": 40,
+        "holiday-up": 40,
+        "weekday-down": 40,
+        "weekday-up": 40
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-215-2026-12.zip"
+    },
+    {
+      "group": "216",
+      "title": "東金線",
+      "route_code": "東金線",
+      "raw_pages": 4,
+      "stops": 6,
+      "trips": 123,
+      "stop_times": 656,
+      "trips_by_day_direction": {
+        "holiday-down": 31,
+        "holiday-up": 31,
+        "weekday-down": 31,
+        "weekday-up": 30
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-216-2026-12.zip"
+    },
+    {
+      "group": "217",
+      "title": "久留里線",
+      "route_code": "久留里線",
+      "raw_pages": 4,
+      "stops": 11,
+      "trips": 46,
+      "stop_times": 506,
+      "trips_by_day_direction": {
+        "holiday-down": 12,
+        "holiday-up": 11,
+        "weekday-down": 12,
+        "weekday-up": 11
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-217-2026-12.zip"
+    },
+    {
+      "group": "220",
+      "title": "外房線",
+      "route_code": "外房線",
+      "raw_pages": 4,
+      "stops": 33,
+      "trips": 532,
+      "stop_times": 5563,
+      "trips_by_day_direction": {
+        "holiday-down": 139,
+        "holiday-up": 131,
+        "weekday-down": 133,
+        "weekday-up": 129
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-220-2026-12.zip"
+    },
+    {
+      "group": "221",
+      "title": "内房線",
+      "route_code": "内房線",
+      "raw_pages": 4,
+      "stops": 38,
+      "trips": 479,
+      "stop_times": 5618,
+      "trips_by_day_direction": {
+        "holiday-down": 122,
+        "holiday-up": 119,
+        "weekday-down": 120,
+        "weekday-up": 118
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-221-2026-12.zip"
+    },
+    {
+      "group": "222",
+      "title": "総武線快速・横須賀線",
+      "route_code": "JO",
+      "raw_pages": 4,
+      "stops": 28,
+      "trips": 1132,
+      "stop_times": 12793,
+      "trips_by_day_direction": {
+        "holiday-down": 266,
+        "holiday-up": 264,
+        "weekday-down": 301,
+        "weekday-up": 301
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-222-2026-12.zip"
+    },
+    {
+      "group": "228",
+      "title": "小海線",
+      "route_code": "小海線",
+      "raw_pages": 4,
+      "stops": 31,
+      "trips": 96,
+      "stop_times": 1900,
+      "trips_by_day_direction": {
+        "holiday-down": 23,
+        "holiday-up": 25,
+        "weekday-down": 23,
+        "weekday-up": 25
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-228-2026-12.zip"
+    },
+    {
+      "group": "229",
+      "title": "飯山線・しなの鉄道",
+      "route_code": "飯山線・しなの鉄道",
+      "raw_pages": 4,
+      "stops": 34,
+      "trips": 110,
+      "stop_times": 1534,
+      "trips_by_day_direction": {
+        "holiday-down": 25,
+        "holiday-up": 31,
+        "weekday-down": 24,
+        "weekday-up": 30
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-229-2026-12.zip"
+    },
+    {
+      "group": "230",
+      "title": "大糸線",
+      "route_code": "大糸線",
+      "raw_pages": 4,
+      "stops": 41,
+      "trips": 190,
+      "stop_times": 2734,
+      "trips_by_day_direction": {
+        "holiday-down": 47,
+        "holiday-up": 49,
+        "weekday-down": 46,
+        "weekday-up": 48
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-230-2026-12.zip"
+    },
+    {
+      "group": "232",
+      "title": "越後線",
+      "route_code": "越後線",
+      "raw_pages": 4,
+      "stops": 33,
+      "trips": 243,
+      "stop_times": 3258,
+      "trips_by_day_direction": {
+        "holiday-down": 59,
+        "holiday-up": 61,
+        "weekday-down": 60,
+        "weekday-up": 63
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-232-2026-12.zip"
+    },
+    {
+      "group": "233",
+      "title": "弥彦線",
+      "route_code": "弥彦線",
+      "raw_pages": 4,
+      "stops": 8,
+      "trips": 76,
+      "stop_times": 408,
+      "trips_by_day_direction": {
+        "holiday-down": 18,
+        "holiday-up": 18,
+        "weekday-down": 20,
+        "weekday-up": 20
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-233-2026-12.zip"
+    },
+    {
+      "group": "236",
+      "title": "吾妻線",
+      "route_code": "吾妻線",
+      "raw_pages": 4,
+      "stops": 18,
+      "trips": 71,
+      "stop_times": 959,
+      "trips_by_day_direction": {
+        "holiday-down": 18,
+        "holiday-up": 17,
+        "weekday-down": 18,
+        "weekday-up": 18
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-236-2026-12.zip"
+    },
+    {
+      "group": "237",
+      "title": "両毛線",
+      "route_code": "両毛線",
+      "raw_pages": 4,
+      "stops": 22,
+      "trips": 229,
+      "stop_times": 3073,
+      "trips_by_day_direction": {
+        "holiday-down": 56,
+        "holiday-up": 60,
+        "weekday-down": 55,
+        "weekday-up": 58
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-237-2026-12.zip"
+    },
+    {
+      "group": "238",
+      "title": "高崎線・上越線",
+      "route_code": "高崎線・上越線",
+      "raw_pages": 4,
+      "stops": 38,
+      "trips": 783,
+      "stop_times": 11075,
+      "trips_by_day_direction": {
+        "holiday-down": 192,
+        "holiday-up": 189,
+        "weekday-down": 202,
+        "weekday-up": 200
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-238-2026-12.zip"
+    },
+    {
+      "group": "240",
+      "title": "常磐線",
+      "route_code": "常磐線",
+      "raw_pages": 4,
+      "stops": 81,
+      "trips": 859,
+      "stop_times": 14151,
+      "trips_by_day_direction": {
+        "holiday-down": 242,
+        "holiday-up": 195,
+        "weekday-down": 231,
+        "weekday-up": 191
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-240-2026-12.zip"
+    },
+    {
+      "group": "241",
+      "title": "日光線",
+      "route_code": "日光線",
+      "raw_pages": 4,
+      "stops": 7,
+      "trips": 101,
+      "stop_times": 623,
+      "trips_by_day_direction": {
+        "holiday-down": 25,
+        "holiday-up": 25,
+        "weekday-down": 25,
+        "weekday-up": 26
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-241-2026-12.zip"
+    },
+    {
+      "group": "242",
+      "title": "烏山線",
+      "route_code": "烏山線",
+      "raw_pages": 4,
+      "stops": 10,
+      "trips": 54,
+      "stop_times": 516,
+      "trips_by_day_direction": {
+        "holiday-down": 14,
+        "holiday-up": 13,
+        "weekday-down": 14,
+        "weekday-up": 13
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-242-2026-12.zip"
+    },
+    {
+      "group": "243",
+      "title": "水郡線",
+      "route_code": "水郡線",
+      "raw_pages": 4,
+      "stops": 46,
+      "trips": 158,
+      "stop_times": 2632,
+      "trips_by_day_direction": {
+        "holiday-down": 39,
+        "holiday-up": 39,
+        "weekday-down": 40,
+        "weekday-up": 40
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-243-2026-12.zip"
+    },
+    {
+      "group": "246",
+      "title": "水戸線",
+      "route_code": "水戸線",
+      "raw_pages": 4,
+      "stops": 21,
+      "trips": 130,
+      "stop_times": 2012,
+      "trips_by_day_direction": {
+        "holiday-down": 33,
+        "holiday-up": 33,
+        "weekday-down": 32,
+        "weekday-up": 32
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-246-2026-12.zip"
+    },
+    {
+      "group": "250",
+      "title": "磐越東線",
+      "route_code": "磐越東線",
+      "raw_pages": 4,
+      "stops": 16,
+      "trips": 72,
+      "stop_times": 758,
+      "trips_by_day_direction": {
+        "holiday-down": 18,
+        "holiday-up": 19,
+        "weekday-down": 17,
+        "weekday-up": 18
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-250-2026-12.zip"
+    },
+    {
+      "group": "251",
+      "title": "北上線",
+      "route_code": "北上線",
+      "raw_pages": 4,
+      "stops": 10,
+      "trips": 8,
+      "stop_times": 68,
+      "trips_by_day_direction": {
+        "holiday-down": 1,
+        "holiday-up": 2,
+        "weekday-down": 2,
+        "weekday-up": 3
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-251-2026-12.zip"
+    },
+    {
+      "group": "252",
+      "title": "米坂線",
+      "route_code": "米坂線",
+      "raw_pages": 4,
+      "stops": 20,
+      "trips": 78,
+      "stop_times": 702,
+      "trips_by_day_direction": {
+        "holiday-down": 20,
+        "holiday-up": 18,
+        "weekday-down": 20,
+        "weekday-up": 20
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-252-2026-12.zip"
+    },
+    {
+      "group": "254",
+      "title": "左沢線",
+      "route_code": "左沢線",
+      "raw_pages": 4,
+      "stops": 12,
+      "trips": 72,
+      "stop_times": 756,
+      "trips_by_day_direction": {
+        "holiday-down": 17,
+        "holiday-up": 19,
+        "weekday-down": 17,
+        "weekday-up": 19
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-254-2026-12.zip"
+    },
+    {
+      "group": "255",
+      "title": "白新線・羽越本線",
+      "route_code": "白新線・羽越本線",
+      "raw_pages": 4,
+      "stops": 69,
+      "trips": 418,
+      "stop_times": 5197,
+      "trips_by_day_direction": {
+        "holiday-down": 110,
+        "holiday-up": 100,
+        "weekday-down": 107,
+        "weekday-up": 101
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-255-2026-12.zip"
+    },
+    {
+      "group": "256",
+      "title": "陸羽西線",
+      "route_code": "陸羽西線",
+      "raw_pages": 4,
+      "stops": 9,
+      "trips": 36,
+      "stop_times": 296,
+      "trips_by_day_direction": {
+        "holiday-down": 9,
+        "holiday-up": 9,
+        "weekday-down": 9,
+        "weekday-up": 9
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-256-2026-12.zip"
+    },
+    {
+      "group": "258",
+      "title": "田沢湖線・奥羽本線",
+      "route_code": "田沢湖線・奥羽本線",
+      "raw_pages": 4,
+      "stops": 69,
+      "trips": 612,
+      "stop_times": 6448,
+      "trips_by_day_direction": {
+        "holiday-down": 163,
+        "holiday-up": 148,
+        "weekday-down": 154,
+        "weekday-up": 147
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-258-2026-12.zip"
+    },
+    {
+      "group": "259",
+      "title": "男鹿線",
+      "route_code": "男鹿線",
+      "raw_pages": 4,
+      "stops": 10,
+      "trips": 60,
+      "stop_times": 594,
+      "trips_by_day_direction": {
+        "holiday-down": 15,
+        "holiday-up": 16,
+        "weekday-down": 14,
+        "weekday-up": 15
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-259-2026-12.zip"
+    },
+    {
+      "group": "261",
+      "title": "磐越西線",
+      "route_code": "磐越西線",
+      "raw_pages": 4,
+      "stops": 43,
+      "trips": 191,
+      "stop_times": 2179,
+      "trips_by_day_direction": {
+        "holiday-down": 48,
+        "holiday-up": 48,
+        "weekday-down": 48,
+        "weekday-up": 47
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-261-2026-12.zip"
+    },
+    {
+      "group": "262",
+      "title": "只見線",
+      "route_code": "只見線",
+      "raw_pages": 4,
+      "stops": 36,
+      "trips": 34,
+      "stop_times": 768,
+      "trips_by_day_direction": {
+        "holiday-down": 8,
+        "holiday-up": 8,
+        "weekday-down": 9,
+        "weekday-up": 9
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-262-2026-12.zip"
+    },
+    {
+      "group": "264",
+      "title": "仙石線",
+      "route_code": "仙石線",
+      "raw_pages": 4,
+      "stops": 33,
+      "trips": 417,
+      "stop_times": 7031,
+      "trips_by_day_direction": {
+        "holiday-down": 98,
+        "holiday-up": 101,
+        "weekday-down": 107,
+        "weekday-up": 111
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-264-2026-12.zip"
+    },
+    {
+      "group": "265",
+      "title": "仙山線",
+      "route_code": "仙山線",
+      "raw_pages": 4,
+      "stops": 20,
+      "trips": 210,
+      "stop_times": 2558,
+      "trips_by_day_direction": {
+        "holiday-down": 53,
+        "holiday-up": 53,
+        "weekday-down": 52,
+        "weekday-up": 52
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-265-2026-12.zip"
+    },
+    {
+      "group": "266",
+      "title": "石巻線",
+      "route_code": "石巻線",
+      "raw_pages": 4,
+      "stops": 14,
+      "trips": 82,
+      "stop_times": 770,
+      "trips_by_day_direction": {
+        "holiday-down": 19,
+        "holiday-up": 22,
+        "weekday-down": 19,
+        "weekday-up": 22
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-266-2026-12.zip"
+    },
+    {
+      "group": "267",
+      "title": "気仙沼線・気仙沼線BRT",
+      "route_code": "気仙沼線・気仙沼線BRT",
+      "raw_pages": 4,
+      "stops": 7,
+      "trips": 36,
+      "stop_times": 230,
+      "trips_by_day_direction": {
+        "holiday-down": 9,
+        "holiday-up": 9,
+        "weekday-down": 9,
+        "weekday-up": 9
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [
+        "不動の沢",
+        "南三陸町役場・病院前",
+        "南気仙沼",
+        "大谷まち",
+        "大谷海岸",
+        "小金沢",
+        "岩月",
+        "志津川",
+        "志津川中央団地",
+        "最知",
+        "本吉",
+        "東新城",
+        "松岩",
+        "歌津",
+        "気仙沼市立病院",
+        "清水浜",
+        "蔵内",
+        "赤岩港",
+        "陸前小泉",
+        "陸前戸倉",
+        "陸前横山",
+        "陸前港",
+        "陸前階上"
+      ],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-267-2026-12.zip"
+    },
+    {
+      "group": "268",
+      "title": "陸羽東線",
+      "route_code": "陸羽東線",
+      "raw_pages": 4,
+      "stops": 15,
+      "trips": 90,
+      "stop_times": 976,
+      "trips_by_day_direction": {
+        "holiday-down": 23,
+        "holiday-up": 22,
+        "weekday-down": 23,
+        "weekday-up": 22
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-268-2026-12.zip"
+    },
+    {
+      "group": "269",
+      "title": "大船渡線・大船渡線BRT",
+      "route_code": "大船渡線・大船渡線BRT",
+      "raw_pages": 4,
+      "stops": 14,
+      "trips": 36,
+      "stop_times": 476,
+      "trips_by_day_direction": {
+        "holiday-down": 9,
+        "holiday-up": 10,
+        "weekday-down": 8,
+        "weekday-up": 9
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [
+        "上鹿折",
+        "下船渡",
+        "八幡大橋（東陵高校）",
+        "内湾入口（八日町）",
+        "唐桑大沢",
+        "地ノ森",
+        "大船渡",
+        "大船渡丸森",
+        "大船渡魚市場前",
+        "奇跡の一本松",
+        "小友",
+        "栃ヶ沢公園",
+        "田茂山",
+        "碁石海岸口",
+        "竹駒",
+        "細浦",
+        "脇ノ沢",
+        "西下",
+        "長部",
+        "陸前今泉",
+        "陸前矢作",
+        "陸前高田",
+        "高田病院",
+        "高田高校前",
+        "鹿折唐桑"
+      ],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-269-2026-12.zip"
+    },
+    {
+      "group": "274",
+      "title": "花輪線",
+      "route_code": "花輪線",
+      "raw_pages": 4,
+      "stops": 27,
+      "trips": 42,
+      "stop_times": 800,
+      "trips_by_day_direction": {
+        "holiday-down": 10,
+        "holiday-up": 11,
+        "weekday-down": 10,
+        "weekday-up": 11
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-274-2026-12.zip"
+    },
+    {
+      "group": "275",
+      "title": "五能線",
+      "route_code": "五能線",
+      "raw_pages": 4,
+      "stops": 46,
+      "trips": 112,
+      "stop_times": 1483,
+      "trips_by_day_direction": {
+        "holiday-down": 27,
+        "holiday-up": 25,
+        "weekday-down": 31,
+        "weekday-up": 29
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-275-2026-12.zip"
+    },
+    {
+      "group": "277",
+      "title": "八戸線",
+      "route_code": "八戸線",
+      "raw_pages": 4,
+      "stops": 24,
+      "trips": 83,
+      "stop_times": 1134,
+      "trips_by_day_direction": {
+        "holiday-down": 21,
+        "holiday-up": 21,
+        "weekday-down": 20,
+        "weekday-up": 21
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-277-2026-12.zip"
+    },
+    {
+      "group": "278",
+      "title": "大湊線",
+      "route_code": "大湊線",
+      "raw_pages": 4,
+      "stops": 11,
+      "trips": 44,
+      "stop_times": 362,
+      "trips_by_day_direction": {
+        "holiday-down": 11,
+        "holiday-up": 11,
+        "weekday-down": 11,
+        "weekday-up": 11
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-278-2026-12.zip"
+    },
+    {
+      "group": "280",
+      "title": "津軽線",
+      "route_code": "津軽線",
+      "raw_pages": 4,
+      "stops": 11,
+      "trips": 35,
+      "stop_times": 385,
+      "trips_by_day_direction": {
+        "holiday-down": 9,
+        "holiday-up": 8,
+        "weekday-down": 9,
+        "weekday-up": 9
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-280-2026-12.zip"
+    },
+    {
+      "group": "295",
+      "title": "上野東京ライン",
+      "route_code": "JU / JT",
+      "raw_pages": 4,
+      "stops": 12,
+      "trips": 690,
+      "stop_times": 6110,
+      "trips_by_day_direction": {
+        "holiday-down": 169,
+        "holiday-up": 172,
+        "weekday-down": 175,
+        "weekday-up": 174
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-295-2026-12.zip"
+    },
+    {
+      "group": "296",
+      "title": "上越線・北越急行",
+      "route_code": "上越線・北越急行",
+      "raw_pages": 4,
+      "stops": 36,
+      "trips": 158,
+      "stop_times": 2381,
+      "trips_by_day_direction": {
+        "holiday-down": 39,
+        "holiday-up": 41,
+        "weekday-down": 38,
+        "weekday-up": 40
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-296-2026-12.zip"
+    },
+    {
+      "group": "608",
+      "title": "横浜線",
+      "route_code": "横浜線",
+      "raw_pages": 4,
+      "stops": 22,
+      "trips": 622,
+      "stop_times": 11517,
+      "trips_by_day_direction": {
+        "holiday-down": 149,
+        "holiday-up": 148,
+        "weekday-down": 164,
+        "weekday-up": 161
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-608-2026-12.zip"
+    },
+    {
+      "group": "623",
+      "title": "京浜東北線・根岸線",
+      "route_code": "JK",
+      "raw_pages": 4,
+      "stops": 47,
+      "trips": 1263,
+      "stop_times": 37221,
+      "trips_by_day_direction": {
+        "holiday-down": 290,
+        "holiday-up": 287,
+        "weekday-down": 343,
+        "weekday-up": 343
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-623-2026-12.zip"
+    },
+    {
+      "group": "624",
+      "title": "京葉線",
+      "route_code": "京葉線",
+      "raw_pages": 4,
+      "stops": 19,
+      "trips": 889,
+      "stop_times": 11122,
+      "trips_by_day_direction": {
+        "holiday-down": 219,
+        "holiday-up": 218,
+        "weekday-down": 226,
+        "weekday-up": 226
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-624-2026-12.zip"
+    },
+    {
+      "group": "628",
+      "title": "埼京線・川越線・東京臨海高速鉄道（りんかい線）・相鉄線",
+      "route_code": "JA",
+      "raw_pages": 4,
+      "stops": 34,
+      "trips": 962,
+      "stop_times": 15078,
+      "trips_by_day_direction": {
+        "holiday-down": 228,
+        "holiday-up": 225,
+        "weekday-down": 258,
+        "weekday-up": 251
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-628-2026-12.zip"
+    },
+    {
+      "group": "630",
+      "title": "山手線",
+      "route_code": "JY",
+      "raw_pages": 4,
+      "stops": 30,
+      "trips": 1037,
+      "stop_times": 30922,
+      "trips_by_day_direction": {
+        "holiday-down": 260,
+        "holiday-up": 255,
+        "weekday-down": 267,
+        "weekday-up": 255
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-630-2026-12.zip"
+    },
+    {
+      "group": "642",
+      "title": "常磐線・常磐線（快速）",
+      "route_code": "常磐線・常磐線（快速）",
+      "raw_pages": 4,
+      "stops": 13,
+      "trips": 552,
+      "stop_times": 5866,
+      "trips_by_day_direction": {
+        "holiday-down": 138,
+        "holiday-up": 137,
+        "weekday-down": 137,
+        "weekday-up": 140
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-642-2026-12.zip"
+    },
+    {
+      "group": "652",
+      "title": "青梅線・五日市線",
+      "route_code": "青梅線・五日市線",
+      "raw_pages": 4,
+      "stops": 32,
+      "trips": 763,
+      "stop_times": 9151,
+      "trips_by_day_direction": {
+        "holiday-down": 188,
+        "holiday-up": 184,
+        "weekday-down": 196,
+        "weekday-up": 195
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-652-2026-12.zip"
+    },
+    {
+      "group": "659",
+      "title": "中央線・総武線（各駅停車）",
+      "route_code": "中央線・総武線（各駅停車）",
+      "raw_pages": 4,
+      "stops": 39,
+      "trips": 1432,
+      "stop_times": 31791,
+      "trips_by_day_direction": {
+        "holiday-down": 297,
+        "holiday-up": 300,
+        "weekday-down": 410,
+        "weekday-up": 425
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-659-2026-12.zip"
+    },
+    {
+      "group": "661",
+      "title": "鶴見線",
+      "route_code": "鶴見線",
+      "raw_pages": 4,
+      "stops": 13,
+      "trips": 326,
+      "stop_times": 2586,
+      "trips_by_day_direction": {
+        "holiday-down": 69,
+        "holiday-up": 68,
+        "weekday-down": 95,
+        "weekday-up": 94
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-661-2026-12.zip"
+    },
+    {
+      "group": "703",
+      "title": "南武線",
+      "route_code": "南武線",
+      "raw_pages": 4,
+      "stops": 26,
+      "trips": 733,
+      "stop_times": 15612,
+      "trips_by_day_direction": {
+        "holiday-down": 164,
+        "holiday-up": 169,
+        "weekday-down": 202,
+        "weekday-up": 198
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-703-2026-12.zip"
+    },
+    {
+      "group": "705",
+      "title": "八高線",
+      "route_code": "八高線",
+      "raw_pages": 4,
+      "stops": 16,
+      "trips": 120,
+      "stop_times": 1266,
+      "trips_by_day_direction": {
+        "holiday-down": 26,
+        "holiday-up": 28,
+        "weekday-down": 32,
+        "weekday-up": 34
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-705-2026-12.zip"
+    },
+    {
+      "group": "706",
+      "title": "八高線・川越線",
+      "route_code": "八高線・川越線",
+      "raw_pages": 4,
+      "stops": 14,
+      "trips": 376,
+      "stop_times": 2734,
+      "trips_by_day_direction": {
+        "holiday-down": 92,
+        "holiday-up": 92,
+        "weekday-down": 96,
+        "weekday-up": 96
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-706-2026-12.zip"
+    },
+    {
+      "group": "708",
+      "title": "武蔵野線",
+      "route_code": "武蔵野線",
+      "raw_pages": 4,
+      "stops": 31,
+      "trips": 567,
+      "stop_times": 13689,
+      "trips_by_day_direction": {
+        "holiday-down": 140,
+        "holiday-up": 136,
+        "weekday-down": 147,
+        "weekday-up": 144
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-708-2026-12.zip"
+    },
+    {
+      "group": "979",
+      "title": "釜石線",
+      "route_code": "釜石線",
+      "raw_pages": 4,
+      "stops": 25,
+      "trips": 50,
+      "stop_times": 862,
+      "trips_by_day_direction": {
+        "holiday-down": 13,
+        "holiday-up": 12,
+        "weekday-down": 13,
+        "weekday-up": 12
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-979-2026-12.zip"
+    },
+    {
+      "group": "980",
+      "title": "山田線",
+      "route_code": "山田線",
+      "raw_pages": 4,
+      "stops": 15,
+      "trips": 100,
+      "stop_times": 671,
+      "trips_by_day_direction": {
+        "holiday-down": 25,
+        "holiday-up": 24,
+        "weekday-down": 26,
+        "weekday-up": 25
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-980-2026-12.zip"
+    }
+  ],
+  "incomplete_groups": [],
+  "excluded": [
+    {
+      "group": "699",
+      "reason": "Tobu Railway, not JR East"
+    },
+    {
+      "groups": [
+        "267",
+        "269"
+      ],
+      "reason": "BRT schedules are out of scope; the conventional rail trips in those combined timetable pages are retained"
+    }
+  ],
+  "already_imported": [
+    "102",
+    "658"
+  ]
+}

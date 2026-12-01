@@ -85,3 +85,40 @@ JR East source sheets: [weekday southbound](https://timetables.jreast.co.jp/2612
 ```sh
 python scripts/export-jreast-shonan-gtfs.py
 ```
+
+## JR East route timetables · December 2026
+
+`jreast-<group>-2026-12.zip` contains the remaining feeds captured from the
+[JR East digital timetable index](https://timetables.jreast.co.jp/2612/).
+The importer adds 64 timetable groups; the previously prepared group 102
+(Shōnan–Shinjuku) and group 658 (Chūō Rapid) remain as separate feeds. Every
+new group has weekday and Saturday/holiday sheets in both directions. The 64
+new feeds contain 22,553 trips and 344,020 stop times; together with the two
+existing feeds, the 66 JR East timetable feeds contain 23,902 trips and
+367,923 stop times.
+
+The source snapshots are preserved in `sources/jreast-2026-12-raw/` and
+normalized per group in `sources/jreast-<group>-2026-12.json`. The importer
+and its result summary are `scripts/import-jreast-2026-12.py` and
+`sources/jreast-2026-12-import-report.json`. The report lists every captured
+group, sheet count, matched stops, trips, and source-line gaps. Route coverage
+was checked against the [JR East route list](https://ja.wikipedia.org/wiki/東日本旅客鉄道#路線);
+combined route pages remain grouped as published. Group 699 is excluded
+because it is Tobu Railway. BRT-only trips are omitted from the combined
+groups 267 and 269, while their conventional rail trips are retained, as
+requested. Freight-only corridors without passenger timetable service are
+outside these feeds.
+
+The raw capture contains 256 pages for the 64 new groups. Six Shinkansen
+snapshots have a single missing source line (line 12); it is a blank line in
+the JR East page text, not a timetable row. All four sheets are present for
+every new group, and there are no unmatched in-scope stops or over-wide table
+rows. The GTFS feeds use the map's existing station IDs; newer stations that
+were not in the older map extract are added locally using the source OSM
+snapshot or the published station location.
+
+To recreate the new feeds:
+
+```sh
+python scripts/import-jreast-2026-12.py
+```
