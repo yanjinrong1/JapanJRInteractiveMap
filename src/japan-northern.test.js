@@ -62,6 +62,6 @@ test('northern alignment preserves branch topology and consecutive parallel lane
   const [js,ju,jk]=[607,597,596].map(cross);
   assert.ok(js<ju&&ju<jk,`Lane order at zoom ${zoom}`);
   assert.ok(Math.abs((ju-js)/(jk-ju)-1)<.08,`Uneven rail gaps at zoom ${zoom}`);
-  for(const span of Object.values(spans))assert.ok(span.distance>0&&span.distance<=5*gap+.001);
+  for(const span of Object.values(spans).filter(span=>span.a))assert.ok(span.distance>0&&span.distance<=5*gap+.001);
  }
 });

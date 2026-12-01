@@ -45,7 +45,7 @@ function references(routes) {
  if(guides.has(routes))return guides.get(routes);
  const sample=(id,minLng,maxLng)=>{
   const points=routes.filter(route=>route.line===id).flatMap(route=>route.points)
-   .filter(([lat,lng])=>lat>35.724&&lat<35.95&&lng>minLng&&lng<maxLng)
+   .filter(([lat,lng])=>lat>35.724&&lat<36.015&&lng>minLng&&lng<maxLng)
    .sort((a,b)=>a[0]-b[0]);
   const interpolate=lat=>{
    let a=0,b=points.length-1;
@@ -66,13 +66,13 @@ function references(routes) {
    return [lat,lng/weight];
   };
  };
- const result={jk:sample(596,139.60,139.78),ja:sample(600,139.60,139.74),shinkansen:sample(435,139.60,139.78)};
+ const result={jk:sample(596,139.60,139.78),ja:sample(600,139.60,139.74),shinkansen:sample(435,139.60,139.78),utsu:sample(UTSUNOMIYA,139.60,139.78),takasaki:sample(400,139.60,139.78),noda:sample(465,139.60,139.78)};
  guides.set(routes,result);
  return result;
 }
 
 export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippori) {
- const {jk:sourceJk,ja,shinkansen}=references(routes);
+ const {jk:sourceJk,ja,shinkansen,utsu,takasaki,noda:sourceNoda}=references(routes);
  // Keep the strip within the local rail corridor on overview maps.
  const pxPerMetre=Math.abs(project([35.78,139.721]).x-project([35.78,139.72]).x)/87.5;
  const stationGap=gap;
@@ -132,19 +132,22 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
    path.splice(0,path.length,...result);
   }
  };
- const guideForShinkansen=lat=>{
-  const t=smooth(omiya+.0008,omiya+.007,lat);
-  return [lat,mix(westernGuide(lat)[1],shinkansen(lat)[1],t)];
+ const omiyaGuide=lat=>{
+  const station=jk(omiya)[1];
+  const tangent=(jk(omiya)[1]-jk(omiya-.0006)[1])/.0006;
+  const straight=station+tangent*(lat-omiya);
+  const blend=smooth(omiya+.0005,omiya+.007,lat);
+  return [lat,mix(straight,shinkansen(lat)[1],blend)];
  };
  apply(596,35.728,omiya+.0001,jk,northSlots[596],lat=>smooth(35.728,35.730,lat));
  apply(597,35.748,omiya+.0001,jk,northSlots[597],lat=>smooth(35.748,35.752,lat));
  apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.7447,lat));
  apply(600,35.769,omiya+.0005,westernGuide,lat=>mix(northSlots[600](lat),.5,detached(lat)),lat=>smooth(35.769,35.777,lat));
- apply(435,35.733,35.930,guideForShinkansen,lat=>{
+ apply(435,35.733,35.99,lat=>lat>=omiya?omiyaGuide(lat):westernGuide(lat),lat=>{
   const westSlot=-3+.5*nearOmiya(lat);
   const slot=mix(mix(northSlots[435](lat),westSlot,westward(lat)),-.5,detached(lat));
-  return slot*(1-smooth(omiya+.0008,omiya+.007,lat));
- },lat=>smooth(35.733,35.739,lat)*(1-smooth(35.925,35.930,lat)));
+  return lat>=omiya?mix(-2.5,-.5,smooth(35.919,35.93,lat)):slot;
+ },lat=>smooth(35.733,35.739,lat)*(1-smooth(35.982,35.99,lat)));
 
  // The Omiya branch enters the eastern trunk from the west. Give it the
  // next lane beside JS so it remains visible up to its existing endpoint.
@@ -240,6 +243,47 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   }
  }
 
+ // Omiya's northern station throat is one strip up to the branch points.
+ // Its centre starts on the platform axis, then returns to the source
+ // Shinkansen curve without inheriting the terminal track's small turns.
+ const throat=(id,slot,blendOut,select,guide=omiyaGuide)=>{
+  const lo=omiya-.00025,hi=blendOut[1];
+  apply(id,lo,hi,guide,slot,lat=>1-smooth(blendOut[0],hi,lat),select);
+  for(const path of byLine.get(id)||[]){
+   if(!select(path))continue;
+   const fromStation=([lat,lng])=>Math.hypot(lat-omiya,(lng-139.62419)*.8);
+   const atStart=fromStation(path[0])<fromStation(path.at(-1));
+   const end=atStart?path[0]:path.at(-1);
+   // Terminal data can start on the far side of a station footprint.
+   const delta=end[0]-omiya;
+   if(delta<=.00004||delta>.0025)continue;
+   const count=Math.ceil(delta/.000055);
+   const lead=Array.from({length:count},(_,i)=>{
+    const lat=omiya+delta*i/count;
+    return unproject(at(guide,lat,slot(lat)));
+   });
+   if(atStart)path.unshift(...lead);
+   else path.push(...lead.reverse());
+  }
+ };
+ const reachesNorth=path=>path.some(([lat,lng])=>lat>35.913&&lat<35.939&&lng>139.60&&lng<139.65);
+ const jd=lat=>-1.5-3*smooth(35.9072,35.912,lat);
+ throat(168,lat=>mix(-3.5,.5,smooth(35.910,35.924,lat)),[35.982,35.991],reachesNorth);
+ throat(421,jd,[35.920,35.928],reachesNorth);
+ const east=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.625&&lng<139.633);
+ const west=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.613&&lng<139.621);
+ const fork=(source,start,end)=>lat=>[lat,mix(omiyaGuide(lat)[1],source(lat)[1],smooth(start,end,lat))];
+ const eastGuide=fork(utsu,35.910,35.918);
+ const westGuide=fork(takasaki,35.918,35.927);
+ throat(607,()=>-.5,[35.932,35.940],east,eastGuide);
+ throat(607,()=>-.5,[35.932,35.940],west,westGuide);
+ throat(UTSUNOMIYA,()=>.5,[35.932,35.940],east,eastGuide);
+ throat(400,()=>.5,[35.932,35.940],west,westGuide);
+ const noda=lat=>[lat,mix(eastGuide(lat)[1],sourceNoda(lat)[1],smooth(35.920,35.926,lat))];
+ throat(465,()=>1.5,[35.926,35.932],reachesNorth,noda);
+ // Start Joetsu on the shared lane and release it onto the west branch.
+ apply(408,35.9759,35.991,shinkansen,()=>-.5,lat=>1-smooth(35.9761,35.980,lat));
+
  const anchor=(line,latitude,longitude,slot,radius)=>{
   const target=at(jk,latitude,slot);
   const center=project([latitude,longitude]);
@@ -263,9 +307,7 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   }
  };
  anchor(382,oji,139.73777,3,.0028);
- anchor(168,omiya,139.622255,-3.5,.003);
- anchor(465,omiya,139.623891,1.5,.004);
- anchor(UTSUNOMIYA,omiya,139.62419,.5,.002);
+
  const spans={};
  const stations={
   '003236':{lat:oji,slots:[2,3],guide:jk},
@@ -276,6 +318,15 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   if(!byLine.has(596))continue;
   const [a,b]=slots.map(slot=>at(guide,lat,slot));
   spans[id]={a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+ }
+ // Keep the Ina Line stop dots on their displaced platform tracks.
+ for(const [id,lat] of Object.entries({
+  '002881':35.920265,'002857':35.93577,'002844':35.942685,
+  '002835':35.950005,'002824':35.95701,'002812':35.96384,
+  '002802':35.971025,'002787':35.9796,
+ })){
+  if(!byLine.has(168))break;
+  spans[id]={point:at(omiyaGuide,lat,mix(-3.5,.5,smooth(35.910,35.924,lat)))};
  }
  return spans;
 }
