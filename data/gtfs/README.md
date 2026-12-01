@@ -20,3 +20,39 @@ line positions but does not determine connectivity or split a through line.
 The Shonan–Shinjuku service includes two patterns in the extension tables
 `route_patterns.txt` and `pattern_stops.txt`. Both patterns use one JS route
 and share the same geographic shapes through the central corridor.
+
+## JR East Chūō Rapid · December 2026
+
+[`jreast-chuo-rapid-2026-12.zip`](jreast-chuo-rapid-2026-12.zip) is a standalone
+GTFS Schedule feed for the 24 stations from Tokyo to Takao. It contains 1,086
+trip records and 19,780 stop times, with service dates from December 1 to 31,
+2026. The daily down train `449T` is published on both sheets and is stored once.
+
+| Schedule | Down | Up |
+| --- | ---: | ---: |
+| Weekday | 294 | 287 |
+| Saturday and holidays | 255 | 251 |
+
+Counts by schedule include `449T` on both applicable day types. The feed
+includes Rapid, Chūō Special Rapid, Ōme Special Rapid, commuter services, and
+Holiday Rapid Okutama. The Musashino service and limited express trains in the
+same tables are outside the JC feed. Through trains retain their published
+destination when available. Stop times cover Tokyo–Takao only.
+
+December 30 and 31 use the holiday schedule. The separately announced New
+Year's Eve overnight extras were published with approximate endpoint times and
+are outside this feed. Stops shown as passing or outside the itinerary are
+omitted. Where the source shows one time per stop, both GTFS time fields use
+that value. Late-night times use the GTFS service-day notation after `24:00:00`.
+
+JR East source tables: [weekday down](https://timetables.jreast.co.jp/2612/timetable-v/658d1.html),
+[weekday up](https://timetables.jreast.co.jp/2612/timetable-v/658u1.html),
+[holiday down](https://timetables.jreast.co.jp/2612/timetable-v/658d2.html),
+[holiday up](https://timetables.jreast.co.jp/2612/timetable-v/658u2.html).
+See [JR East's winter timetable notice](https://www.jreast.co.jp/press/2026/20261022_ho.pdf#page=8)
+for the year-end dates. The archive reuses the station IDs from the Japan map.
+Its normalized source data is in `sources/jreast-chuo-rapid-2026-12.json`.
+
+```sh
+python scripts/export-jreast-chuo-gtfs.py
+```
