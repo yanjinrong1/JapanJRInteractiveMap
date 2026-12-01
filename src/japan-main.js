@@ -10,7 +10,7 @@ import {offsetHamamatsucho} from './japan-hamamatsucho.js';
 import {alignShiodome} from './japan-shiodome.js';
 import {alignTokyoPlatform,isTokyoJr,tokyoPlatform} from './japan-tokyo-platform.js';
 import {routeIdentity} from './japan-route-identity.js';
-import {mapStroke, routePriority, stationRank} from './japan-map-scale.js';
+import {mapStroke, routePriority, stationRank, stationSymbolSize} from './japan-map-scale.js';
 import {installContinuousWheelZoom} from './japan-continuous-zoom.js';
 import {drawJapanRouteLabels} from './japan-route-labels.js';
 import './japan-route-labels.css';
@@ -36,7 +36,7 @@ document.querySelector('#app').innerHTML=`<main><aside id="jp-sidebar"><div clas
  <div class="jp-tt-controls" role="group" aria-label="班表 / Schedule"><button type="button" data-schedule="0"></button><button type="button" data-schedule="1"></button><button type="button" data-schedule="2"></button><button type="button" data-schedule="3"></button></div>
  </section></main>`;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const minStationLabelZoom=12.6, allStationLabelZoom=14;
+const minMajorStationLabelZoom=11.5, minStationLabelZoom=12.6, allStationLabelZoom=14;
 const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18,zoomSnap:0,zoomAnimation:!reducedMotion.matches,
  scrollWheelZoom:false,bounceAtZoomLimits:false,preferCanvas:true}).setView([37,137.2],5);
 const finishWheelZoom=installContinuousWheelZoom(map,reducedMotion);
@@ -100,7 +100,8 @@ const zoomIndicator=$('#zoom-level');
 const zoomLens=zoomIndicator.querySelector('.jp-zoom-lens');
 function updateZoomLevel(){
  const zoom=map.getZoom();
- map.getContainer().classList.toggle('jp-hide-station-names',zoom<minStationLabelZoom);
+ map.getContainer().classList.toggle('jp-hide-station-names',zoom<minMajorStationLabelZoom);
+ map.getContainer().classList.toggle('jp-major-station-names-only',zoom<minStationLabelZoom);
  const level=String(Math.round(zoom*10)/10);
  const label=t('缩放级别','Zoom level')+' '+level;
  if(zoomIndicator.title===label)return;
@@ -119,7 +120,19 @@ map.createPane('railLines');map.getPane('railLines').style.zIndex=410;
 map.createPane('railStations');map.getPane('railStations').style.zIndex=450;
 map.createPane('railHighlight').style.zIndex=420;
 const highlightRenderer=L.canvas({padding:.3,pane:'railHighlight'});
-const routeRenderer=L.canvas({padding:.3,pane:'railLines'}),stationRenderer=L.canvas({padding:.3,pane:'railStations'});
+const routeRenderer=L.canvas({padding:.3,pane:'railLines'});
+// Leaflet 1.9 rounds circle radii to whole pixels. Retain the fractional radius
+// so small stations grow smoothly and their hit area matches the drawn circle.
+const StationCanvas=L.Canvas.extend({
+ _updateCircle(layer){
+  if(!this._drawing||layer._empty())return;
+  const {x,y}=layer._point;
+  this._ctx.beginPath();
+  this._ctx.arc(x,y,layer.getRadius(),0,2*Math.PI);
+  this._fillStroke(this._ctx,layer);
+ }
+});
+const stationRenderer=new StationCanvas({padding:.3,pane:'railStations'});
 const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(map);
 map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
@@ -220,6 +233,10 @@ function isOverviewHub(id) {
   showingDiagram() && railJunctions.has(id);
 }
 
+function isMajorOverviewHub(id) {
+ return isOverviewHub(id)&&stationRanks[id].score>=18;
+}
+
 function drawStations(weight, zoom, level, project, unproject, bounds) {
  const candidates=[], moved=new Map(), skipped=new Set();
  if (zoom < 11) {
@@ -227,6 +244,8 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   return {visibleGroups:[],moved,skipped};
  }
  const lineWidth=showingOsm()?osmLineWidth(weight,zoom):weight;
+ const ordinarySize=stationSymbolSize(lineWidth,lineWeight==='bold',false);
+ const selectedSize=stationSymbolSize(lineWidth,lineWeight==='bold',true);
  const isOverview=level<13;
  const limitStationLabels=zoom>=minStationLabelZoom&&zoom<allStationLabelZoom;
  const ranked=[], nearbyStations=[];
@@ -256,8 +275,9 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const junction=showingDiagram()&&railJunctions.get(id);
    const sharedRailStop=junction&&[...group.lines].some(line=>junction.lines.has(line));
    const interchange=sharedRailStop || group.transfer || stationRanks[id].interchange;
-   let diameter = selected ? Math.max(9, weight*1.1) : weight*(interchange?1.1:1);
-   const border = selected ? 1.8 : Math.min(1.1, weight / 3);
+   const size=selected ? selectedSize : ordinarySize;
+   let {diameter}=size;
+   const {border}=size;
    const muted=highlightedLines.size&&!selected&&![...group.lines].some(line=>highlightedLines.has(line));
    const opacity = muted ? .42 : 1;
    const style = {color: selected ? '#15843b' : '#151d24', weight: border, opacity, fillOpacity: opacity};
@@ -279,7 +299,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
     : span?.point ?? project(platformPoint(group));
    if (symbolSpan?.a) {
     const {a,b,distance,axis={x:b.x-a.x,y:b.y-a.y}}=symbolSpan;
-    const block=roundedStationBlock(center,axis,distance,lineWidth,border,selected?9:0);
+    const block=roundedStationBlock(center,axis,distance,lineWidth,border,size.blockMinimum);
     polygon=block.polygon;
     diameter=block.width;
     bar.setLatLngs(polygon.map(unproject)).setStyle(style);
@@ -309,7 +329,8 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    center={x:center.x+unit.x*shift,y:center.y+unit.y*shift};
    span=high-low;
   }
-  const {polygon,width}=roundedStationBlock(center,axis,span,lineWidth,lead.style.weight,lead.selected?9:0);
+  const size=lead.selected ? selectedSize : ordinarySize;
+  const {polygon,width}=roundedStationBlock(center,axis,span,lineWidth,lead.style.weight,size.blockMinimum);
   return {...lead,members,center,polygon,diameter:width,span:lead.major?lead.span:undefined};
  }):candidates;
  // Let the crossing rule see both platforms even when the overview later
@@ -388,7 +409,8 @@ function drawStationLabels(groups,occupied) {
    if(rect[0]<4||rect[1]<2||rect[3]>size.y-2||rect[2]>size.x-4||occupied.some(r=>rect[0]<r[2]&&rect[2]>r[0]&&rect[1]<r[3]&&rect[3]>r[1]))continue;
    occupied.push(rect);
    labeled.add(id);
-   const icon=L.divIcon({className:'jp-diagram-label',html:escape(station.name),iconSize:[width,16],iconAnchor:[-dx,8-dy]});
+   const className=isMajorOverviewHub(id)?'jp-diagram-label jp-major-station-label':'jp-diagram-label';
+   const icon=L.divIcon({className,html:escape(station.name),iconSize:[width,16],iconAnchor:[-dx,8-dy]});
    L.marker(anchor,{icon,keyboard:false,interactive:false}).addTo(stationLabels);
    break;
   }
@@ -501,10 +523,10 @@ function drawMap(){
  }
  // Give eligible station names first choice of space before placing line names.
  stationLabels.clearLayers();
- if(zoom>=minStationLabelZoom){
-  const labelCandidates=denseLabels
-   ? visibleGroups.filter(({id})=>!denseLabels.has(id)||isOverviewHub(id))
-   : visibleGroups;
+ if(zoom>=minMajorStationLabelZoom){
+  const labelCandidates=zoom<minStationLabelZoom
+   ? visibleGroups.filter(({id})=>isMajorOverviewHub(id))
+   : visibleGroups.filter(({id})=>!denseLabels?.has(id)||isOverviewHub(id));
   drawStationLabels(labelCandidates,occupied);
  }
  drawJapanRouteLabels({L,map,layer:routeLabels,byLine:labelPaths,lines:network.lines,zoom,occupied});

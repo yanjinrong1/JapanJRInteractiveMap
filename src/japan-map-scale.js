@@ -17,6 +17,17 @@ export function stationRank(station, lines) {
 }
 
 export function mapStroke(base, zoom) {
- const scale = 2 ** (Math.min(0,zoom-13)*.5 + Math.max(0, zoom - 14) * .65);
- return {weight: base * scale, gap: (base + 1.0) * scale};
+ const scale = .5 * 2 ** (Math.min(0,zoom-11)*.5) * 1.43 ** Math.max(0,zoom-11);
+ return {weight: base * scale, gap: (base + 1) * scale};
+}
+
+export function stationSymbolSize(lineWidth, bold, selected) {
+ const scale = bold ? 1 : .5;
+ const diameter = Math.max(5.1 * scale, lineWidth + .35 * scale,
+  selected ? Math.max(9.8,lineWidth * 1.1) : 0);
+ return {
+  diameter,
+  border: selected ? 1.8 : 1.1 * scale,
+  blockMinimum: diameter * 1.15
+ };
 }
