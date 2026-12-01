@@ -16,6 +16,7 @@
 .dark-map .jp-diagram-map{background:#101923}
 .jp-diagram-label{font:600 12px/16px system-ui,sans-serif;white-space:nowrap;color:#1f3442;text-shadow:1px 0 #f3f6f7,-1px 0 #f3f6f7,0 1px #f3f6f7,0 -1px #f3f6f7}
 .dark-map .jp-diagram-label{color:#f5f8fa;text-shadow:1px 0 #101923,-1px 0 #101923,0 1px #101923,0 -1px #101923}
+.jp-hide-station-names :is(.jp-diagram-label,.jp-station-tooltip){visibility:hidden}
 
 .jp-zoom-level {
  display:grid;

@@ -123,6 +123,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
  const taken = [...occupied];
  const detailed = zoom >= 11, height = detailed ? 22 : 16;
  const padding = detailed ? 5 : 12;
+ const intersects = (a,b) => a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
  const ordered = [...byLine.keys()].sort((a,b) => routePriority(lines[b]) - routePriority(lines[a]) || a - b);
  for (const id of ordered) {
   const line=lines[id], identity=routeIdentity(line), name=identity.name;
@@ -133,7 +134,8 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
   const stored=cached?.zoom===zoom?cached.labels:[];
   const visible=stored.filter(item=>{
    const p=map.latLngToContainerPoint(item.anchor);
-   return !occupied.some(r=>p.x>=r[0]&&p.x<=r[2]&&p.y>=r[1]&&p.y<=r[3]) && p.x>-width&&p.y>-width&&p.x<size.x+width&&p.y<size.y+width;
+   const box=[p.x-item.halfX,p.y-item.halfY,p.x+item.halfX,p.y+item.halfY];
+   return !occupied.some(r=>intersects(r,box)) && p.x>-width&&p.y>-width&&p.x<size.x+width&&p.y<size.y+width;
   });
   for(const item of visible){
    const p=map.latLngToContainerPoint(item.anchor);
@@ -143,17 +145,17 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
   const anchors=visible.map(item=>map.latLngToContainerPoint(item.anchor));
   const candidates=routeCandidates(byLine.get(id), map, size, width, tolerance);
   let placed = visible.length>0;
-  for (const {x, y, angle, saved} of candidates) {
+  for (const {x, y, angle} of candidates) {
    if(anchors.some(p=>Math.hypot(p.x-x,p.y-y)<650))continue;
    const cos = Math.cos(angle), sin = Math.sin(angle);
    const halfX = (Math.abs(cos) * width + Math.abs(sin) * height) / 2;
    const halfY = (Math.abs(sin) * width + Math.abs(cos) * height) / 2;
    for (const sign of [-1]) {
-    const offset = saved ? 0 : sign * (height / 2 + (detailed ? 4 : 3));
+    const offset = sign * (height / 2 + (detailed ? 4 : 3));
     const cx = x - sin * offset, cy = y + cos * offset;
     const box = [cx-halfX-padding, cy-halfY-padding, cx+halfX+padding, cy+halfY+padding];
-    if (!saved && (box[0] < 3 || box[1] < 3 || box[2] > size.x-3 || box[3] > size.y-3 ||
-        taken.some(r => box[0] < r[2] && box[2] > r[0] && box[1] < r[3] && box[3] > r[1]))) continue;
+    if (box[0] < 3 || box[1] < 3 ||
+        box[2] > size.x-3 || box[3] > size.y-3 || taken.some(r=>intersects(r,box))) continue;
     
     const anchor=map.containerPointToLatLng([cx,cy]);
     const iconUrl=showBadge&&line.operator==='東日本旅客鉄道'&&name==='上野東京ライン'&&anchor.lat<35.6812
@@ -200,7 +202,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
      });
     }
     anchors.push({x:cx,y:cy});
-    stored.push({anchor,html});
+    stored.push({anchor,html,halfX:halfX+padding,halfY:halfY+padding});
     anchoredLabels.set(line,{zoom,labels:stored.slice(-160)});
     const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
     L.marker(anchor,{icon,interactive:false,keyboard:false}).addTo(layer);

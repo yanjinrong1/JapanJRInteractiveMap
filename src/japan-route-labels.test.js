@@ -48,6 +48,13 @@ test('labels find a visible stretch of long paths, reserve occupied space, and g
  assert.equal(render(14, paths, [[0,0,width,height]]).length, 0);
 });
 
+test('a cached route label moves if its edge would cover a new station name', () => {
+ const paths = new Map([[2, [[[110,40],[110,400]]]]]);
+ const [{point:[y,x]}] = render(13.2, paths);
+ const labels = render(13.2, paths, [[x+12,y-8,x+36,y+8]]);
+ assert.ok(labels.every(({point:[nextY,nextX]}) => nextY !== y || nextX !== x));
+});
+
 test('an uncoded route displays its name without a placeholder badge at detailed zoom', () => {
  const [label] = render(17, new Map([[2, [[[110,40],[110,400]]]]]));
  assert.equal(label.html.textContent, '津軽線');

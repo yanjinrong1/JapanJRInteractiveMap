@@ -21,7 +21,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {createIcons,Info,Plus,Minus,X,Layers,Maximize,List} from 'lucide';
 import {makeDraggablePanel} from './draggable-panel.js';
-import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, decodeStationPlatforms, overviewJapanStations} from './japan-display.js';
+import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, decodeStationPlatforms, denseJapanStations, overviewJapanStations} from './japan-display.js';
 import {createTimetablePanel,stationLineIds} from './japan-timetable.js';
 import {lineColor} from './japan-colors.js';
 import './style.css';
@@ -36,6 +36,7 @@ document.querySelector('#app').innerHTML=`<main><aside id="jp-sidebar"><div clas
  <div class="jp-tt-controls" role="group" aria-label="班表 / Schedule"><button type="button" data-schedule="0"></button><button type="button" data-schedule="1"></button><button type="button" data-schedule="2"></button><button type="button" data-schedule="3"></button></div>
  </section></main>`;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const minStationLabelZoom=12.6, allStationLabelZoom=14;
 const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18,zoomSnap:0,zoomAnimation:!reducedMotion.matches,
  scrollWheelZoom:false,bounceAtZoomLimits:false,preferCanvas:true}).setView([37,137.2],5);
 const finishWheelZoom=installContinuousWheelZoom(map,reducedMotion);
@@ -74,6 +75,14 @@ async function setBasemap(style){
   if(generation!==basemapGeneration)return;
   const layer=createVectorLayer(`https://tiles.openfreemap.org/styles/${style}`,'<a href="https://openfreemap.org/">OpenFreeMap</a> · © OpenMapTiles · '+attribution);
   vectorLayer=layer;layer.addTo(map);const gl=layer.getMaplibreMap();
+  gl.once('style.load',()=>{
+   // Rail station names come from the interactive layer, including on Liberty.
+   for(const item of gl.getStyle().layers){
+    if(item.type!=='symbol'||item['source-layer']!=='poi')continue;
+    const excludeRail=['!=',['get','class'],'rail'];
+    gl.setFilter(item.id,item.filter ? ['all',item.filter,excludeRail] : excludeRail);
+   }
+  });
   gl.on('load',()=>{
    if(generation!==basemapGeneration||vectorLayer!==layer)return;vectorLoaded=true;clearTimeout(basemapTimer);
    if(basemapLayer){map.removeLayer(basemapLayer);basemapLayer=null;}
@@ -90,7 +99,9 @@ const timetablePanel=createTimetablePanel($('#jp-timetable'),{t,escape,onClose:(
 const zoomIndicator=$('#zoom-level');
 const zoomLens=zoomIndicator.querySelector('.jp-zoom-lens');
 function updateZoomLevel(){
- const level=String(Math.round(map.getZoom()*10)/10);
+ const zoom=map.getZoom();
+ map.getContainer().classList.toggle('jp-hide-station-names',zoom<minStationLabelZoom);
+ const level=String(Math.round(zoom*10)/10);
  const label=t('缩放级别','Zoom level')+' '+level;
  if(zoomIndicator.title===label)return;
  zoomLens.textContent=level;
@@ -217,20 +228,22 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  }
  const lineWidth=showingOsm()?osmLineWidth(weight,zoom):weight;
  const isOverview=level<13;
- const ranked=[], overviewStations=[];
+ const limitStationLabels=zoom>=minStationLabelZoom&&zoom<allStationLabelZoom;
+ const ranked=[], nearbyStations=[];
  // Include offscreen neighbors so the density rule also works at viewport edges.
- const densityBounds=isOverview ? bounds.pad(.25) : bounds;
+ const densityBounds=isOverview||limitStationLabels ? bounds.pad(.25) : bounds;
  for (const [id, groups] of stationGroups.entries()) {
   const visible=groups.filter(group=>bounds.contains(platformPoint(group)));
   const priority=stationRanks[id].score;
   if (visible.length) ranked.push({id,groups:visible,priority});
-  if (!isOverview) continue;
+  if (!isOverview&&!limitStationLabels) continue;
   const nearby=visible[0]??groups.find(group=>densityBounds.contains(platformPoint(group)));
-  if (nearby) overviewStations.push({
+  if (nearby) nearbyStations.push({
    id,...project(platformPoint(nearby)),priority,hub:isOverviewHub(id),pinned:id===selectedStation
   });
  }
- const overviewIds=isOverview ? overviewJapanStations(overviewStations,level) : null;
+ const overviewIds=isOverview ? overviewJapanStations(nearbyStations,level) : null;
+ const denseLabels=limitStationLabels ? denseJapanStations(nearbyStations,112) : null;
  for (const {id,groups,priority} of ranked) {
   if (overviewIds && !overviewIds.has(id)) continue;
   const westernName=network.stations[id].name;
@@ -325,7 +338,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
     const ids=[...new Set(symbol.members.map(member=>member.id))];
     const names=[...new Set(ids.map(stationName))];
     const combined=L.polygon([],{renderer:stationRenderer,fillColor:'#fff',smoothFactor:0,lineJoin:'round',
-     bubblingMouseEvents:false}).bindTooltip(escape(names.join(' / ')));
+     bubblingMouseEvents:false}).bindTooltip(escape(names.join(' / ')),{className:'jp-station-tooltip'});
     if(ids.length===1)combined.on('click',()=>chooseStation(ids[0]));
     else{
      const choices=document.createElement('div');
@@ -357,15 +370,16 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   visibleGroups.push({id,anchor,point,bounds});
  }
  stationLayer.eachLayer(layer=>{if(!keep.has(layer)) stationLayer.removeLayer(layer);});
- return {visibleGroups,moved,skipped};
+ return {visibleGroups,moved,skipped,denseLabels};
 }
-function drawStationLabels(zoom,groups,occupied,labeled) {
+function drawStationLabels(groups,occupied) {
  const size=map.getSize();
  const ranked=groups.filter(({point})=>point.x>=0&&point.y>=0&&point.x<=size.x&&point.y<=size.y)
-  .sort((a,b)=>stationRanks[b.id].score-stationRanks[a.id].score);
+  .sort((a,b)=>Number(isOverviewHub(b.id))-Number(isOverviewHub(a.id)) || stationRanks[b.id].score-stationRanks[a.id].score);
+ const labeled=new Set();
  for(const {id,anchor,point,bounds} of ranked){
   const station=network.stations[id];
-  if(labeled.has(id)||(zoom===13&&station.lines.length<2))continue;
+  if(labeled.has(id))continue;
   const width=Math.max(26,station.name.length*13+7);
   const choices=[[bounds[2]-point.x+4,0],[bounds[0]-point.x-width-4,0],
    [8,bounds[1]-point.y-11],[-width-8,bounds[3]-point.y+11]];
@@ -476,7 +490,7 @@ function drawMap(){
    marker.getElement()?.querySelector('button').addEventListener('click',event=>{event.stopPropagation();clearStation();});
   }
  }
- const {visibleGroups,moved,skipped}=drawStations(weight, zoom, level, project, unproject,bounds);
+ const {visibleGroups,moved,skipped,denseLabels}=drawStations(weight, zoom, level, project, unproject,bounds);
  const occupied=visibleGroups.map(group=>group.bounds);
  transferLayer.clearLayers();
  if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer,moved,skipped});
@@ -485,14 +499,15 @@ function drawMap(){
   const r=control.getBoundingClientRect();
   if(r.width && r.height) occupied.push([r.left-mapRect.left,r.top-mapRect.top,r.right-mapRect.left,r.bottom-mapRect.top]);
  }
- // Keep the most important interchanges legible before filling space with route and local names.
+ // Give eligible station names first choice of space before placing line names.
  stationLabels.clearLayers();
- const labeled=new Set();
- const labelCandidates=level>=13 ? visibleGroups : [];
- const major=labelCandidates.filter(({id})=>stationRanks[id].interchange && stationRanks[id].score>=23);
- drawStationLabels(level,major,occupied,labeled);
- const reserved=drawJapanRouteLabels({L,map,layer:routeLabels,byLine:labelPaths,lines:network.lines,zoom,occupied});
- drawStationLabels(level,labelCandidates,reserved,labeled);
+ if(zoom>=minStationLabelZoom){
+  const labelCandidates=denseLabels
+   ? visibleGroups.filter(({id})=>!denseLabels.has(id)||isOverviewHub(id))
+   : visibleGroups;
+  drawStationLabels(labelCandidates,occupied);
+ }
+ drawJapanRouteLabels({L,map,layer:routeLabels,byLine:labelPaths,lines:network.lines,zoom,occupied});
  $('#routing-status').textContent=selectedStation!==null?t('已高亮本站线路 · 在左栏选择线路查看时刻表','Station lines highlighted · Choose a line to view its timetable'):t('点击地图或搜索选站','Select a station on the map or search');
 }
 function invalidateDraw(){drawCache='';activeCache='';drawMap();}
@@ -745,7 +760,7 @@ async function loadNetwork(){
     stationNamesByPoint.set(group.point,station.name);
     stationIdsByPoint.set(group.point,id);
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
-    const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
+    const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
     stationGroupKeys.set(rendered,id+':'+index);
     return rendered;

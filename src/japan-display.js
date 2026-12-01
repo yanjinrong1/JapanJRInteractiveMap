@@ -351,9 +351,7 @@ export function priorityJapanStations(ranked, spacing) {
   return visible;
 }
 
-export function overviewJapanStations(stations, level) {
-  const radius = 64;
-  const denseCount = 18;
+export function denseJapanStations(stations, radius = 64, denseCount = 18) {
   const buckets = new Map();
   const cell = ({x, y}) => [Math.floor(x / radius), Math.floor(y / radius)];
   for (const station of stations) {
@@ -374,7 +372,11 @@ export function overviewJapanStations(stations, level) {
     }
     if (count >= denseCount) dense.add(station.id);
   }
+  return dense;
+}
 
+export function overviewJapanStations(stations, level) {
+  const dense = denseJapanStations(stations);
   const ranked = stations.toSorted((a, b) =>
     Number(b.pinned) - Number(a.pinned) || Number(b.hub) - Number(a.hub) ||
     b.priority - a.priority || a.id - b.id
