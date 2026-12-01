@@ -1,14 +1,10 @@
 import {routeIdentity} from './japan-route-identity.js';
 import './japan-timetable.css';
+import {groupTitles,loadTimetableGroup,timetableGroups} from './japan-timetable-groups.js';
 
 const CHUO_RAPID = 598;
 const SHONAN_SHINJUKU = 607;
 const chuoWestStations = new Set(['003779','003921','003947','003942','004029']);
-const schedules = new Map([
- [CHUO_RAPID, () => import('../data/gtfs/sources/jreast-chuo-rapid-2026-12.json').then(module => module.default)],
- [SHONAN_SHINJUKU, () => import('../data/gtfs/sources/jreast-shonan-shinjuku-2026-12.json').then(module => module.default)]
-]);
-
 export function stationLineIds(station) {
  // The timetable confirms through service west of Tachikawa, where N02 uses
  // the physical Chūō Main Line for the map geometry.
@@ -16,11 +12,11 @@ export function stationLineIds(station) {
 }
 
 export function timetableDirectionLabels(line, translate) {
- if(line.id===SHONAN_SHINJUKU)return [translate('南行','Southbound'),translate('北行','Northbound')];
+ if([SHONAN_SHINJUKU,596,597,401].includes(line.id))return [translate('南行','Southbound'),translate('北行','Northbound')];
  const isLoop = (line.operator==='東日本旅客鉄道'&&line.name==='山手線') ||
   (line.operator==='西日本旅客鉄道'&&line.name==='大阪環状線') ||
   (line.operator==='名古屋市'&&routeIdentity(line).name==='名城線');
- return isLoop ? [translate('内回り','Inner loop'),translate('外回り','Outer loop')] :
+ return isLoop ? [translate('外回り','Outer loop'),translate('内回り','Inner loop')] :
   [translate('下り','Outbound'),translate('上り','Inbound')];
 }
 
@@ -63,6 +59,11 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
  const buttons=[...panel.querySelectorAll('[data-schedule]')];
  const closeButton=panel.querySelector('#jp-tt-close');
  const requests=new Map();
+ const groupSelect=document.createElement('select');
+ controls.before(groupSelect);
+ groupSelect.hidden=true;
+ let groupIndex=0;
+ groupSelect.addEventListener('change',()=>{groupIndex=groupSelect.selectedIndex;render();});
  let line, stationName, index=0, revision=0, rendered=false;
 
  function render() {
@@ -72,6 +73,7 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
   closeButton.textContent=t('收起','Collapse');
   scroll.setAttribute('aria-label',t('时刻表，可横向滚动','Timetable, scroll horizontally'));
   meta.replaceChildren();
+  groupSelect.hidden=true;
   scroll.scrollLeft=0;
   scroll.scrollTop=0;
   const message=value=>{scroll.innerHTML=`<p class="jp-tt-message" role="status">${value}</p>`;};
@@ -89,13 +91,22 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    button.textContent=`${dayLabel} · ${directions[i%2]}`;
    button.setAttribute('aria-pressed',String(i===index));
   }
-  const load=schedules.get(line.id);
-  if(!load){message(t('这条线路尚未导入时刻表。','No timetable has been imported for this line.'));rendered=true;return;}
+  const groups=timetableGroups(line);
+  if(!groups.length){message(t('这条线路尚未导入时刻表。','No timetable has been imported for this line.'));rendered=true;return;}
   message(t('正在载入时刻表…','Loading timetable…'));
-  const id=line.id;
-  if(!requests.has(id))requests.set(id,load().catch(error=>{requests.delete(id);throw error;}));
-  requests.get(id).then(sheets=>{
+  const load=group=>{
+   if(!requests.has(group))requests.set(group,loadTimetableGroup(group).catch(error=>{requests.delete(group);throw error;}));
+   return requests.get(group);
+  };
+  load(groups[groupIndex]).then(sheets=>{
    if(requestId!==revision||panel.hidden)return;
+   if(groups.length>1){
+    groupSelect.replaceChildren(...groups.map(group=>new Option(groupTitles[group],group)));
+    groupSelect.selectedIndex=groupIndex;
+    groupSelect.setAttribute('aria-label',t('班表区段','Timetable section'));
+    groupSelect.hidden=false;
+
+   }
    const sheet=sheets.find(item=>item.day===day&&item.direction===direction);
    if(!sheet){message(t('该班表暂无数据。','This schedule is unavailable.'));return;}
    scroll.innerHTML=sheetMarkup(sheet,stationName,escape,t);
@@ -109,7 +120,7 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
  return {
   open(route,station){
    const reuse=route===line&&station===stationName&&rendered;
-   if(route!==line)index=0;
+   if(route!==line){index=0;groupIndex=0;}
    line=route;stationName=station;panel.hidden=false;
    if(!reuse)render();
   },
