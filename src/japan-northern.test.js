@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {alignNorthernCorridor,northernRoutes} from './japan-northern.js';
+import {alignUenoCorridor} from './japan-ueno.js';
+import {extendJobanThrough} from './japan-joban.js';
+import {alignWesternCorridor} from './japan-western.js';
+import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
+import {mapStroke} from './japan-map-scale.js';
+
+const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
+const index=indexJapanDiagram(northernRoutes(routes));
+const bounds={getSouth:()=>35.705,getNorth:()=>35.94,getWest:()=>139.59,getEast:()=>139.8};
+const metres=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
+
+test('northern alignment preserves branch topology and consecutive parallel lanes',()=>{
+ for(const zoom of [11,12,13,14,15,16,17,18]){
+  const scale=256*2**zoom/360,cos=Math.cos(.625);
+  const project=([lat,lng])=>({x:lng*scale,y:-lat*scale/cos});
+  const unproject=({x,y})=>[-y*cos/scale,x/scale];
+  const {gap}=mapStroke(5,zoom);
+  const paths=layoutJapanDiagram(selectJapanDiagram(index,bounds),gap,project,unproject);
+  const nippori=alignUenoCorridor(paths,gap,project,unproject);
+  extendJobanThrough(paths,gap,project,unproject,{nippori,ueno:nippori?.ueno});
+  alignWesternCorridor(paths,gap,project,unproject,index);
+  const preserved=new Map([595,606].map(id=>[id,structuredClone(paths.get(id))]));
+  const spans=alignNorthernCorridor(paths,gap,project,unproject,index);
+  for(const [id,before] of preserved)assert.deepEqual(paths.get(id),before);
+  for(const id of [435,596,597,600,607])for(const path of paths.get(id)){
+   for(let i=1;i<path.length;i++){
+    const point=path[i];
+    if(point[0]<35.738||point[0]>35.91||point[1]<139.59||point[1]>139.76)continue;
+    assert.ok(metres(path[i-1],point)<350,`Unexpected jump on line ${id} at zoom ${zoom}`);
+   }
+  }
+  for(const [lat,lng,ids] of [
+   [35.754448,139.737296,[435,596,597,607]],
+   [35.777725,139.720842,[435,596,597,600,607]],
+   [35.90618,139.62419,[435,596,597,600,607]],
+  ])for(const id of ids)for(const path of paths.get(id)){
+   for(let i=1;i<path.length-1;i++){
+    const b=path[i];
+    if(Math.abs(b[0]-lat)>.002||Math.abs(b[1]-lng)>.006)continue;
+    let j=i-1,k=i+1;
+    while(j>0&&metres(path[j],b)<20)j--;
+    while(k<path.length-1&&metres(path[k],b)<20)k++;
+    const [a,c]=[path[j],path[k]],ab=metres(a,b),bc=metres(b,c),ac=metres(a,c);
+    if(ab<10||bc<10)continue;
+    const headingChange=Math.acos(Math.max(-1,Math.min(1,(ac**2-ab**2-bc**2)/(2*ab*bc))))*180/Math.PI;
+    assert.ok(headingChange<50,`Sharp turn on line ${id} at ${lat}, zoom ${zoom}: ${headingChange}`);
+   }
+  }
+  const section=project([35.823,139.70]);
+  const cross=id=>paths.get(id).flatMap(path=>path.slice(1).flatMap((point,i)=>{
+   const a=project(path[i]),b=project(point),t=(section.y-a.y)/(b.y-a.y);
+   return t>=0&&t<=1?[a.x+(b.x-a.x)*t]:[];
+  })).sort((a,b)=>Math.abs(a-section.x)-Math.abs(b-section.x))[0];
+  const [js,ju,jk]=[607,597,596].map(cross);
+  assert.ok(js<ju&&ju<jk,`Lane order at zoom ${zoom}`);
+  assert.ok(Math.abs((ju-js)/(jk-ju)-1)<.08,`Uneven rail gaps at zoom ${zoom}`);
+  for(const span of Object.values(spans))assert.ok(span.distance>0&&span.distance<=5*gap+.001);
+ }
+});

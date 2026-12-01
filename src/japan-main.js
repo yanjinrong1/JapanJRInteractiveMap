@@ -267,8 +267,12 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  for (const {id,groups,priority} of ranked) {
   if (overviewIds && !overviewIds.has(id)) continue;
   const station=network.stations[id];
-  if(showingDiagram()&&station.id==='003239')continue;
+  if(showingDiagram()&&station.id==='003239'){
+   for(const group of groups)skipped.add(group);
+   continue;
+  }
   const northHub=showingDiagram()&&northernHubs[station.id];
+  if(northHub)for(const group of groups.slice(1))skipped.add(group);
   const westernName=station.name;
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
   const platformGroups=northHub?groups.slice(0,1):showingDiagram()&&westernGroup>=0 ? westernPlatformGroups(westernName,groups) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
@@ -288,7 +292,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
-   const tokyoBlock=showingDiagram()&&(isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
+   const tokyoBlock=showingDiagram()&&(northHub&&span?.a||isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
 
    let symbolSpan=span;
    if(interchange && !span?.a){
