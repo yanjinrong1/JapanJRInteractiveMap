@@ -31,7 +31,7 @@ export function northernRoutes(routes) {
 }
 
 export const northernHubs = {
- '003236':{name:'王子',lat:35.754448,lines:[596,382,373]},
+ '003236':{name:'王子',lat:35.75283,lines:[596,382,373]},
  '003155':{name:'赤羽',lat:35.777725,lines:[600,607,597,596,435]},
  '002914':{name:'大宮',lat:omiya,lines:[168,435,600,607,597,596,465,408,UTSUNOMIYA]},
 };
@@ -100,22 +100,24 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  const oji=northernHubs['003236'].lat;
  const ojiToAkabane=lat=>smooth(35.758,35.773,lat);
  const westward=lat=>smooth(35.779,35.789,lat);
- const nearOmiya=lat=>smooth(35.891,35.902,lat);
+ const nearOmiya=lat=>smooth(35.896,35.9035,lat);
+ const detached=lat=>westward(lat)*(1-nearOmiya(lat));
  const mix=(a,b,t)=>a+(b-a)*t;
  const westernGuide=lat=>{
-  const t=westward(lat)*(1-nearOmiya(lat));
+  const t=detached(lat);
   return [lat,mix(jk(lat)[1],ja(lat)[1],t)];
  };
  const northSlots={
-  596:lat=>-1+3*smooth(35.744,35.753,lat)-ojiToAkabane(lat)+.5*nearOmiya(lat),
+  596:lat=>-1+smooth(35.739,35.743,lat)+2*smooth(35.745,35.7518,lat)-ojiToAkabane(lat)+.5*nearOmiya(lat),
   597:lat=>.5*nearOmiya(lat),
   607:lat=>-1+.5*nearOmiya(lat),
   600:lat=>-2+.5*nearOmiya(lat),
-  435:lat=>2+(-1-2*ojiToAkabane(lat))*smooth(35.744,35.753,lat)+1.5*nearOmiya(lat)+3*ojiToAkabane(lat),
+  435:lat=>2+(-1-2*ojiToAkabane(lat))*smooth(35.745,35.7518,lat)+1.5*nearOmiya(lat)+3*ojiToAkabane(lat),
  };
- const apply=(id,lo,hi,guide,slot,strength)=>{
+ const apply=(id,lo,hi,guide,slot,strength,select=()=>true)=>{
   const inArea=([lat,lng])=>lat>=lo&&lat<=hi&&lng>139.59&&lng<139.79;
   for(const path of byLine.get(id)||[]){
+   if(!select(path))continue;
    const result=[];
    for(let i=0;i<path.length;i++){
     const p=path[i],next=path[i+1];
@@ -136,13 +138,57 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  };
  apply(596,35.728,omiya+.0001,jk,northSlots[596],lat=>smooth(35.728,35.730,lat));
  apply(597,35.748,omiya+.0001,jk,northSlots[597],lat=>smooth(35.748,35.752,lat));
- apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.747,lat));
- apply(600,35.769,omiya+.0005,westernGuide,northSlots[600],lat=>smooth(35.769,35.777,lat));
+ apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.7447,lat));
+ apply(600,35.769,omiya+.0005,westernGuide,lat=>mix(northSlots[600](lat),.5,detached(lat)),lat=>smooth(35.769,35.777,lat));
  apply(435,35.733,35.930,guideForShinkansen,lat=>{
   const westSlot=-3+.5*nearOmiya(lat);
-  const slot=mix(northSlots[435](lat),westSlot,westward(lat));
+  const slot=mix(mix(northSlots[435](lat),westSlot,westward(lat)),-.5,detached(lat));
   return slot*(1-smooth(omiya+.0008,omiya+.007,lat));
  },lat=>smooth(35.733,35.739,lat)*(1-smooth(35.925,35.930,lat)));
+
+ // The Omiya branch enters the eastern trunk from the west. Give it the
+ // next lane beside JS so it remains visible up to its existing endpoint.
+ apply(446,35.864,35.8845,jk,()=>-2,lat=>smooth(35.864,35.873,lat),path=>
+  path.some(([lat,lng])=>lat>35.883&&lat<35.885&&lng>139.637&&lng<139.642));
+
+ // Separate the freight lead from the ring until it bends north into JK.
+ for(const path of byLine.get(607)||[]){
+  const points=path.map(project);
+  for(let i=1;i<path.length-1;i++){
+   const [lat,lng]=path[i];
+   if(lat<35.733||lat>35.743||lng<139.741||lng>139.756)continue;
+   const a=points[Math.max(0,i-3)],b=points[Math.min(points.length-1,i+3)];
+   const direction=Math.sign(b.x-a.x);
+   const dx=(b.x-a.x)*direction,dy=(b.y-a.y)*direction,d=Math.hypot(dx,dy);
+   if(!d)continue;
+   const blend=smooth(139.741,139.746,lng)*(1-smooth(35.739,35.743,lat));
+   const distance=gap*1.15*blend;
+   path[i]=unproject({x:points[i].x-dy/d*distance,y:points[i].y+dx/d*distance});
+  }
+ }
+
+ // Round the turnout using distances along JS. Its tight bend contains
+ // several nearly coincident vertices, so a fixed vertex window is unstable.
+ for(const path of byLine.get(607)||[]){
+  const points=path.map(project),distances=[0];
+  for(let i=1;i<points.length;i++)distances.push(distances[i-1]+Math.hypot(
+   points[i].x-points[i-1].x,points[i].y-points[i-1].y));
+  const radius=125*pxPerMetre;
+  for(let i=1;i<points.length-1;i++){
+   const [lat,lng]=path[i];
+   if(lat<35.737||lat>35.747||lng<139.745||lng>139.758)continue;
+   const strength=smooth(35.737,35.740,lat)*(1-smooth(35.745,35.747,lat));
+   let x=0,y=0,total=0;
+   let start=i;
+   while(start>0&&distances[i]-distances[start-1]<radius)start--;
+   for(let j=start;j<points.length&&distances[j]-distances[i]<radius;j++){
+    const relative=(distances[j]-distances[i])/radius;
+    const weight=(1-relative**2)**2*(distances[Math.min(j+1,points.length-1)]-distances[Math.max(j-1,0)]);
+    x+=points[j].x*weight;y+=points[j].y*weight;total+=weight;
+   }
+   if(total)path[i]=unproject({x:mix(points[i].x,x/total,strength),y:mix(points[i].y,y/total,strength)});
+  }
+ }
 
  if(nippori?.a&&nippori.b){
   const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
@@ -216,8 +262,7 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
    }
   }
  };
- anchor(382,oji,139.737296,3,.003);
- anchor(373,oji,139.737296,2.5,.0035);
+ anchor(382,oji,139.73777,3,.0028);
  anchor(168,omiya,139.622255,-3.5,.003);
  anchor(465,omiya,139.623891,1.5,.004);
  anchor(UTSUNOMIYA,omiya,139.62419,.5,.002);
