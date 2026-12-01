@@ -488,10 +488,11 @@ function drawMap(){
  // Keep the most important interchanges legible before filling space with route and local names.
  stationLabels.clearLayers();
  const labeled=new Set();
- const major=visibleGroups.filter(({id})=>level<13 ? isOverviewHub(id) : stationRanks[id].interchange && stationRanks[id].score>=23);
+ const labelCandidates=level>=13 ? visibleGroups : [];
+ const major=labelCandidates.filter(({id})=>stationRanks[id].interchange && stationRanks[id].score>=23);
  drawStationLabels(level,major,occupied,labeled);
  const reserved=drawJapanRouteLabels({L,map,layer:routeLabels,byLine:labelPaths,lines:network.lines,zoom,occupied});
- drawStationLabels(level,visibleGroups,reserved,labeled);
+ drawStationLabels(level,labelCandidates,reserved,labeled);
  $('#routing-status').textContent=selectedStation!==null?t('已高亮本站线路 · 在左栏选择线路查看时刻表','Station lines highlighted · Choose a line to view its timetable'):t('点击地图或搜索选站','Select a station on the map or search');
 }
 function invalidateDraw(){drawCache='';activeCache='';drawMap();}
