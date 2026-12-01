@@ -21,7 +21,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {createIcons,Info,Plus,Minus,X,Layers,Maximize,List} from 'lucide';
 import {makeDraggablePanel} from './draggable-panel.js';
-import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, priorityJapanStations} from './japan-display.js';
+import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, decodeStationPlatforms, priorityJapanStations} from './japan-display.js';
 import {createTimetablePanel,stationLineIds} from './japan-timetable.js';
 import {lineColor} from './japan-colors.js';
 import './style.css';
@@ -82,7 +82,7 @@ async function setBasemap(style){
   gl.on('error',event=>{lastError=event.error?.message||'地图资源请求失败';console.warn('OpenFreeMap:',lastError);if(!vectorLoaded)status.textContent=`正在加载 ${name} · ${errorText(lastError)}`;});basemapTimer=setTimeout(()=>fallback(lastError||'加载超过 20 秒'),20000);
  }catch(error){console.warn('OpenFreeMap initialization:',error.message);fallback(error.message);}
 }
-let network=null,geometry=null,selectedStation=null,language='zh';
+let network=null,selectedStation=null,language='zh';
 let highlightedLines=new Set(),openTimetableLine=null,lastTimetableLine=null;
 const $=selector=>document.querySelector(selector);
 const t=(zh,en)=>language==='en'?en:zh;
@@ -122,11 +122,29 @@ let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 const transferSettings=transferDisplaySettings(new URLSearchParams(location.search));
 let trackDirections;
 let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
+let n02Request, sourceRevision=0;
 const osmTiles = new Map();
 const osmInFlight = new Set();
 const showingDiagram = () => railSource === 'diagram' && Boolean(japanDiagram);
 const showingOsm = () => railSource === 'osm' && Boolean(osmDisplay);
 const platformPoint = group => showingOsm() ? group.osmPoint : group.point;
+
+async function fetchRailData(name) {
+ const response=await fetch('/japan/'+name);
+ if(!response.ok)throw Error('Rail data download failed: '+name);
+ return response.json();
+}
+
+function loadN02Display() {
+ n02Request??=fetchRailData('geometry.json').then(geometry=>{
+  display=prepareJapanDisplay(network,geometry);
+  return display;
+ }).catch(error=>{
+  n02Request=null;
+  throw error;
+ });
+ return n02Request;
+}
 const osmLegend = [
  ['#f15a22','中央本线','Chūō Main'],['#ffd400','中央／总武缓行轨道','Chūō / Sōbu local tracks'],
  ['#80c241','山手线','Yamanote'],['#00b2e5','京滨东北线','Keihin–Tōhoku'],
@@ -352,7 +370,7 @@ function drawStationLabels(zoom,groups,occupied,labeled) {
 }
 
 function drawMap(){
- if(!network||!geometry||!stationGroups.length)return;
+ if(!network||!stationGroups.length||railSource==='n02'&&!display)return;
  const zoom = map.getZoom();
  const level=Math.floor(zoom);
  const {weight,gap}=mapStroke(lineWeight === 'bold' ? 5 : 2.5,zoom);
@@ -652,23 +670,32 @@ $('#language-toggle').onclick=()=>{language=language==='zh'?'en':'zh';document.d
 map.on('moveend',drawMap);
 $('#snapshot-select').onchange=async event=>{
  const select=event.target, requested=select.value;
- if(requested==='osm'&&!osmDisplay){
+ const revision=++sourceRevision;
+ select.removeAttribute('aria-busy');
+ if(requested==='osm'&&!osmDisplay || requested==='n02'&&!display){
   select.setAttribute('aria-busy','true');
   try{
-   osmRequest??=fetchOsmDisplay();
-   osmDisplay=await osmRequest;
-   osmAvailable=new Set(osmDisplay.tiles);
-   stationGroups.forEach((groups,id)=>groups.forEach(group=>{
-    group.osmPoint=osmStationPoint(group,osmDisplay.stations[network.stations[id].name]);
-   }));
+   if(requested==='n02')await loadN02Display();
+   else {
+    osmRequest??=fetchOsmDisplay();
+    osmDisplay=await osmRequest;
+    osmAvailable=new Set(osmDisplay.tiles);
+    stationGroups.forEach((groups,id)=>groups.forEach(group=>{
+     group.osmPoint=osmStationPoint(group,osmDisplay.stations[network.stations[id].name]);
+    }));
+   }
   }catch(error){
-   osmRequest=null;
-   if(select.value===requested)select.value=railSource;
-   toast(t('OSM 轨道下载失败，可重新选择重试','OSM tracks failed to load. Select again to retry.'));
+   if(requested==='osm')osmRequest=null;
+   if(revision===sourceRevision){
+    select.value=railSource;
+    toast(requested==='osm'
+     ? t('OSM 轨道下载失败，可重新选择重试','OSM tracks failed to load. Select again to retry.')
+     : t('N02 轨道下载失败，可重新选择重试','N02 tracks failed to load. Select again to retry.'));
+   }
    return;
-  }finally{select.removeAttribute('aria-busy');}
+  }finally{if(revision===sourceRevision)select.removeAttribute('aria-busy');}
  }
- if(select.value!==requested)return;
+ if(revision!==sourceRevision)return;
  railSource=requested;
  renderPanel();
  renderRailSource();
@@ -679,13 +706,19 @@ setBasemap(initialBasemap);refreshIcons();
 async function loadNetwork(){
  $('#panel').innerHTML='<p class="jp-empty" role="status">正在加载日本全国铁路与车站…</p>';
  try{
-  const diagramRequest=fetch('/japan/diagram.json?v=2').then(response=>{if(!response.ok)throw Error('Diagram unavailable');return response.json();}).catch(error=>{console.warn(error);return null;});
-  const responses=await Promise.all([fetch('/japan/network.json'),fetch('/japan/geometry.json')]);
-  if(responses.some(r=>!r.ok))throw Error('铁路数据下载失败');
-  [network,geometry]=await Promise.all(responses.map(r=>r.json()));display=prepareJapanDisplay(network,geometry);
-  const payload=await diagramRequest;
+  const optionalData=name=>fetchRailData(name).catch(error=>{console.warn(error);return null;});
+  const [networkData,payload,platformIndex]=await Promise.all([
+   fetchRailData('network.json'),optionalData('diagram.json?v=2'),optionalData('platforms.json')
+  ]);
+  network=networkData;
   japanDiagram=payload?.version===2?indexJapanDiagram(payload.routes):null;
-  if(!japanDiagram) railSource='n02';
+  railSource=japanDiagram?'diagram':'n02';
+  let platforms;
+  if(platformIndex){
+   try{platforms=decodeStationPlatforms(platformIndex,network);}
+   catch(error){console.warn(error);}
+  }
+  if(!japanDiagram||!platforms)await loadN02Display();
   $('#station-count').textContent=network.stations.length.toLocaleString();
   const sourceSelect=$('#snapshot-select');
   sourceSelect.innerHTML=`${japanDiagram?`<option value="diagram">${t('线路示意图','Service diagram')}</option>`:''}<option value="osm">OSM · 2026-10-24</option><option value="n02">N02 · 2022-12-31</option>`;
@@ -694,7 +727,7 @@ async function loadNetwork(){
   renderRailSource();
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
-   const groups=stationPlatformGroups(display,network,id);
+   const groups=platforms?.[id]??stationPlatformGroups(display,network,id);
    return groups.map((group,index)=>{
     stationNamesByPoint.set(group.point,station.name);
     stationIdsByPoint.set(group.point,id);

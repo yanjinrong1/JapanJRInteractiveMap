@@ -291,6 +291,22 @@ export function stationPlatformGroups(display, network, id) {
   return groups.sort((a, b) => b.lines.size - a.lines.size);
 }
 
+export function decodeStationPlatforms({version, stations}, network) {
+  if (version !== 1 || stations?.length !== network.stations.length) {
+    throw Error('Station platform index does not match the railway network');
+  }
+  return stations.map(groups => groups.map(([point, lines, stops = []]) => {
+    const line = network.lines[lines[0]];
+    return {
+      point,
+      operator: line?.operator ?? '',
+      kind: line && (line.category === '1' ? 'shinkansen' : 'other'),
+      lines: new Set(lines),
+      stops: new Map(stops.map(([key, stopLines]) => [key, new Set(stopLines)]))
+    };
+  }));
+}
+
 export function sharedStationSpan(display, paths, station, project, minSpan, stops = display.stops[station]) {
   let best = null;
   for (const [key, served] of stops) {

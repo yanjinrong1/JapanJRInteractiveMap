@@ -1,2 +1,4 @@
 import {defineConfig} from 'vite';
-export default defineConfig({publicDir:'public-japan'});
+import {japanPlatformIndex} from './scripts/japan-platform-index.mjs';
+
+export default defineConfig({publicDir:'public-japan', plugins:[japanPlatformIndex()]});
