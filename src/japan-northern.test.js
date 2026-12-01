@@ -23,9 +23,13 @@ test('northern alignment preserves branch topology and consecutive parallel lane
   const nippori=alignUenoCorridor(paths,gap,project,unproject);
   extendJobanThrough(paths,gap,project,unproject,{nippori,ueno:nippori?.ueno});
   alignWesternCorridor(paths,gap,project,unproject,index);
-  const preserved=new Map([595,606].map(id=>[id,structuredClone(paths.get(id))]));
-  const spans=alignNorthernCorridor(paths,gap,project,unproject,index);
-  for(const [id,before] of preserved)assert.deepEqual(paths.get(id),before);
+  const spans=alignNorthernCorridor(paths,gap,project,unproject,index,nippori);
+  assert.ok(index.some(route=>route.line===446&&[route.begin,route.end].includes(51695)));
+  for(const id of [595,606])for(const path of paths.get(id))for(let i=1;i<path.length;i++){
+   const [lat,lng]=path[i];
+   if(lat>35.725&&lat<35.738&&lng>139.755&&lng<139.793)
+    assert.ok(metres(path[i-1],path[i])<420,`Unexpected branch jump on ${id} at zoom ${zoom}`);
+  }
   for(const id of [435,596,597,600,607])for(const path of paths.get(id)){
    for(let i=1;i<path.length;i++){
     const point=path[i];

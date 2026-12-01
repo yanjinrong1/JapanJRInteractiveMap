@@ -8,7 +8,6 @@ export function utsunomiyaTrack([lat,lng]) {
 
 export function northernRoutes(routes) {
  return routes.flatMap(route=>{
-  if(route[0]===446&&[route[1],route[2]].includes(51695))return [];
   if(route[0]===408){
    const split=route[3].findIndex(([lat,lng])=>Math.abs(lat-35.975977)<.000001&&Math.abs(lng-139.62426)<.000001);
    if(split>0)return [[408,route[1],null,route[3].slice(0,split+1)]];
@@ -72,10 +71,11 @@ function references(routes) {
  return result;
 }
 
-export function alignNorthernCorridor(byLine,gap,project,unproject,routes) {
+export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippori) {
  const {jk:sourceJk,ja,shinkansen}=references(routes);
  // Keep the strip within the local rail corridor on overview maps.
  const pxPerMetre=Math.abs(project([35.78,139.721]).x-project([35.78,139.72]).x)/87.5;
+ const stationGap=gap;
  gap=Math.min(gap,65*pxPerMetre);
  const jk=lat=>{
   const [latitude,lng]=sourceJk(lat);
@@ -130,13 +130,11 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes) {
    path.splice(0,path.length,...result);
   }
  };
- const fade=(lo,hi,width=.002)=>lat=>smooth(lo,lo+width,lat)*(1-smooth(hi-width,hi,lat));
  const guideForShinkansen=lat=>{
   const t=smooth(omiya+.0008,omiya+.007,lat);
   return [lat,mix(westernGuide(lat)[1],shinkansen(lat)[1],t)];
  };
  apply(596,35.728,omiya+.0001,jk,northSlots[596],lat=>smooth(35.728,35.730,lat));
- apply(597,35.728,35.735,jk,northSlots[597],fade(35.728,35.735,.0015));
  apply(597,35.748,omiya+.0001,jk,northSlots[597],lat=>smooth(35.748,35.752,lat));
  apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.747,lat));
  apply(600,35.769,omiya+.0005,westernGuide,northSlots[600],lat=>smooth(35.769,35.777,lat));
@@ -146,32 +144,55 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes) {
   return slot*(1-smooth(omiya+.0008,omiya+.007,lat));
  },lat=>smooth(35.733,35.739,lat)*(1-smooth(35.925,35.930,lat)));
 
- // Preserve the Nippori block pin while replacing the short kink north
- // of the platform with a curve tangent to both adjacent track sections.
- const joinNorthOfNippori=path=>{
-  const local=path.map(([lat,lng],i)=>lat>=35.7286&&lat<=35.7355&&lng>139.758&&lng<139.78?i:-1)
-   .filter(i=>i>=0);
-  if(local.length<4)return;
-  const lo=local[0],hi=local.at(-1);
-  if(lo===0||hi===path.length-1||hi-lo>local.length+10)return;
-  const a=project(path[lo]),b=project(path[hi]),entry=project(path[Math.max(0,lo-3)]);
-  const exit=project(path[Math.min(path.length-1,hi+3)]);
-  const handle=Math.hypot(b.x-a.x,b.y-a.y)/3;
-  const control=(p,dx,dy)=>{
-   const size=Math.hypot(dx,dy)||1;
-   return {x:p.x+dx/size*handle,y:p.y+dy/size*handle};
+ if(nippori?.a&&nippori.b){
+  const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+  const width=length(nippori.a,nippori.b);
+  const normal={x:(nippori.b.x-nippori.a.x)/width,y:(nippori.b.y-nippori.a.y)/width};
+  const center={x:nippori.a.x+normal.x*2*stationGap,y:nippori.a.y+normal.y*2*stationGap};
+  const stationLat=unproject(center)[0];
+  const lane=(lat,slot)=>{
+   const y=project([lat,139.77]).y;
+   const straight={x:center.x+(y-center.y)*(-normal.y/normal.x),y};
+   const start={x:straight.x+normal.x*slot*stationGap,y:straight.y+normal.y*slot*stationGap};
+   const end=at(jk,lat,slot);
+   const t=smooth(stationLat+.00035,stationLat+.0024,lat);
+   return {x:mix(start.x,end.x,t),y:mix(start.y,end.y,t)};
   };
-  const c=control(a,a.x-entry.x,a.y-entry.y),d=control(b,b.x-exit.x,b.y-exit.y);
-  const curve=Array.from({length:65},(_,i)=>{
-   const t=i/64,u=1-t;
-   return unproject({
-    x:u**3*a.x+3*u*u*t*c.x+3*u*t*t*d.x+t**3*b.x,
-    y:u**3*a.y+3*u*u*t*c.y+3*u*t*t*d.y+t**3*b.y,
+  const nearest=(points,target)=>points.reduce((best,p,i)=>length(p,target)<length(points[best],target)?i:best,0);
+  const curve=(a,b,from,to)=>{
+   const handle=length(a,b)/3;
+   const unit=(p,q)=>{const d=length(p,q)||1;return {x:(q.x-p.x)/d,y:(q.y-p.y)/d};};
+   const u=unit(from,a),v=unit(b,to);
+   const c={x:a.x+u.x*handle,y:a.y+u.y*handle},d={x:b.x-v.x*handle,y:b.y-v.y*handle};
+   return Array.from({length:41},(_,i)=>{
+    const t=i/40,q=1-t;
+    return {x:q**3*a.x+3*q*q*t*c.x+3*q*t*t*d.x+t**3*b.x,
+     y:q**3*a.y+3*q*q*t*c.y+3*q*t*t*d.y+t**3*b.y};
    });
-  });
-  path.splice(lo,hi-lo+1,...curve);
- };
- for(const path of byLine.get(435)||[])joinNorthOfNippori(path);
+  };
+  for(const [id,slot,exitLat,target] of [
+   [595,-2,35.736,[35.7387,139.759]],
+   [596,-1,35.736,[35.739,139.760]],
+   [597,0,35.7326,[35.7404,139.763]],
+   [606,1,35.7293,[35.73365,139.7726]],
+   [435,2,35.737,[35.7415,139.756]],
+  ])for(const path of byLine.get(id)||[]){
+   const projected=path.map(project);
+   const start=nearest(projected,lane(stationLat,slot));
+   const end=nearest(projected,project(target));
+   if(start===end||length(projected[start],lane(stationLat,slot))>450*pxPerMetre||
+    length(projected[end],project(target))>400*pxPerMetre)continue;
+   const step=start<end?1:-1;
+   const samples=Array.from({length:91},(_,i)=>lane(mix(stationLat,exitLat,i/90),slot));
+   const approach=projected[Math.max(0,Math.min(path.length-1,start-step))];
+   const beyond=projected[Math.max(0,Math.min(path.length-1,end+step*3))];
+   const first=curve(projected[start],samples[5],approach,samples[6]);
+   const last=curve(samples.at(-1),projected[end],samples.at(-2),beyond);
+   const replacement=[...first,...samples.slice(6,-1),...last].map(unproject);
+   if(step<0)replacement.reverse();
+   path.splice(Math.min(start,end),Math.abs(end-start)+1,...replacement);
+  }
+ }
 
  const anchor=(line,latitude,longitude,slot,radius)=>{
   const target=at(jk,latitude,slot);

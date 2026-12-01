@@ -462,7 +462,7 @@ function drawMap(){
    if(spacing)westernSpans.大崎=alignSouthernCorridors(byLine,spacing,project,unpack,japanDiagram);
    if(spacing)Object.assign(westernSpans,alignYokohamaCorridors(byLine,spacing,project,unpack,japanDiagram));
    if(spacing){
-    northSpans=alignNorthernCorridor(byLine,spacing,project,unpack,japanDiagram);
+    northSpans=alignNorthernCorridor(byLine,spacing,project,unpack,japanDiagram,nipporiSpan);
     const custom=[...Object.values(northernHubs).map(hub=>hub.name),...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
     const junctions=new Map([...railJunctions].filter(([id])=>!custom.includes(network.stations[id].name)));
     junctionAnchors=alignRailJunctions(byLine,junctions,project,unpack,spacing,bounds);
