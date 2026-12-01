@@ -19,17 +19,18 @@ import {diagramColor, indexJapanDiagram, selectJapanDiagram, diagramStationShape
 import {fetchOsmDisplay, osmTileKeys, decodeOsmTracks, osmStationPoint} from './japan-osm-display.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import {createIcons,Info,Plus,Minus,X,Layers,Maximize,List,ChevronDown} from 'lucide';
+import {createIcons,Info,Plus,Minus,X,Layers,Maximize,List} from 'lucide';
 import {makeDraggablePanel} from './draggable-panel.js';
 import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, priorityJapanStations} from './japan-display.js';
 import {createTimetablePanel,stationLineIds} from './japan-timetable.js';
 import {lineColor} from './japan-colors.js';
 import './style.css';
 import './japan.css';
-const icons={Info,Plus,Minus,X,Layers,Maximize,List,ChevronDown};
+const icons={Info,Plus,Minus,X,Layers,Maximize,List};
 const icon=name=>`<i data-lucide="${name}"></i>`;
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.querySelector('#app').innerHTML=`<main><aside><div class="brand-row"><a class="app-brand" href="/" aria-label="日本铁路互动地图首页"><img src="/jr-logo.svg" width="40" height="44" alt="JR 标志"><span><h1>日本铁路互动地图</h1><span class="app-brand-en">Japan Interactive Rail Map</span></span></a><button id="language-toggle" class="language-switch" type="button" role="switch" aria-label="English interface" aria-checked="false"><span class="language-text">CN</span><span class="language-knob" aria-hidden="true"></span></button></div><div class="sidebar-content" data-expanded="false"><button id="mobile-sheet-toggle" type="button" class="mobile-sheet-toggle" aria-expanded="false" aria-controls="journey-sheet-content"><span>车站与线路</span>${icon('chevron-down')}</button><div id="journey-sheet-content" class="journey-sheet-content"><div id="panel"></div><footer class="database-footer"><span id="data-summary" role="status">正在加载数据库…</span></footer></div></div></aside><section class="map-area" aria-label="日本铁路地图"><div id="map"></div><div class="map-summary"><label class="snapshot-control" for="snapshot-select"><span>轨道数据</span><select id="snapshot-select" aria-label="轨道数据" disabled><option>正在加载…</option></select></label><div class="map-top-right"><span id="station-count"></span> 个站点</div></div><div id="routing-status" role="status">正在加载铁路路径…</div><div class="map-tools" role="group" aria-label="地图工具"><span id="zoom-level" class="jp-zoom-level" role="img"><span class="jp-zoom-lens" aria-hidden="true"></span></span><button id="about" aria-label="数据来源与说明" title="数据来源与说明" aria-expanded="false" aria-controls="source-panel">${icon('info')}</button><button id="legend-toggle" aria-label="地图图例" title="地图图例" aria-expanded="false" aria-controls="legend-panel">${icon('list')}</button><button id="layers-toggle" aria-label="地图与线条" aria-expanded="false" aria-controls="layer-panel" title="地图与线条">${icon('layers')}</button><button id="reset-view" aria-label="回到全国视图" title="回到全国视图">${icon('maximize')}</button><button id="zoom-in" aria-label="放大地图" title="放大">${icon('plus')}</button><button id="zoom-out" aria-label="缩小地图" title="缩小">${icon('minus')}</button></div><section id="layer-panel" role="dialog" aria-modal="false" aria-labelledby="layer-heading" hidden><div class="layer-heading"><h2 id="layer-heading">地图与线条</h2><button id="layers-close" aria-label="关闭地图与线条">${icon('x')}</button></div><fieldset class="basemap-options"><legend class="sr-only">底图风格</legend><label class="basemap-option"><input type="radio" name="basemap" data-basemap="dark" value="dark"><span class="map-swatch swatch-dark" aria-hidden="true"></span><span><strong>深色</strong><small>OpenFreeMap Dark</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="positron" value="positron"><span class="map-swatch swatch-light" aria-hidden="true"></span><span><strong>简洁浅色</strong><small>OpenFreeMap Positron</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="liberty" value="liberty"><span class="map-swatch swatch-liberty" aria-hidden="true"></span><span><strong>彩色地图</strong><small>OpenFreeMap Liberty</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="osm" value="osm"><span class="map-swatch swatch-osm" aria-hidden="true"></span><span><strong>OSM 标准</strong><small>完整街道信息</small></span></label></fieldset><fieldset class="line-options"><legend>线条粗细 · 全局</legend><label><input type="radio" name="line-weight" value="fine"><span class="line-sample fine"></span>细</label><label><input type="radio" name="line-weight" value="bold" checked><span class="line-sample bold"></span>粗</label></fieldset><p id="basemap-status" role="status">地图数据来自 OpenStreetMap</p><button id="basemap-retry" hidden>重新加载底图</button></section><section id="source-panel" role="dialog" aria-label="数据来源与说明" hidden><button id="source-close" class="close-dialog" aria-label="关闭">${icon('x')}</button><h3>数据来源与说明</h3><div class="source-scroll"><p>默认视图为线路示意图：同一线路每个区段只画一条线，相近的平行走廊使用共同基准线。示意图使用 N02 和客运服务资料。可切换到 OSM 2026-10-24 查看实际轨道。车站和线路高亮基于 N02 及已整理的客运服务。<a href="https://github.com/Maar10Herr/japan-rail-water-atlas" target="_blank" rel="noreferrer">快照来源</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL 1.0</a></p><p>N02 全国站点与铁路：国土交通省「国土数値情報」N02-22，基准日 2022-12-31。包含 JR、私铁、地铁、有轨电车。历史数据不代表当前运营状态。</p><p>点选车站可高亮本站线路。已导入的时刻表会注明数据月份及来源。</p><p>都市圈服务系统：山手线、京滨东北线・根岸线、上野东京线、中央线快速、中央・总武线各站停车，沿 N02 几何叠加。同一换乘站组内，按各线路在 N02 上的位置绘制站点。平行线的接入顺序为示意布局；N02 未提供番线、道岔或站内轨道接线资料。</p><p>线路图标按运营商和线路匹配，文件出处见图标来源。缺少专属图标的线路只显示线路名称。白底深边的连接线表示站间换乘，其走向为示意。</p><p><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html" target="_blank" rel="noreferrer">国土交通省 N02 数据</a> · <a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html" target="_blank" rel="noreferrer">使用条款</a></p><p><a href="https://www.jreast.co.jp/map/" target="_blank" rel="noreferrer">JR 东日本官方线路图</a> · <a href="https://www.jr-odekake.net/route/" target="_blank" rel="noreferrer">JR 西日本官方线路图</a> · <a href="/japan/colors.json" target="_blank">原始配色数据</a> · <a href="https://en.wikipedia.org/wiki/Category:Japan_rail_succession_modules" target="_blank" rel="noreferrer">各运营方线路模块</a> · <a href="/japan/route-icon-sources.json" target="_blank">图标来源</a></p><p>底图 © OpenStreetMap contributors / OpenFreeMap。JR 标志暂定，本项目为独立交互地图。</p><h3>更新日志</h3><p>2026-11-28 · 日本版初稿：全国路网、白底黑边站点、都市圈平行线路、含换乘的最短距离路线。</p></div></section><section id="legend-panel" role="dialog" aria-modal="false" aria-labelledby="legend-heading" hidden><div class="legend-window-heading" id="legend-drag-handle" tabindex="0" aria-label="拖动图例" title="拖动以移动图例"><h3 id="legend-heading">地图图例</h3><button id="legend-close" type="button" aria-label="关闭图例" title="关闭图例">${icon('x')}</button></div><div class="legend japan-legend"><h4>站点符号</h4><span><b class="jp-station-symbol"></b>车站</span><span id="jp-shared-key"><b class="jp-station-symbol jp-shared-symbol"></b>共线站</span><h4>都市圈服务系统</h4><div id="line-legend"></div><p class="fine">其他线路详见站点信息与配色来源。平行线为独立服务系统。</p></div></section><div id="toast" role="status"></div></section><section class="jp-timetable" id="jp-timetable" aria-labelledby="jp-tt-title" hidden>
+document.querySelector('#app').innerHTML=`<main><aside id="jp-sidebar"><div class="brand-row"><a class="app-brand" href="/" aria-label="日本铁路互动地图首页"><img src="/jr-logo.svg" width="40" height="44" alt="JR 标志"><span><h1>日本铁路互动地图</h1><span class="app-brand-en">Japan Interactive Rail Map</span></span></a><button id="language-toggle" class="language-switch" type="button" role="switch" aria-label="English interface" aria-checked="false"><span class="language-text">CN</span><span class="language-knob" aria-hidden="true"></span></button></div><div id="jp-station-menu" class="sidebar-content" data-expanded="true"><div id="journey-sheet-content" class="journey-sheet-content"><div id="panel"></div><footer class="database-footer"><span id="data-summary" role="status">正在加载数据库…</span></footer></div></div></aside><section class="map-area" aria-label="日本铁路地图"><div id="map"></div><button class="jp-map-tab jp-map-tab--left" id="jp-sidebar-tab" type="button" aria-controls="jp-station-menu" aria-expanded="true"></button><button class="jp-map-tab jp-map-tab--right" id="jp-timetable-tab" type="button" aria-controls="jp-timetable" aria-expanded="false"></button><div class="map-summary"><label class="snapshot-control" for="snapshot-select"><span>轨道数据</span><select id="snapshot-select" aria-label="轨道数据" disabled><option>正在加载…</option></select></label><div class="map-top-right"><span id="station-count"></span> 个站点</div></div><div id="routing-status" role="status">正在加载铁路路径…</div><div class="map-tools" role="group" aria-label="地图工具"><span id="zoom-level" class="jp-zoom-level" role="img"><span class="jp-zoom-lens" aria-hidden="true"></span></span><button id="about" aria-label="数据来源与说明" title="数据来源与说明" aria-expanded="false" aria-controls="source-panel">${icon('info')}</button><button id="legend-toggle" aria-label="地图图例" title="地图图例" aria-expanded="false" aria-controls="legend-panel">${icon('list')}</button><button id="layers-toggle" aria-label="地图与线条" aria-expanded="false" aria-controls="layer-panel" title="地图与线条">${icon('layers')}</button><button id="reset-view" aria-label="回到全国视图" title="回到全国视图">${icon('maximize')}</button><button id="zoom-in" aria-label="放大地图" title="放大">${icon('plus')}</button><button id="zoom-out" aria-label="缩小地图" title="缩小">${icon('minus')}</button></div><section id="layer-panel" role="dialog" aria-modal="false" aria-labelledby="layer-heading" hidden><div class="layer-heading"><h2 id="layer-heading">地图与线条</h2><button id="layers-close" aria-label="关闭地图与线条">${icon('x')}</button></div><fieldset class="basemap-options"><legend class="sr-only">底图风格</legend><label class="basemap-option"><input type="radio" name="basemap" data-basemap="dark" value="dark"><span class="map-swatch swatch-dark" aria-hidden="true"></span><span><strong>深色</strong><small>OpenFreeMap Dark</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="positron" value="positron"><span class="map-swatch swatch-light" aria-hidden="true"></span><span><strong>简洁浅色</strong><small>OpenFreeMap Positron</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="liberty" value="liberty"><span class="map-swatch swatch-liberty" aria-hidden="true"></span><span><strong>彩色地图</strong><small>OpenFreeMap Liberty</small></span></label><label class="basemap-option"><input type="radio" name="basemap" data-basemap="osm" value="osm"><span class="map-swatch swatch-osm" aria-hidden="true"></span><span><strong>OSM 标准</strong><small>完整街道信息</small></span></label></fieldset><fieldset class="line-options"><legend>线条粗细 · 全局</legend><label><input type="radio" name="line-weight" value="fine"><span class="line-sample fine"></span>细</label><label><input type="radio" name="line-weight" value="bold" checked><span class="line-sample bold"></span>粗</label></fieldset><p id="basemap-status" role="status">地图数据来自 OpenStreetMap</p><button id="basemap-retry" hidden>重新加载底图</button></section><section id="source-panel" role="dialog" aria-label="数据来源与说明" hidden><button id="source-close" class="close-dialog" aria-label="关闭">${icon('x')}</button><h3>数据来源与说明</h3><div class="source-scroll"><p>默认视图为线路示意图：同一线路每个区段只画一条线，相近的平行走廊使用共同基准线。示意图使用 N02 和客运服务资料。可切换到 OSM 2026-10-24 查看实际轨道。车站和线路高亮基于 N02 及已整理的客运服务。<a href="https://github.com/Maar10Herr/japan-rail-water-atlas" target="_blank" rel="noreferrer">快照来源</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL 1.0</a></p><p>N02 全国站点与铁路：国土交通省「国土数値情報」N02-22，基准日 2022-12-31。包含 JR、私铁、地铁、有轨电车。历史数据不代表当前运营状态。</p><p>点选车站可高亮本站线路。已导入的时刻表会注明数据月份及来源。</p><p>都市圈服务系统：山手线、京滨东北线・根岸线、上野东京线、中央线快速、中央・总武线各站停车，沿 N02 几何叠加。同一换乘站组内，按各线路在 N02 上的位置绘制站点。平行线的接入顺序为示意布局；N02 未提供番线、道岔或站内轨道接线资料。</p><p>线路图标按运营商和线路匹配，文件出处见图标来源。缺少专属图标的线路只显示线路名称。白底深边的连接线表示站间换乘，其走向为示意。</p><p><a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html" target="_blank" rel="noreferrer">国土交通省 N02 数据</a> · <a href="https://nlftp.mlit.go.jp/ksj/other/agreement.html" target="_blank" rel="noreferrer">使用条款</a></p><p><a href="https://www.jreast.co.jp/map/" target="_blank" rel="noreferrer">JR 东日本官方线路图</a> · <a href="https://www.jr-odekake.net/route/" target="_blank" rel="noreferrer">JR 西日本官方线路图</a> · <a href="/japan/colors.json" target="_blank">原始配色数据</a> · <a href="https://en.wikipedia.org/wiki/Category:Japan_rail_succession_modules" target="_blank" rel="noreferrer">各运营方线路模块</a> · <a href="/japan/route-icon-sources.json" target="_blank">图标来源</a></p><p>底图 © OpenStreetMap contributors / OpenFreeMap。JR 标志暂定，本项目为独立交互地图。</p><h3>更新日志</h3><p>2026-11-28 · 日本版初稿：全国路网、白底黑边站点、都市圈平行线路、含换乘的最短距离路线。</p></div></section><section id="legend-panel" role="dialog" aria-modal="false" aria-labelledby="legend-heading" hidden><div class="legend-window-heading" id="legend-drag-handle" tabindex="0" aria-label="拖动图例" title="拖动以移动图例"><h3 id="legend-heading">地图图例</h3><button id="legend-close" type="button" aria-label="关闭图例" title="关闭图例">${icon('x')}</button></div><div class="legend japan-legend"><h4>站点符号</h4><span><b class="jp-station-symbol"></b>车站</span><span id="jp-shared-key"><b class="jp-station-symbol jp-shared-symbol"></b>共线站</span><h4>都市圈服务系统</h4><div id="line-legend"></div><p class="fine">其他线路详见站点信息与配色来源。平行线为独立服务系统。</p></div></section><div id="toast" role="status"></div></section><section class="jp-timetable" id="jp-timetable" aria-labelledby="jp-tt-title" hidden>
+ <div class="jp-tt-resize" id="jp-tt-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="jp-timetable" aria-label="调整时刻表宽度"></div>
  <div class="jp-tt-top"><div class="jp-tt-heading"><h2 id="jp-tt-title"></h2><button type="button" id="jp-tt-close">收起</button></div><div class="jp-tt-meta"></div></div>
  <div class="jp-tt-scroll" tabindex="0" role="region"></div>
  <div class="jp-tt-controls" role="group" aria-label="班表 / Schedule"><button type="button" data-schedule="0"></button><button type="button" data-schedule="1"></button><button type="button" data-schedule="2"></button><button type="button" data-schedule="3"></button></div>
@@ -82,7 +83,7 @@ async function setBasemap(style){
  }catch(error){console.warn('OpenFreeMap initialization:',error.message);fallback(error.message);}
 }
 let network=null,geometry=null,selectedStation=null,language='zh';
-let highlightedLines=new Set(),openTimetableLine=null;
+let highlightedLines=new Set(),openTimetableLine=null,lastTimetableLine=null;
 const $=selector=>document.querySelector(selector);
 const t=(zh,en)=>language==='en'?en:zh;
 const timetablePanel=createTimetablePanel($('#jp-timetable'),{t,escape,onClose:()=>closeTimetable(true)});
@@ -450,7 +451,7 @@ function drawMap(){
  transferLayer.clearLayers();
  if(showingDiagram() && zoom>=13) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,weight,project,unproject,diagramStations,renderer:transferRenderer,moved,skipped});
  const mapRect=map.getContainer().getBoundingClientRect();
- for(const control of document.querySelectorAll('.map-summary > *, .map-tools, #routing-status, #legend-panel, #layer-panel, #source-panel')){
+ for(const control of document.querySelectorAll('.map-summary > *, .map-tools, .jp-map-tab, #routing-status, #legend-panel, #layer-panel, #source-panel')){
   const r=control.getBoundingClientRect();
   if(r.width && r.height) occupied.push([r.left-mapRect.left,r.top-mapRect.top,r.right-mapRect.left,r.bottom-mapRect.top]);
  }
@@ -467,30 +468,117 @@ function invalidateDraw(){drawCache='';activeCache='';drawMap();}
 function syncLineButtons(){
  for(const button of document.querySelectorAll('[data-line]'))button.setAttribute('aria-expanded',String(Number(button.dataset.line)===openTimetableLine));
 }
-function resizeTimetableLayout(){requestAnimationFrame(()=>map.invalidateSize({debounceMoveend:true}));}
+let layoutFrame;
+function resizeTimetableLayout(){
+ if(layoutFrame!==undefined)return;
+ layoutFrame=requestAnimationFrame(()=>{layoutFrame=undefined;map.invalidateSize({debounceMoveend:true});});
+}
+function timetableVisible(){return !$('#jp-timetable').hidden;}
+function updatePanelTabs(){
+ const sidebarOpen=!$('.sidebar-content').hidden,timetableOpen=timetableVisible();
+ const states=[
+  [$('#jp-sidebar-tab'),sidebarOpen,sidebarOpen?'‹':'›',sidebarOpen?t('收起车站菜单','Collapse station menu'):t('展开车站菜单','Expand station menu')],
+  [$('#jp-timetable-tab'),timetableOpen,timetableOpen?'›':'‹',timetableOpen?t('收起时刻表','Collapse timetable'):t('展开时刻表','Expand timetable')]
+ ];
+ for(const [button,expanded,glyph,label] of states){
+  button.textContent=glyph;
+  button.setAttribute('aria-expanded',String(expanded));
+  button.setAttribute('aria-label',label);
+  button.title=label;
+ }
+}
+function setSidebar(open){
+ const sidebar=$('.sidebar-content');
+ if(sidebar.hidden===!open)return;
+ sidebar.hidden=!open;
+ $('main').classList.toggle('jp-sidebar-collapsed',!open);
+ updatePanelTabs();
+ updateTimetableWidth();
+ resizeTimetableLayout();
+}
 function closeTimetable(restoreFocus=false){
- if(openTimetableLine===null)return;
+ if(!timetableVisible())return;
  const id=openTimetableLine;
  openTimetableLine=null;
  timetablePanel.hide();
  syncLineButtons();
+ updatePanelTabs();
  resizeTimetableLayout();
- if(restoreFocus)document.querySelector(`[data-line="${id}"]`)?.focus();
+ if(restoreFocus){
+  const button=$('.sidebar-content').hidden?null:document.querySelector(`[data-line="${id}"]`);
+  (button??$('#jp-timetable-tab')).focus();
+ }
 }
-function openTimetable(id){
- if(!highlightedLines.has(id))return;
- if(openTimetableLine===id){closeTimetable(true);return;}
- const wasClosed=openTimetableLine===null;
+function openTimetable(id,fromLine=false){
+ if(id!==null&&!highlightedLines.has(id))return;
+ if(fromLine&&timetableVisible()&&openTimetableLine===id){closeTimetable(true);return;}
+ const wasClosed=!timetableVisible();
  finishWheelZoom();
  openTimetableLine=id;
- timetablePanel.open(network.lines[id],stationName(selectedStation));
+ if(id!==null)lastTimetableLine=id;
+ timetablePanel.open(id===null?null:network.lines[id],selectedStation===null?null:stationName(selectedStation));
  syncLineButtons();
+ updatePanelTabs();
+ updateTimetableWidth();
  if(wasClosed)resizeTimetableLayout();
- timetablePanel.focus();
+ if(fromLine)timetablePanel.focus();
 }
+const timetableHandle=$('#jp-tt-resize');
+let requestedTimetableWidth=null,resizeGesture=null;
+const compactTimetable=window.matchMedia('(max-width:850px)');
+function timetableWidthLimits(){
+ const remaining=$('main').clientWidth-($('#jp-sidebar').getBoundingClientRect().width||0);
+ const min=Math.min(230,Math.round(innerWidth*.25));
+ return [min,Math.max(min,remaining-220)];
+}
+function updateTimetableWidth(){
+ timetableHandle.setAttribute('aria-label',t('调整时刻表宽度','Resize timetable'));
+ if(!timetableVisible()||compactTimetable.matches)return;
+ const [min,max]=timetableWidthLimits();
+ const width=Math.max(min,Math.min(max,requestedTimetableWidth??innerWidth*.25));
+ $('#jp-timetable').style.setProperty('--tt-width',`${width}px`);
+ timetableHandle.setAttribute('aria-valuemin',String(min));
+ timetableHandle.setAttribute('aria-valuemax',String(max));
+ timetableHandle.setAttribute('aria-valuenow',String(Math.round(width)));
+}
+timetableHandle.addEventListener('pointerdown',event=>{
+ if(event.button!==0||resizeGesture||compactTimetable.matches)return;
+ event.preventDefault();
+ finishWheelZoom();
+ resizeGesture={id:event.pointerId,x:event.clientX,width:$('#jp-timetable').getBoundingClientRect().width};
+ timetableHandle.setPointerCapture(event.pointerId);
+ $('main').classList.add('jp-tt-resizing');
+});
+timetableHandle.addEventListener('pointermove',event=>{
+ if(resizeGesture?.id!==event.pointerId)return;
+ const [min,max]=timetableWidthLimits();
+ requestedTimetableWidth=Math.max(min,Math.min(max,resizeGesture.width+resizeGesture.x-event.clientX));
+ updateTimetableWidth();
+ resizeTimetableLayout();
+});
+timetableHandle.addEventListener('lostpointercapture',()=>{
+ resizeGesture=null;
+ $('main').classList.remove('jp-tt-resizing');
+ resizeTimetableLayout();
+});
+timetableHandle.addEventListener('keydown',event=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ event.preventDefault();
+ const [min,max]=timetableWidthLimits(),width=$('#jp-timetable').getBoundingClientRect().width;
+ requestedTimetableWidth=event.key==='Home'?min:event.key==='End'?max:
+  Math.max(min,Math.min(max,width+(event.key==='ArrowLeft'?24:-24)));
+ updateTimetableWidth();
+ resizeTimetableLayout();
+});
+window.addEventListener('resize',()=>{updateTimetableWidth();resizeTimetableLayout();});
+$('#jp-sidebar-tab').onclick=()=>{finishWheelZoom();setSidebar($('.sidebar-content').hidden);};
+$('#jp-timetable-tab').onclick=()=>timetableVisible()?closeTimetable():openTimetable(lastTimetableLine);
+if(window.matchMedia('(max-width:650px)').matches)setSidebar(false);
+updatePanelTabs();
 function clearStation(){
  closeTimetable();
  selectedStation=null;
+ lastTimetableLine=null;
  highlightedLines=new Set();
  renderPanel();
  drawMap();
@@ -501,6 +589,7 @@ function chooseStation(id,focus=false){
  if(id!==selectedStation){
   closeTimetable();
   selectedStation=id;
+  lastTimetableLine=null;
   highlightedLines=stationLineIds(network.stations[id]);
   renderPanel();
   drawMap();
@@ -510,11 +599,7 @@ function chooseStation(id,focus=false){
   finishWheelZoom();
   map.setView([station.lat,station.lng],Math.max(13,map.getZoom()));
  }
- if(window.matchMedia('(max-width:650px)').matches){
-  $('.sidebar-content').dataset.expanded='true';
-  $('#mobile-sheet-toggle').setAttribute('aria-expanded','true');
-  resizeTimetableLayout();
- }
+ if(window.matchMedia('(max-width:650px)').matches)setSidebar(true);
 }
 function renderPanel(){
  if(!network)return;
@@ -532,7 +617,7 @@ function renderPanel(){
  $('#jp-results').innerHTML=html;
  $('#clear-station')?.addEventListener('click',clearStation);
  $('#jp-results').querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>chooseStation(Number(b.dataset.station),true));
- $('#jp-results').querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>openTimetable(Number(b.dataset.line)));
+ $('#jp-results').querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>openTimetable(Number(b.dataset.line),true));
  $('#jp-results').querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{const r=regions[Number(b.dataset.region)];map.setView(r[2],r[3]);});
  refreshIcons();
 }
@@ -556,16 +641,15 @@ $('#legend-close').onclick=()=>showPanel('#legend-panel','#legend-toggle',false,
 $('#zoom-in').onclick=()=>{finishWheelZoom();map.zoomIn();};
 $('#zoom-out').onclick=()=>{finishWheelZoom();map.zoomOut();};
 $('#reset-view').onclick=()=>{finishWheelZoom();resetView();};
-$('#mobile-sheet-toggle').onclick=()=>{const panel=$('.sidebar-content'),expanded=panel.dataset.expanded!=='true';panel.dataset.expanded=String(expanded);$('#mobile-sheet-toggle').setAttribute('aria-expanded',String(expanded));setTimeout(()=>map.invalidateSize(),250);};
 for(const radio of document.querySelectorAll('[name="basemap"]'))radio.onchange=()=>{if(radio.checked)setBasemap(radio.value);};
 for(const radio of document.querySelectorAll('[name="line-weight"]')){radio.checked=radio.value===lineWeight;radio.onchange=()=>{lineWeight=radio.value;try{localStorage.setItem('japan-rail-line-weight',lineWeight);}catch{}invalidateDraw();};}
 $('#basemap-retry').onclick=()=>{vectorPromise=null;setBasemap(basemapStyle);};
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(openTimetableLine!==null){closeTimetable(true);return;}for(const [p,b] of [['#source-panel','#about'],['#layer-panel','#layers-toggle'],['#legend-panel','#legend-toggle']])if(!$(p).hidden)showPanel(p,b,false,true);$('#jp-options')?.replaceChildren();}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(timetableVisible()){closeTimetable(true);return;}for(const [p,b] of [['#source-panel','#about'],['#layer-panel','#layers-toggle'],['#legend-panel','#legend-toggle']])if(!$(p).hidden)showPanel(p,b,false,true);$('#jp-options')?.replaceChildren();}});
 document.addEventListener('pointerdown',event=>{for(const [p,b] of [['#source-panel','#about'],['#layer-panel','#layers-toggle']])if(!$(p).hidden&&!$(p).contains(event.target)&&!$(b).contains(event.target))showPanel(p,b,false);});
-const staticTranslations={'日本铁路互动地图':'Japan Rail Map','轨道数据':'Track data','个站点':'stations','地图与线条':'Map & lines','深色':'Dark','简洁浅色':'Light','彩色地图':'Color','OSM 标准':'OSM standard','完整街道信息':'Street details','线条粗细 · 全局':'Line width','细':'Fine','粗':'Bold','数据来源与说明':'Sources & notes','地图图例':'Map legend','站点符号':'Station symbols','车站':'Station','共线站':'Shared stop','都市圈服务系统':'Metropolitan systems','车站与线路':'Stations and lines','重新加载底图':'Retry basemap'};
+const staticTranslations={'日本铁路互动地图':'Japan Rail Map','轨道数据':'Track data','个站点':'stations','地图与线条':'Map & lines','深色':'Dark','简洁浅色':'Light','彩色地图':'Color','OSM 标准':'OSM standard','完整街道信息':'Street details','线条粗细 · 全局':'Line width','细':'Fine','粗':'Bold','数据来源与说明':'Sources & notes','地图图例':'Map legend','站点符号':'Station symbols','车站':'Station','共线站':'Shared stop','都市圈服务系统':'Metropolitan systems','重新加载底图':'Retry basemap'};
 const staticNodes=[];const walker=document.createTreeWalker($('#app'),NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;if(staticTranslations[n.textContent.trim()])staticNodes.push([n,n.textContent,staticTranslations[n.textContent.trim()]]);}
-$('#language-toggle').onclick=()=>{language=language==='zh'?'en':'zh';document.documentElement.lang=language==='en'?'en':'zh-CN';updateZoomLevel();const option=$('#snapshot-select option[value=diagram]');if(option)option.textContent=t('线路示意图','Service diagram');$('#language-toggle').setAttribute('aria-checked',String(language==='en'));$('.language-text').textContent=language==='en'?'EN':'CN';staticNodes.forEach(([node,zh,en])=>node.textContent=language==='en'?en:zh);renderPanel();timetablePanel.refresh();if(network && stationGroups.length)renderRailSource();invalidateDraw();};
-map.on('moveend resize',drawMap);
+$('#language-toggle').onclick=()=>{language=language==='zh'?'en':'zh';document.documentElement.lang=language==='en'?'en':'zh-CN';updateZoomLevel();const option=$('#snapshot-select option[value=diagram]');if(option)option.textContent=t('线路示意图','Service diagram');$('#language-toggle').setAttribute('aria-checked',String(language==='en'));$('.language-text').textContent=language==='en'?'EN':'CN';staticNodes.forEach(([node,zh,en])=>node.textContent=language==='en'?en:zh);renderPanel();timetablePanel.refresh();updatePanelTabs();updateTimetableWidth();if(network && stationGroups.length)renderRailSource();invalidateDraw();};
+map.on('moveend',drawMap);
 $('#snapshot-select').onchange=async event=>{
  const select=event.target, requested=select.value;
  if(requested==='osm'&&!osmDisplay){

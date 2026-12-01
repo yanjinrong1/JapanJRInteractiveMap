@@ -18,6 +18,7 @@ ROUTE = 'jp-598'
 START, END = '20261201', '20261231'
 HOLIDAY_EXCEPTIONS = ('20261230', '20261231')
 STATION_ALIAS = {'阿佐ケ谷': '阿佐ヶ谷'}
+NON_STOP = (None, 'レ', '＝', '・')
 PATTERNS = {'weekday': (1, 1, 1, 1, 1, 0, 0), 'holiday': (0, 0, 0, 0, 0, 1, 1), 'daily': (1,) * 7}
 
 
@@ -97,7 +98,7 @@ def main():
             trip_id = f'{ROUTE}-{direction}-{service}-{number}'
             if len(clocks) != len(names) or trip_id in trip_ids:
                 raise ValueError(f'Invalid trip columns: {trip_id}')
-            visits = [(name, minutes_on_service_day(clock)) for name, clock in zip(names, clocks) if clock is not None]
+            visits = [(name, minutes_on_service_day(clock)) for name, clock in zip(names, clocks) if clock not in NON_STOP]
             if len(visits) < 2 or any(a[1] > b[1] for a, b in zip(visits, visits[1:])):
                 raise ValueError(f'Invalid stop sequence: {trip_id}')
             trip_ids.add(trip_id)

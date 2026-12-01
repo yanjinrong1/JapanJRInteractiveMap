@@ -23,15 +23,25 @@ export function timetableDirectionLabels(line, translate) {
 
 function sheetMarkup(sheet, stationName, escape, t) {
  const tracks=sheet.trains.map(([number,name,,destination,clocks])=>({number,name,clocks,
-  destination:destination?destination.replace(/\s+\d{4}$/,''):sheet.stations[clocks.findLastIndex(Boolean)]}));
- const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${tracks.map(track=>
+  destination:destination?destination.replace(/\s+\d{4}$/,''):sheet.stations[clocks.findLastIndex(clock=>/^\d{4}$/.test(clock))]}));
+ const arrow='<td class="jp-tt-direction" aria-hidden="true"></td>';
+ const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>
   `<td title="${escape(track[key])}">${escape(track[key])}</td>`).join('')}</tr>`;
+ const pass=t('通过不停','Passes without stopping');
+ const bypass=t('不经由本站','Runs via another route');
+ const outside=t('不在车次区间','Outside the trip');
+ const cell=value=>{
+  if(value==='レ')return `<td class="jp-tt-symbol" aria-label="${pass}" title="${pass}">レ</td>`;
+  if(value==='＝')return `<td class="jp-tt-symbol" aria-label="${bypass}" title="${bypass}">∥</td>`;
+  if(!value||value==='・')return `<td class="jp-tt-symbol" aria-label="${outside}" title="${outside}">・・</td>`;
+  return `<td>${escape(value)}</td>`;
+ };
  const rows=sheet.stations.map((name,i)=>{
   const terminal=i===sheet.stations.length-1;
   const selected=name===stationName||name.replace('ケ','ヶ')===stationName;
   return `<tr${selected?' class="jp-tt-current"':''}><th scope="row" class="jp-tt-station">${escape(name)}</th>`+
    `<td class="jp-tt-event" aria-label="${terminal?t('到着','Arrival'):t('出発','Departure')}">${terminal?'着':'発'}</td>`+
-   tracks.map(({clocks})=>`<td>${clocks[i]??''}</td>`).join('')+'</tr>';
+   arrow+tracks.map(({clocks})=>cell(clocks[i])).join('')+'</tr>';
  }).join('');
  return `<table class="jp-tt-table" lang="ja"><thead>${header('列車番号','number')}${header('列車名','name')}`+
   `${header('行先','destination')}</thead><tbody>${rows}</tbody></table>`;
@@ -41,30 +51,38 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
  const title=panel.querySelector('#jp-tt-title');
  const scroll=panel.querySelector('.jp-tt-scroll');
  const meta=panel.querySelector('.jp-tt-meta');
+ const controls=panel.querySelector('.jp-tt-controls');
  const buttons=[...panel.querySelectorAll('[data-schedule]')];
  const closeButton=panel.querySelector('#jp-tt-close');
  const requests=new Map();
- let line, stationName, index=0, revision=0;
+ let line, stationName, index=0, revision=0, rendered=false;
 
  function render() {
-  if(!line)return;
   const requestId=++revision;
+  rendered=false;
+  controls.hidden=!line;
+  closeButton.textContent=t('收起','Collapse');
+  scroll.setAttribute('aria-label',t('时刻表，可横向滚动','Timetable, scroll horizontally'));
+  meta.replaceChildren();
+  scroll.scrollLeft=0;
+  scroll.scrollTop=0;
+  const message=value=>{scroll.innerHTML=`<p class="jp-tt-message" role="status">${value}</p>`;};
+  if(!line){
+   title.textContent=t('时刻表','Timetable');
+   message(t('选择车站，再从左栏选择线路。','Select a station, then choose a line from the left panel.'));
+   rendered=true;
+   return;
+  }
   const day=index<2?'weekday':'holiday', direction=index%2===0?'down':'up';
   const directions=timetableDirectionLabels(line,t);
   title.textContent=routeIdentity(line).name;
-  closeButton.textContent=t('收起','Collapse');
-  scroll.setAttribute('aria-label',t('时刻表，可横向滚动','Timetable, scroll horizontally'));
   for(const [i,button] of buttons.entries()){
    const dayLabel=i<2?t('平日','Weekday'):t('土休日','Sat./holiday');
    button.textContent=`${dayLabel} · ${directions[i%2]}`;
    button.setAttribute('aria-pressed',String(i===index));
   }
-  meta.replaceChildren();
-  scroll.scrollLeft=0;
-  scroll.scrollTop=0;
-  const message=value=>{scroll.innerHTML=`<p class="jp-tt-message" role="status">${value}</p>`;};
   const load=schedules.get(line.id);
-  if(!load){message(t('这条线路尚未导入时刻表。','No timetable has been imported for this line.'));return;}
+  if(!load){message(t('这条线路尚未导入时刻表。','No timetable has been imported for this line.'));rendered=true;return;}
   message(t('正在载入时刻表…','Loading timetable…'));
   const id=line.id;
   if(!requests.has(id))requests.set(id,load().catch(error=>{requests.delete(id);throw error;}));
@@ -74,15 +92,21 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    if(!sheet){message(t('该班表暂无数据。','This schedule is unavailable.'));return;}
    scroll.innerHTML=sheetMarkup(sheet,stationName,escape,t);
    meta.innerHTML=`<time datetime="2026-12">${t('2026 年 12 月','December 2026')}</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('JR 东日本原表','JR East source')}</a>`;
+   rendered=true;
   }).catch(()=>{if(requestId===revision&&!panel.hidden)message(t('时刻表加载失败，请重新选择班表重试。','Could not load the timetable. Select a schedule to retry.'));});
  }
 
  for(const [i,button] of buttons.entries())button.addEventListener('click',()=>{index=i;render();});
  closeButton.addEventListener('click',onClose);
  return {
-  open(route,station){if(route!==line)index=0;line=route;stationName=station;panel.hidden=false;render();},
+  open(route,station){
+   const reuse=route===line&&station===stationName&&rendered;
+   if(route!==line)index=0;
+   line=route;stationName=station;panel.hidden=false;
+   if(!reuse)render();
+  },
   hide(){revision++;panel.hidden=true;},
-  refresh(){if(!panel.hidden)render();},
+  refresh(){if(panel.hidden)rendered=false;else render();},
   focus(){closeButton.focus();}
  };
 }

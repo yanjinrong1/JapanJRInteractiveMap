@@ -52,6 +52,8 @@ JR East source tables: [weekday down](https://timetables.jreast.co.jp/2612/timet
 See [JR East's winter timetable notice](https://www.jreast.co.jp/press/2026/20261022_ho.pdf#page=8)
 for the year-end dates. The archive reuses the station IDs from the Japan map.
 Its normalized source data is in `sources/jreast-chuo-rapid-2026-12.json`.
+That snapshot preserves the source's pass-through, bypass, and out-of-trip
+markers for the website. The GTFS export skips those cells as non-stops.
 
 ```sh
 python scripts/export-jreast-chuo-gtfs.py
