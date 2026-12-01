@@ -350,3 +350,40 @@ export function priorityJapanStations(ranked, spacing) {
   }
   return visible;
 }
+
+export function overviewJapanStations(stations, level) {
+  const radius = 64;
+  const denseCount = 18;
+  const buckets = new Map();
+  const cell = ({x, y}) => [Math.floor(x / radius), Math.floor(y / radius)];
+  for (const station of stations) {
+    const key = cell(station).join(':');
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(station);
+  }
+  const dense = new Set();
+  for (const station of stations) {
+    const [col, row] = cell(station);
+    let count = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const neighbor of buckets.get(`${col + dx}:${row + dy}`) ?? []) {
+          if ((station.x - neighbor.x) ** 2 + (station.y - neighbor.y) ** 2 <= radius ** 2) count++;
+        }
+      }
+    }
+    if (count >= denseCount) dense.add(station.id);
+  }
+
+  const ranked = stations.toSorted((a, b) =>
+    Number(b.pinned) - Number(a.pinned) || Number(b.hub) - Number(a.hub) ||
+    b.priority - a.priority || a.id - b.id
+  );
+  // Keep the wider interchange spacing only where there are many nearby stations.
+  const interchanges = new Set(priorityJapanStations(
+    ranked.filter(station => station.hub && dense.has(station.id)), level === 11 ? 76 : 55
+  ));
+  return new Set(priorityJapanStations(
+    ranked.filter(station => station.pinned || !dense.has(station.id) || interchanges.has(station.id)), 12
+  ));
+}

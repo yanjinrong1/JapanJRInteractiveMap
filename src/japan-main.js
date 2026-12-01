@@ -21,7 +21,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {createIcons,Info,Plus,Minus,X,Layers,Maximize,List} from 'lucide';
 import {makeDraggablePanel} from './draggable-panel.js';
-import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, decodeStationPlatforms, priorityJapanStations} from './japan-display.js';
+import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, decodeStationPlatforms, overviewJapanStations} from './japan-display.js';
 import {createTimetablePanel,stationLineIds} from './japan-timetable.js';
 import {lineColor} from './japan-colors.js';
 import './style.css';
@@ -204,6 +204,11 @@ function lineChoice(id){
  const color=showingDiagram()?diagramColor(line):lineColor(line);
  return `<li><button class="jp-line-choice" type="button" data-line="${id}" aria-controls="jp-timetable" aria-expanded="${id===openTimetableLine}" style="--line:${color}"><span>${escape(name)}</span>${code&&iconUrl?`<small>${escape(code)}</small>`:''}</button></li>`;
 }
+function isOverviewHub(id) {
+ return stationRanks[id].interchange || Boolean(southernHubs[network.stations[id].name]) ||
+  showingDiagram() && railJunctions.has(id);
+}
+
 function drawStations(weight, zoom, level, project, unproject, bounds) {
  const candidates=[], moved=new Map(), skipped=new Set();
  if (zoom < 11) {
@@ -211,16 +216,23 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   return {visibleGroups:[],moved,skipped};
  }
  const lineWidth=showingOsm()?osmLineWidth(weight,zoom):weight;
- const ranked=[];
+ const isOverview=level<13;
+ const ranked=[], overviewStations=[];
+ // Include offscreen neighbors so the density rule also works at viewport edges.
+ const densityBounds=isOverview ? bounds.pad(.25) : bounds;
  for (const [id, groups] of stationGroups.entries()) {
-  if (id!==selectedStation && zoom < 13 && !stationRanks[id].interchange && !southernHubs[network.stations[id].name] && !(showingDiagram()&&railJunctions.has(id))) continue;
   const visible=groups.filter(group=>bounds.contains(platformPoint(group)));
-  if (!visible.length) continue;
-  ranked.push({id,groups:visible,...project(platformPoint(visible[0])),priority:stationRanks[id].score});
+  const priority=stationRanks[id].score;
+  if (visible.length) ranked.push({id,groups:visible,priority});
+  if (!isOverview) continue;
+  const nearby=visible[0]??groups.find(group=>densityBounds.contains(platformPoint(group)));
+  if (nearby) overviewStations.push({
+   id,...project(platformPoint(nearby)),priority,hub:isOverviewHub(id),pinned:id===selectedStation
+  });
  }
- const hubs = zoom < 13 && new Set(priorityJapanStations(ranked.sort((a,b)=>b.priority-a.priority),level===11?76:55));
+ const overviewIds=isOverview ? overviewJapanStations(overviewStations,level) : null;
  for (const {id,groups,priority} of ranked) {
-  if (hubs && !hubs.has(id) && id!==selectedStation) continue;
+  if (overviewIds && !overviewIds.has(id)) continue;
   const westernName=network.stations[id].name;
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
   const platformGroups=showingDiagram()&&westernGroup>=0 ? westernPlatformGroups(westernName,groups) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
@@ -290,7 +302,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  // Let the crossing rule see both platforms even when the overview later
  // limits the number of symbols shown per station.
  const represented=new Set();
- const overview=hubs ? merged.toSorted((a,b)=>Number(Boolean(b.members))-Number(Boolean(a.members))).filter(symbol=>{
+ const overview=isOverview ? merged.toSorted((a,b)=>Number(Boolean(b.members))-Number(Boolean(a.members))).filter(symbol=>{
   const ids=(symbol.members??[symbol]).map(member=>member.id);
   if(ids.some(id=>represented.has(id)))return false;
   for(const id of ids)represented.add(id);
@@ -476,10 +488,10 @@ function drawMap(){
  // Keep the most important interchanges legible before filling space with route and local names.
  stationLabels.clearLayers();
  const labeled=new Set();
- const major=level<13 ? visibleGroups : visibleGroups.filter(({id})=>stationRanks[id].interchange && stationRanks[id].score>=23);
+ const major=visibleGroups.filter(({id})=>level<13 ? isOverviewHub(id) : stationRanks[id].interchange && stationRanks[id].score>=23);
  drawStationLabels(level,major,occupied,labeled);
  const reserved=drawJapanRouteLabels({L,map,layer:routeLabels,byLine:labelPaths,lines:network.lines,zoom,occupied});
- if(level>=13) drawStationLabels(level,visibleGroups,reserved,labeled);
+ drawStationLabels(level,visibleGroups,reserved,labeled);
  $('#routing-status').textContent=selectedStation!==null?t('已高亮本站线路 · 在左栏选择线路查看时刻表','Station lines highlighted · Choose a line to view its timetable'):t('点击地图或搜索选站','Select a station on the map or search');
 }
 function invalidateDraw(){drawCache='';activeCache='';drawMap();}

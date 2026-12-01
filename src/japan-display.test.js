@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, priorityJapanStations} from './japan-display.js';
+import {prepareJapanDisplay, layoutJapanLines, sharedStationSpan, stationPlatformGroups, priorityJapanStations, overviewJapanStations} from './japan-display.js';
 
 const project = ([y, x]) => ({x, y});
 const unproject = ({x, y}) => [y, x];
@@ -35,6 +35,19 @@ test('station thinning keeps the first ranked stop and allows overlapping itiner
  ], 7), [4, 8, 1, 3]);
 });
 
+test('the same overview shows local stations in sparse areas and hubs in dense areas', () => {
+ const city = Array.from({length: 25}, (_, id) => ({
+  id, x:(id % 5) * 10, y:Math.floor(id / 5) * 10, hub:id === 0 || id === 1,
+  pinned:id === 24, priority:id === 0 ? 20 : 4
+ }));
+ const localStops = [0, 16, 32].map((x, i) => ({
+  id:25 + i, x:200 + x, y:0, hub:false, pinned:false, priority:3
+ }));
+ for (const level of [11, 12]) {
+  const stations = [...city, ...localStops].reverse();
+  assert.deepEqual(overviewJapanStations(stations, level), new Set([0, 24, 25, 26, 27]));
+ }
+});
 
 test('Tokyo through services keep separate lanes while Kanda platforms stay at their own locations', () => {
  const read = name => JSON.parse(readFileSync(new URL(`../public-japan/japan/${name}.json`, import.meta.url)));
