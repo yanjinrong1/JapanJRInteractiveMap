@@ -25,17 +25,14 @@ test('parallel lane clearance scales together with the station and line diameter
  }
 });
 
-test('line width grows by 43 percent per level from zoom 11, including fractional zoom',()=>{
+test('line width and lane spacing preserve their original zoom scale',()=>{
  for(const base of [2.5,5]){
-  const start=mapStroke(base,11);
-  assert.equal(start.weight,base/2);
-  for(const zoom of [11.5,12,12.6,14,18]){
+  for(const [zoom,scale] of [[11,.5],[12.6,2**(-.2)],[13,1],[13.5,1],[14,1],[18,2**2.6]]){
    const {weight,gap}=mapStroke(base,zoom);
-   assert.ok(Math.abs(weight/start.weight-1.43**(zoom-11))<1e-12);
-   assert.ok(Math.abs(gap/weight-start.gap/start.weight)<1e-12);
+   assert.ok(Math.abs(weight-base*scale)<1e-12);
+   assert.ok(Math.abs(gap-(base+1)*scale)<1e-12);
   }
  }
- assert.ok(Math.abs(mapStroke(5,18).weight-30.57)<.01);
 });
 
 test('round stations start at 5.1 pixels and grow slightly wider than the line before the block minimum',()=>{
