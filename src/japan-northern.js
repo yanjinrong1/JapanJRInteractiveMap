@@ -125,25 +125,45 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
     for(let j=0;j<Math.max(1,pieces);j++){
      const t=j/Math.max(1,pieces),point=j?[p[0]+(next[0]-p[0])*t,p[1]+(next[1]-p[1])*t]:p;
      if(!inArea(point)){result.push(point);continue;}
-     const lat=point[0],from=project(point),to=at(guide,lat,slot(lat)),blend=strength(lat);
+     const lat=point[0],from=project(point),to=at(guide,lat,slot(lat)),blend=strength(lat,point);
      result.push(unproject({x:from.x+(to.x-from.x)*blend,y:from.y+(to.y-from.y)*blend}));
     }
    }
    path.splice(0,path.length,...result);
   }
  };
+ // Join each curve to the source alignment with matching tangents.
+ const transition=(lat,start,end,fromGuide,toGuide)=>{
+  const step=.0005,reach=end-start,t=(lat-start)/reach;
+  const a=fromGuide(start)[1],b=toGuide(end)[1];
+  const from=(fromGuide(start+step)[1]-fromGuide(start-step)[1])/(2*step);
+  const to=(toGuide(end+step)[1]-toGuide(end-step)[1])/(2*step);
+  return (2*t**3-3*t*t+1)*a+(t**3-2*t*t+t)*reach*from
+   +(-2*t**3+3*t*t)*b+(t**3-t*t)*reach*to;
+ };
+ const splitLat=35.975977;
+ const maruyama=(lat,source)=>{
+  const end=35.988;
+  if(lat<=splitLat)return shinkansen(lat)[1];
+  if(lat>=end)return source(lat)[1];
+  return transition(lat,splitLat,end,shinkansen,source);
+ };
  const omiyaGuide=lat=>{
   const station=jk(omiya)[1];
   const tangent=(jk(omiya)[1]-jk(omiya-.0006)[1])/.0006;
   const straight=station+tangent*(lat-omiya);
   const blend=smooth(omiya+.0005,omiya+.007,lat);
-  return [lat,mix(straight,shinkansen(lat)[1],blend)];
+  // Skip the short side excursion in the source at the museum turnout.
+  const main=lat>35.9207&&lat<35.9305
+   ?transition(lat,35.9207,35.9305,shinkansen,shinkansen)
+   :maruyama(lat,shinkansen);
+  return [lat,mix(straight,main,blend)];
  };
  const stationSwap=lat=>smooth(35.9072,35.912,lat);
  const museumExit=lat=>smooth(35.923,35.934,lat);
  const inaSlot=lat=>-3.5+stationSwap(lat)+museumExit(lat);
  const sharedShinkansenSlot=lat=>-2.5+stationSwap(lat)+museumExit(lat);
- const inaGuide=lat=>[lat,mix(omiyaGuide(lat)[1],joetsu(lat)[1],smooth(35.97597,35.9795,lat))];
+ const inaGuide=lat=>lat<=splitLat?omiyaGuide(lat):[lat,maruyama(lat,joetsu)];
  apply(596,35.728,omiya+.0001,jk,northSlots[596],lat=>smooth(35.728,35.730,lat));
  apply(597,35.748,omiya+.0001,jk,northSlots[597],lat=>smooth(35.748,35.752,lat));
  apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.7447,lat));
@@ -253,7 +273,14 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  // Shinkansen curve without inheriting the terminal track's small turns.
  const throat=(id,slot,blendOut,select,guide=omiyaGuide)=>{
   const lo=omiya-.00025,hi=blendOut[1];
-  apply(id,lo,hi,guide,slot,lat=>1-smooth(blendOut[0],hi,lat),select);
+  apply(id,lo,hi,guide,slot,(lat,point)=>{
+   const taper=1-smooth(blendOut[0],hi,lat);
+   if(id!==421)return taper;
+   // The Kawagoe branch turns back south farther west. Match only the
+   // approach near the museum, even where that other section shares its latitude.
+   const separation=Math.abs(point[1]-guide(lat)[1])*87500;
+   return taper*(1-smooth(180,420,separation));
+  },select);
   for(const path of byLine.get(id)||[]){
    if(!select(path))continue;
    const fromStation=([lat,lng])=>Math.hypot(lat-omiya,(lng-139.62419)*.8);
@@ -274,7 +301,7 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  const reachesNorth=path=>path.some(([lat,lng])=>lat>35.913&&lat<35.939&&lng>139.60&&lng<139.65);
  const kawagoeSlot=lat=>-1.5-2*stationSwap(lat);
  throat(168,inaSlot,[36.001,36.012],reachesNorth,inaGuide);
- throat(421,kawagoeSlot,[35.9215,35.929],reachesNorth);
+ throat(421,kawagoeSlot,[35.926,35.931],reachesNorth);
  const east=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.625&&lng<139.633);
  const west=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.613&&lng<139.621);
  const fork=(source,start,end)=>lat=>[lat,mix(omiyaGuide(lat)[1],source(lat)[1],smooth(start,end,lat))];

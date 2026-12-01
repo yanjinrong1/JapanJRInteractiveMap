@@ -61,6 +61,11 @@ test('northern alignment preserves branch topology and consecutive parallel lane
   const [js,ju,jk]=[607,597,596].map(id=>cross(id,project([35.823,139.70])));
   assert.ok(js<ju&&ju<jk,`Lane order at zoom ${zoom}`);
   assert.ok(Math.abs((ju-js)/(jk-ju)-1)<.08,`Uneven rail gaps at zoom ${zoom}`);
+  for(const path of paths.get(421))for(let i=1;i<path.length;i++){
+   const [lat,lng]=path[i];
+   if(lat>35.918&&lat<35.939&&lng>139.59&&lng<139.63)
+    assert.ok(metres(path[i-1],path[i])<400,`Unexpected Kawagoe branch shortcut at zoom ${zoom}`);
+  }
   const museum=project([35.920265,139.617825]);
   const lanes=[421,168,435,607,400].map(id=>cross(id,museum));
   assert.ok(lanes.every((x,i)=>Number.isFinite(x)&&(!i||x>lanes[i-1])),`Museum lane order at zoom ${zoom}`);
