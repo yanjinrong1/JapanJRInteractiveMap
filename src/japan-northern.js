@@ -66,13 +66,13 @@ function references(routes) {
    return [lat,lng/weight];
   };
  };
- const result={jk:sample(596,139.60,139.78),ja:sample(600,139.60,139.74),shinkansen:sample(435,139.60,139.78),utsu:sample(UTSUNOMIYA,139.60,139.78),takasaki:sample(400,139.60,139.78),noda:sample(465,139.60,139.78)};
+ const result={jk:sample(596,139.60,139.78),ja:sample(600,139.60,139.74),shinkansen:sample(435,139.60,139.78),utsu:sample(UTSUNOMIYA,139.60,139.78),takasaki:sample(400,139.60,139.78),noda:sample(465,139.60,139.78),joetsu:sample(408,139.60,139.78)};
  guides.set(routes,result);
  return result;
 }
 
 export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippori) {
- const {jk:sourceJk,ja,shinkansen,utsu,takasaki,noda:sourceNoda}=references(routes);
+ const {jk:sourceJk,ja,shinkansen,utsu,takasaki,noda:sourceNoda,joetsu}=references(routes);
  // Keep the strip within the local rail corridor on overview maps.
  const pxPerMetre=Math.abs(project([35.78,139.721]).x-project([35.78,139.72]).x)/87.5;
  const stationGap=gap;
@@ -139,6 +139,11 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   const blend=smooth(omiya+.0005,omiya+.007,lat);
   return [lat,mix(straight,shinkansen(lat)[1],blend)];
  };
+ const stationSwap=lat=>smooth(35.9072,35.912,lat);
+ const museumExit=lat=>smooth(35.923,35.934,lat);
+ const inaSlot=lat=>-3.5+stationSwap(lat)+museumExit(lat);
+ const sharedShinkansenSlot=lat=>-2.5+stationSwap(lat)+museumExit(lat);
+ const inaGuide=lat=>[lat,mix(omiyaGuide(lat)[1],joetsu(lat)[1],smooth(35.97597,35.9795,lat))];
  apply(596,35.728,omiya+.0001,jk,northSlots[596],lat=>smooth(35.728,35.730,lat));
  apply(597,35.748,omiya+.0001,jk,northSlots[597],lat=>smooth(35.748,35.752,lat));
  apply(607,35.741,omiya+.0001,jk,northSlots[607],lat=>smooth(35.741,35.7447,lat));
@@ -146,12 +151,12 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  apply(435,35.733,35.99,lat=>lat>=omiya?omiyaGuide(lat):westernGuide(lat),lat=>{
   const westSlot=-3+.5*nearOmiya(lat);
   const slot=mix(mix(northSlots[435](lat),westSlot,westward(lat)),-.5,detached(lat));
-  return lat>=omiya?mix(-2.5,-.5,smooth(35.919,35.93,lat)):slot;
+  return lat>=omiya?sharedShinkansenSlot(lat):slot;
  },lat=>smooth(35.733,35.739,lat)*(1-smooth(35.982,35.99,lat)));
 
- // The Omiya branch enters the eastern trunk from the west. Give it the
- // next lane beside JS so it remains visible up to its existing endpoint.
- apply(446,35.864,35.8845,jk,()=>-2,lat=>smooth(35.864,35.873,lat),path=>
+ // Move the Musashino branch across the trunk once, then hold the
+ // eastern side beside JK through Yono.
+ apply(446,35.862,35.885,jk,lat=>northSlots[596](lat)+1,lat=>smooth(35.862,35.875,lat),path=>
   path.some(([lat,lng])=>lat>35.883&&lat<35.885&&lng>139.637&&lng<139.642));
 
  // Separate the freight lead from the ring until it bends north into JK.
@@ -267,14 +272,14 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   }
  };
  const reachesNorth=path=>path.some(([lat,lng])=>lat>35.913&&lat<35.939&&lng>139.60&&lng<139.65);
- const jd=lat=>-1.5-3*smooth(35.9072,35.912,lat);
- throat(168,lat=>mix(-3.5,.5,smooth(35.910,35.924,lat)),[35.982,35.991],reachesNorth);
- throat(421,jd,[35.920,35.928],reachesNorth);
+ const kawagoeSlot=lat=>-1.5-2*stationSwap(lat);
+ throat(168,inaSlot,[36.001,36.012],reachesNorth,inaGuide);
+ throat(421,kawagoeSlot,[35.9215,35.929],reachesNorth);
  const east=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.625&&lng<139.633);
  const west=path=>path.some(([lat,lng])=>lat>35.920&&lat<35.925&&lng>139.613&&lng<139.621);
  const fork=(source,start,end)=>lat=>[lat,mix(omiyaGuide(lat)[1],source(lat)[1],smooth(start,end,lat))];
  const eastGuide=fork(utsu,35.910,35.918);
- const westGuide=fork(takasaki,35.918,35.927);
+ const westGuide=fork(takasaki,35.922,35.930);
  throat(607,()=>-.5,[35.932,35.940],east,eastGuide);
  throat(607,()=>-.5,[35.932,35.940],west,westGuide);
  throat(UTSUNOMIYA,()=>.5,[35.932,35.940],east,eastGuide);
@@ -282,7 +287,7 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
  const noda=lat=>[lat,mix(eastGuide(lat)[1],sourceNoda(lat)[1],smooth(35.920,35.926,lat))];
  throat(465,()=>1.5,[35.926,35.932],reachesNorth,noda);
  // Start Joetsu on the shared lane and release it onto the west branch.
- apply(408,35.9759,35.991,shinkansen,()=>-.5,lat=>1-smooth(35.9761,35.980,lat));
+ apply(408,35.9759,36.012,inaGuide,sharedShinkansenSlot,lat=>1-smooth(36.001,36.012,lat));
 
  const anchor=(line,latitude,longitude,slot,radius)=>{
   const target=at(jk,latitude,slot);
@@ -326,7 +331,12 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   '002802':35.971025,'002787':35.9796,
  })){
   if(!byLine.has(168))break;
-  spans[id]={point:at(omiyaGuide,lat,mix(-3.5,.5,smooth(35.910,35.924,lat)))};
+  spans[id]={point:at(inaGuide,lat,inaSlot(lat))};
+ }
+ if(byLine.has(446)&&byLine.has(596)){
+  const lat=35.884375,slot=northSlots[596](lat);
+  const a=at(jk,lat,slot),b=at(jk,lat,slot+1);
+  spans['002947']={a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
  }
  return spans;
 }

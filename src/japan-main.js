@@ -480,11 +480,30 @@ function drawMap(){
    const overviewWidth=Math.max(1,weight*.55);
    const lineWidth=overviewWidth+(weight-overviewWidth)*fadeStep(zoom,10);
    labelPaths=byLine;
+   const overpasses=[];
+   const paint=(id,paths)=>L.polyline(paths,{renderer:routeRenderer,color:diagramColor(network.lines[id]),weight:lineWidth,
+    opacity:highlightedLines.size ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
    for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
-    const line=network.lines[id];
-    L.polyline(paths,{renderer:routeRenderer,color:diagramColor(line),weight:lineWidth,
-     opacity:highlightedLines.size ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
+    if(id!==400&&id!==607){paint(id,paths);continue;}
+    const regular=[];
+    for(const path of paths){
+     let start=0,above=false;
+     const onBridge=([lat,lng])=>lat>=35.924&&lat<=35.937&&lng>=139.607&&lng<=139.62;
+     for(let i=1;i<=path.length;i++){
+      const nextAbove=i<path.length&&onBridge(path[i-1])&&onBridge(path[i]);
+      if(i<path.length&&above===nextAbove)continue;
+      const section=path.slice(start,i);
+      if(section.length>1){
+       if(above)overpasses.push([id,[section]]);
+       else regular.push(section);
+      }
+      start=i-1;
+      above=nextAbove;
+     }
+    }
+    if(regular.length)paint(id,regular);
    }
+   for(const [id,paths] of overpasses)paint(id,paths);
   } else {
    const spacing = zoom < 10 ? 0 : (gap - 1.15) * Math.min(1, 1.28 * 2 ** (zoom - 13));
    drawnPaths = layoutJapanLines(display, spacing, project, point => {

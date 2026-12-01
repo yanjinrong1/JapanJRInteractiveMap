@@ -54,14 +54,18 @@ test('northern alignment preserves branch topology and consecutive parallel lane
     assert.ok(headingChange<50,`Sharp turn on line ${id} at ${lat}, zoom ${zoom}: ${headingChange}`);
    }
   }
-  const section=project([35.823,139.70]);
-  const cross=id=>paths.get(id).flatMap(path=>path.slice(1).flatMap((point,i)=>{
+  const cross=(id,section)=>paths.get(id).flatMap(path=>path.slice(1).flatMap((point,i)=>{
    const a=project(path[i]),b=project(point),t=(section.y-a.y)/(b.y-a.y);
    return t>=0&&t<=1?[a.x+(b.x-a.x)*t]:[];
   })).sort((a,b)=>Math.abs(a-section.x)-Math.abs(b-section.x))[0];
-  const [js,ju,jk]=[607,597,596].map(cross);
+  const [js,ju,jk]=[607,597,596].map(id=>cross(id,project([35.823,139.70])));
   assert.ok(js<ju&&ju<jk,`Lane order at zoom ${zoom}`);
   assert.ok(Math.abs((ju-js)/(jk-ju)-1)<.08,`Uneven rail gaps at zoom ${zoom}`);
+  const museum=project([35.920265,139.617825]);
+  const lanes=[421,168,435,607,400].map(id=>cross(id,museum));
+  assert.ok(lanes.every((x,i)=>Number.isFinite(x)&&(!i||x>lanes[i-1])),`Museum lane order at zoom ${zoom}`);
+  const yono=project([35.882,139.64]);
+  assert.ok(cross(446,yono)>cross(596,yono),`JM should be east of JK at zoom ${zoom}`);
   for(const span of Object.values(spans).filter(span=>span.a))assert.ok(span.distance>0&&span.distance<=5*gap+.001);
  }
 });
