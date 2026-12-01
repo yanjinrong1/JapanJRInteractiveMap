@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {alignNorthernCorridor,northernRoutes} from './japan-northern.js';
+import {alignNorthernCorridor,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA} from './japan-northern.js';
 import {alignUenoCorridor} from './japan-ueno.js';
 import {extendJobanThrough} from './japan-joban.js';
 import {alignWesternCorridor} from './japan-western.js';
@@ -13,6 +13,13 @@ const index=indexJapanDiagram(northernRoutes(routes));
 const bounds={getSouth:()=>35.705,getNorth:()=>35.94,getWest:()=>139.59,getEast:()=>139.8};
 const metres=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
 
+test('Kuroiso is the boundary between the Utsunomiya and Tohoku Main services',()=>{
+ const ju=index.filter(route=>route.line===UTSUNOMIYA);
+ const tohoku=index.filter(route=>route.line===TOHOKU_MAIN);
+ assert.ok(ju.some(route=>route.extent[2]>36.96&&route.extent[2]<36.972));
+ assert.ok(tohoku.some(route=>route.extent[0]>36.96&&route.extent[0]<36.972));
+ assert.ok(tohoku.some(route=>route.extent[2]>39.700&&route.extent[2]<39.702));
+});
 test('northern alignment preserves branch topology and consecutive parallel lanes',()=>{
  for(const zoom of [11,12,13,14,15,16,17,18]){
   const scale=256*2**zoom/360,cos=Math.cos(.625);

@@ -1,9 +1,14 @@
 // Display the passenger service separately from the legal Tohoku Main Line.
 export const UTSUNOMIYA = 611;
+export const TOHOKU_MAIN = 612;
 const omiya = 35.90618;
 const kuroiso = 36.9702;
 export function utsunomiyaTrack([lat,lng]) {
  return lat>=omiya-.00002&&lat<=kuroiso&&lng>=139.62&&lng<140.16;
+}
+
+export function tohokuMainTrack([lat,lng]) {
+ return lat>=kuroiso-.0001&&lat<=39.702&&lng>=140.05&&lng<=141.2;
 }
 
 export function northernRoutes(routes) {
@@ -15,13 +20,14 @@ export function northernRoutes(routes) {
   if(route[0]!==436)return [route];
   if(route[3].every(([lat,lng])=>lat>35.833&&lat<35.852&&lng>139.66&&lng<139.69))return [];
   const [line,begin,end,points]=route;
+  const service=point=>utsunomiyaTrack(point)?UTSUNOMIYA:tohokuMainTrack(point)?TOHOKU_MAIN:line;
   const fragments=[];
   let start=0;
   for(let i=1;i<=points.length;i++){
-   if(i<points.length&&utsunomiyaTrack(points[i])===utsunomiyaTrack(points[start]))continue;
+   if(i<points.length&&service(points[i])===service(points[start]))continue;
    const replacement=points.slice(start===0?0:start-1,i);
    if(replacement.length>1)fragments.push([
-    utsunomiyaTrack(points[start])?UTSUNOMIYA:line,
+    service(points[start]),
     start===0?begin:null,i===points.length?end:null,replacement
    ]);
    start=i;
@@ -157,7 +163,10 @@ export function alignNorthernCorridor(byLine,gap,project,unproject,routes,nippor
   const main=lat>35.9207&&lat<35.9305
    ?transition(lat,35.9207,35.9305,shinkansen,shinkansen)
    :maruyama(lat,shinkansen);
-  return [lat,mix(straight,main,blend)];
+  // Ease east just beyond the platform, back onto the museum alignment
+  // before the westbound services leave the shared approach.
+  const east=.00032*smooth(35.907,35.9117,lat)*(1-smooth(35.914,35.9205,lat));
+  return [lat,mix(straight,main,blend)+east];
  };
  const stationSwap=lat=>smooth(35.9072,35.912,lat);
  const museumExit=lat=>smooth(35.923,35.934,lat);

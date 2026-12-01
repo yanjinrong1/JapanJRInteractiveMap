@@ -1,4 +1,4 @@
-import {alignNorthernCorridor,northernHubs,northernRoutes,UTSUNOMIYA,utsunomiyaTrack} from './japan-northern.js';
+import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
 import {hideCoveredStations, mergeTransferStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
@@ -791,6 +791,7 @@ async function loadNetwork(){
   ]);
   network=networkData;
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
+  network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
   japanDiagram=payload?.version===2?indexJapanDiagram(northernRoutes(payload.routes)):null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -808,9 +809,16 @@ async function loadNetwork(){
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
    const groups=platforms?.[id]??stationPlatformGroups(display,network,id);
-   if(japanDiagram&&station.lines.includes(436)&&utsunomiyaTrack([station.lat,station.lng])){
-    station.lines=station.lines.filter(line=>line!==436).concat(UTSUNOMIYA);
-    for(const group of groups)if(group.lines.delete(436))group.lines.add(UTSUNOMIYA);
+   if(japanDiagram&&station.lines.includes(436)){
+    const point=[station.lat,station.lng];
+    const services=[
+     ...(utsunomiyaTrack(point)?[UTSUNOMIYA]:[]),
+     ...(tohokuMainTrack(point)?[TOHOKU_MAIN]:[]),
+    ];
+    if(services.length){
+     station.lines=station.lines.filter(line=>line!==436).concat(services);
+     for(const group of groups)if(group.lines.delete(436))for(const service of services)group.lines.add(service);
+    }
    }
    if(japanDiagram&&station.id==='003236')station.lines=[...new Set([...station.lines,382])];
    return groups.map((group,index)=>{

@@ -4,9 +4,9 @@
   "route_audit": "https://ja.wikipedia.org/wiki/東日本旅客鉄道#路線",
   "generated_at": "2026-12-01",
   "capture_integrity": {
-    "new_groups": 64,
+    "new_groups": 66,
     "expected_sheets_per_group": 4,
-    "captured_pages": 256,
+    "captured_pages": 264,
     "raw_line_number_gaps": [
       {
         "page_id": "003d1",
@@ -552,6 +552,44 @@
       "excluded_brt_station_names": [],
       "raw_cell_overflows": 0,
       "feed": "data/gtfs/jreast-246-2026-12.zip"
+    },
+    {
+      "group": "247",
+      "title": "東北本線・仙台空港鉄道",
+      "route_code": "東北本線・仙台空港鉄道",
+      "raw_pages": 4,
+      "stops": 46,
+      "trips": 761,
+      "stop_times": 7241,
+      "trips_by_day_direction": {
+        "holiday-down": 189,
+        "holiday-up": 190,
+        "weekday-down": 191,
+        "weekday-up": 191
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-247-2026-12.zip"
+    },
+    {
+      "group": "248",
+      "title": "東北本線",
+      "route_code": "東北本線",
+      "raw_pages": 4,
+      "stops": 43,
+      "trips": 519,
+      "stop_times": 5213,
+      "trips_by_day_direction": {
+        "holiday-down": 128,
+        "holiday-up": 125,
+        "weekday-down": 135,
+        "weekday-up": 131
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-248-2026-12.zip"
     },
     {
       "group": "250",
