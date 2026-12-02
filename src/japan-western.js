@@ -134,6 +134,7 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   const station=westernStations[name],index=nearest(spine,project(station.point));
   for(let k=0;k<station.lines.length;k++){
    const line=station.lines[k];
+   if(line===381&&name==='新宿地下')continue;
    const target=at(index,station.slots[k]);
    for(const path of byLine.get(line)||[]){
     const points=path.map(project),j=nearest(points,project(station.point)),origin=points[j];
@@ -151,6 +152,7 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   if(!spans[name])continue;
   const index=nearest(spine,project(station.point));
   for(let k=0;k<station.lines.length;k++){
+   if(station.lines[k]===381&&name==='新宿地下')continue;
    const target=at(index,station.slots[k]);let best;
    for(const path of byLine.get(station.lines[k])||[]){
     const points=path.map(project),j=nearest(points,target),d=distance(points[j],target);

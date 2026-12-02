@@ -4,9 +4,9 @@
   "route_audit": "https://ja.wikipedia.org/wiki/東日本旅客鉄道#路線",
   "generated_at": "2026-12-01",
   "capture_integrity": {
-    "new_groups": 66,
+    "new_groups": 67,
     "expected_sheets_per_group": 4,
-    "captured_pages": 264,
+    "captured_pages": 268,
     "raw_line_number_gaps": [
       {
         "page_id": "003d1",
@@ -1172,6 +1172,25 @@
       "excluded_brt_station_names": [],
       "raw_cell_overflows": 0,
       "feed": "data/gtfs/jreast-630-2026-12.zip"
+    },
+    {
+      "group": "641",
+      "title": "東京メトロ　千代田線・常磐線（各駅停車）",
+      "route_code": "東京メトロ　千代田線・常磐線（各駅停車）",
+      "raw_pages": 4,
+      "stops": 32,
+      "trips": 1124,
+      "stop_times": 16972,
+      "trips_by_day_direction": {
+        "holiday-down": 242,
+        "holiday-up": 243,
+        "weekday-down": 318,
+        "weekday-up": 321
+      },
+      "unmatched_station_names": [],
+      "excluded_brt_station_names": [],
+      "raw_cell_overflows": 0,
+      "feed": "data/gtfs/jreast-641-2026-12.zip"
     },
     {
       "group": "642",

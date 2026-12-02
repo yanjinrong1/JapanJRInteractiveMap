@@ -1,0 +1,146 @@
+export const JOBAN_LOCAL=613;
+
+const minami=[35.732985,139.79895];
+const kita=[35.749865,139.805175];
+const ayase=[35.762285,139.82489];
+const toride=[35.897385,140.06384];
+export const eastHubs=new Set(['003363','003260','003214']);
+const stops=new Set(['綾瀬','亀有','金町','松戸','北松戸','馬橋','新松戸','北小金',
+ '南柏','柏','北柏','我孫子','天王台','取手']);
+export function hasJobanLocal(station){
+ return station.lines.includes(410)&&stops.has(station.name)&&
+  station.lng>=ayase[1]-.002&&station.lng<=toride[1]+.002&&station.lat>=ayase[0]-.003&&station.lat<=toride[0]+.003;
+}
+const metres=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
+const nearest=(path,target)=>path.reduce((best,p,i)=>metres(p,target)<metres(path[best],target)?i:best,0);
+const smooth=(a,b,x)=>{
+ const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+ return t*t*(3-2*t);
+};
+
+const oedoJunction=[35.69113,139.69615,0];
+const tochomae=[35.69099,139.69263,0];
+const nishiguchi=[35.69316,139.69785,0];
+const yoyogi=[35.68427,139.70055,0];
+function shapeOedo(route){
+ const [id,begin,end,points]=route;
+ if(id!==381||metres(points.at(-1),[35.69085,139.69428])>10)return route;
+ if(begin!==end){
+  const i=nearest(points,[35.69028,139.68744]);
+  return [id,begin,end,[...points.slice(0,i+1),[35.69047,139.68942,0],
+   tochomae,[35.69105,139.69422,0],oedoJunction]];
+ }
+ const south=nearest(points.slice(0,90),[35.6815,139.706]);
+ const north=points.length-100+nearest(points.slice(-100),[35.69818,139.70525]);
+ return [id,begin,end,[oedoJunction,[35.6909,139.697,0],[35.6903,139.69778,0],
+  [35.68935,139.69834,0],[35.68814,139.69895,0],[35.68638,139.69977,0],yoyogi,
+  [35.68243,139.70145,0],[35.68145,139.70255,0],[35.68118,139.70405,0],
+  ...points.slice(south,north+1),[35.69855,139.701,0],[35.69808,139.6977,0],
+  [35.69737,139.69715,0],[35.6959,139.69712,0],nishiguchi,[35.69197,139.69767,0],
+  [35.6914,139.69711,0],oedoJunction]];
+}
+
+export function eastServiceRoutes(routes){
+ const joban=routes.find(route=>route[0]===606&&route[3].some(p=>metres(p,ayase)<200));
+ const result=routes.map(shapeOedo);
+ if(!joban)return result;
+ const path=joban[3],first=nearest(path,ayase),last=nearest(path,toride);
+ if(first>=last||metres(path[last],toride)>450)return result;
+ const local=path.slice(first,last).map(([lat,lng])=>[lat,lng,0]);
+ local.push([...toride,0]);
+ return [...result,[JOBAN_LOCAL,null,null,local]];
+}
+
+export function alignEastCorridor(byLine,gap,project,unproject,routes){
+ const source=routes.find(route=>route.line===606&&route.points.some(p=>metres(p,ayase)<200));
+ if(!source)return {};
+ // Work on the contiguous northbound approach; the reverse-direction portions
+ // elsewhere in each service do not participate in this alignment.
+ const points=source.points;
+ const start=nearest(points,[35.728,139.795]),end=nearest(points,[35.765,139.84]);
+ const guide=points.slice(start,end+1).sort((a,b)=>a[0]-b[0]);
+ if(guide.length<4)return {};
+ const atLat=lat=>{
+  const j=guide.findIndex(p=>p[0]>=lat);
+  if(j<1)return guide[j===0?0:guide.length-1][1];
+  const a=guide[j-1],b=guide[j];
+  return a[1]+(b[1]-a[1])*(lat-a[0])/(b[0]-a[0]||1);
+ };
+ const center=lat=>[atLat(lat-.00013),atLat(lat),atLat(lat+.00013)].reduce((a,b)=>a+b)/3;
+ const pitch=Math.min(gap,55*Math.abs(project([35.75,139.801]).x-project([35.75,139.8]).x)/87.5);
+ const at=(lat,slot)=>{
+  const p=project([lat,center(lat)]),a=project([lat-.00017,center(lat-.00017)]),b=project([lat+.00017,center(lat+.00017)]);
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+  return {x:p.x-dy/d*slot*pitch,y:p.y+dx/d*slot*pitch};
+ };
+ const east=points.slice(nearest(points,[35.76,139.812]),nearest(points,[35.768,139.85])+1)
+  .sort((a,b)=>a[1]-b[1]);
+ const eastLat=lng=>{
+  const j=east.findIndex(p=>p[1]>=lng);
+  if(j<1)return east[j===0?0:east.length-1][0];
+  const a=east[j-1],b=east[j];
+  return a[0]+(b[0]-a[0])*(lng-a[1])/(b[1]-a[1]||1);
+ };
+ const eastAt=(lng,slot)=>{
+  const p=project([eastLat(lng),lng]),a=project([eastLat(lng-.0002),lng-.0002]);
+  const b=project([eastLat(lng+.0002),lng+.0002]);
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+  return {x:p.x-dy/d*slot*pitch,y:p.y+dx/d*slot*pitch};
+ };
+ const specs=[
+  [606,0,35.729,35.765,35.7318,35.763],
+  [201,1,35.729,35.756,35.7318,35.751],
+  [368,2,35.729,35.751,35.7318,35.751],
+  [454,2,35.745,35.756,35.7495,35.752],
+  [376,-1,35.744,35.764,35.7492,35.7626],
+ ];
+ for(const [id,slot,lo,hi,lead,tail] of specs)for(const path of byLine.get(id)||[]){
+  for(let i=0;i<path.length;i++){
+   const [lat,lng]=path[i],offset=Math.abs(lng-center(lat));
+   if(lat<lo||lat>hi||offset>.006)continue;
+   const ayaseBlend=[606,376].includes(id)?1-smooth(139.812,139.816,lng):1;
+   const t=smooth(lo,lead,lat)*(tail<hi?1-smooth(tail,hi,lat):1)*ayaseBlend;
+   const p=project(path[i]),q=at(lat,slot);
+   path[i]=unproject({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
+  }
+  if(id===454&&path.some(point=>metres(point,kita)<230)){
+   const i=nearest(path,kita);
+   path[i]=unproject(at(kita[0],2));
+  }
+  if(id===368){
+   for(const i of [0,path.length-1])if(metres(path[i],kita)<230)path[i]=unproject(at(kita[0],2));
+  }
+ }
+ for(const [id,slot] of [[376,-1],[606,0]])for(const path of byLine.get(id)||[]){
+  for(let i=0;i<path.length;i++){
+   const [lat,lng]=path[i];
+   if(lng<139.812||lng>139.834||Math.abs(lat-eastLat(lng))>.0015)continue;
+   const end=id===376?1-smooth(139.8261,139.8297,lng):1-smooth(139.829,139.834,lng);
+   const t=smooth(139.812,139.816,lng)*end;
+   const p=project(path[i]),q=eastAt(lng,slot);
+   path[i]=unproject({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
+  }
+ }
+ for(const path of byLine.get(JOBAN_LOCAL)||[]){
+  const track=path.map(project);
+  for(let i=0;i<path.length;i++){
+   const a=track[Math.max(0,i-3)],b=track[Math.min(path.length-1,i+3)],p=track[i];
+   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+   path[i]=unproject({x:p.x+dy/d*pitch,y:p.y-dx/d*pitch});
+  }
+  if(metres(path[0],ayase)<350)path[0]=unproject(eastAt(ayase[1],-1));
+ }
+ const span=(lat,lo,hi)=>{
+  const a=at(lat,lo),b=at(lat,hi);
+  return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+ };
+ const result={
+  '003363':span(minami[0],0,2),
+  '003260':span(kita[0],-1,2),
+  '003214':{point:eastAt(ayase[1],-1)},
+ };
+ for(const [id,point] of [['003690',tochomae],['003669',nishiguchi]]){
+  result[id]={point:project(point)};
+ }
+ return result;
+}
