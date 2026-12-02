@@ -91,6 +91,31 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   return {x:p.x-dy/d*slot*pitch,y:p.y+dx/d*slot*pitch};
  };
+ // South of Minami-Senju TX and H trade sides. Use the actual TX
+ // approach before the tracks enter the Joban-based station strip.
+ const south=routes.filter(route=>route.line===201).flatMap(route=>route.points)
+  .filter(([lat,lng])=>lat>35.725&&lat<35.734&&lng>139.7905&&lng<139.801)
+  .sort((a,b)=>a[1]-b[1]);
+ const jobanSouth=points.slice(start,nearest(points,minami)+1).sort((a,b)=>a[1]-b[1]);
+ const latitudeAt=(path,lng)=>{
+  const i=path.findIndex(p=>p[1]>=lng);
+  if(i<1)return path[i===0?0:path.length-1][0];
+  const a=path[i-1],b=path[i];
+  return a[0]+(b[0]-a[0])*(lng-a[1])/(b[1]-a[1]);
+ };
+ const southReady=south.length>=4&&jobanSouth.length>=4;
+ const southCenter=lng=>{
+  const t=smooth(139.795,139.7978,lng);
+  const latitude=path=>(latitudeAt(path,lng-.00045)+2*latitudeAt(path,lng)+latitudeAt(path,lng+.00045))/4;
+  return latitude(south)*(1-t)+latitude(jobanSouth)*t;
+ };
+ const southAt=(lng,slot)=>{
+  const p=project([southCenter(lng),lng]);
+  const a=project([southCenter(lng-.00015),lng-.00015]);
+  const b=project([southCenter(lng+.00015),lng+.00015]);
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+  return {x:p.x-dy/d*slot*pitch,y:p.y+dx/d*slot*pitch};
+ };
  const specs=[
   [606,0,35.729,35.765,35.7318,35.763],
   [201,1,35.729,35.756,35.7318,35.751],
@@ -101,6 +126,19 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
  for(const [id,slot,lo,hi,lead,tail] of specs)for(const path of byLine.get(id)||[]){
   for(let i=0;i<path.length;i++){
    const [lat,lng]=path[i],offset=Math.abs(lng-center(lat));
+   if(southReady&&(id===201||id===368)&&lng>139.791&&lng<139.79845&&
+     Math.abs(lat-southCenter(lng))<.0015){
+    const swap=smooth(139.7937,139.79515,lng);
+    const side=id===201?.5+.5*swap:-.5+2.5*swap;
+    const q=southAt(lng,side),p=project(path[i]);
+    const t=smooth(139.791,139.7923,lng);
+    const join=smooth(139.7978,139.79845,lng),station=at(lat,slot);
+    path[i]=unproject({
+     x:p.x+(q.x-p.x)*t*(1-join)+(station.x-p.x)*join,
+     y:p.y+(q.y-p.y)*t*(1-join)+(station.y-p.y)*join
+    });
+    continue;
+   }
    if(lat<lo||lat>hi||offset>.006)continue;
    const ayaseBlend=[606,376].includes(id)?1-smooth(139.812,139.816,lng):1;
    const entry=id===606?smooth(139.7945,139.7977,lng):1;
