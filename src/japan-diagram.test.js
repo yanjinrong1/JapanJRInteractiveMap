@@ -126,5 +126,15 @@ test('Toride keeps the two approaches parallel and joins each to its own northbo
   const north=joso.filter(([lat])=>lat<35.9019).map(project);
   assert.ok(south.length>=3&&south.every(point=>distanceToTrack(point,rapidTrack)>.97*gap));
   assert.ok(north.length>5&&north.every(point=>distanceToTrack(point,mainTrack)>weight));
+  if(zoom===18)for(const track of [main,joso]){
+   const bend=track.filter(([lat,lng])=>lat>35.89575&&lat<35.9036&&lng<140.078).map(project);
+   assert.ok(bend.length>10);
+   for(let i=2;i<bend.length;i++){
+    const [a,b,c]=bend.slice(i-2,i+1);
+    const dx=b.x-a.x,dy=b.y-a.y,ex=c.x-b.x,ey=c.y-b.y;
+    const turn=Math.abs(Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey));
+    assert.ok(turn<5*Math.PI/180,'Abrupt turn on the northern Toride approach');
+   }
+  }
  }
 });

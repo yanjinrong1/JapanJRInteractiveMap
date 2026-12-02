@@ -57,6 +57,32 @@ function shapeOedo(route){
   [35.69128,139.69425,0],oedoTurnback]];
 }
 
+// These curves follow the two corridors from the JR platforms to straight
+// sections beyond the bends. Control points at the joins share a tangent.
+const torideNorthApproach=[TORIDE_JR,[35.89652,140.0636312],[35.89755,140.064035],[35.8985,140.0647]];
+const torideMainBend=[
+ torideNorthApproach,
+ [[35.8985,140.0647],[35.89945,140.065365],[35.90013,140.069],[35.90027,140.07144]],
+ [[35.90027,140.07144],[35.90043,140.07422857],[35.90172,140.075167],[35.90277,140.076742]],
+];
+const torideJosoBend=[
+ torideNorthApproach,
+ [[35.8985,140.0647],[35.8995,140.0654],[35.901265,140.066],[35.902809,140.064624]],
+];
+
+function redrawTorideNorth(path,curves,lane){
+ const exit=curves.at(-1).at(-1);
+ const join=nearest(path,exit);
+ const redraw=curves.flatMap(([a,b,c,d])=>Array.from({length:32},(_,i)=>{
+  const t=i/32,u=1-t;
+  const at=axis=>u*u*u*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t*t*t*d[axis];
+  const lat=at(0);
+  const slot=lane*(1-smooth(35.8987,35.901,lat));
+  return [lat,at(1),slot];
+ }));
+ return [...path.slice(0,join),[...exit,0],...redraw.reverse()];
+}
+
 export function eastServiceRoutes(routes){
  const joban=routes.find(route=>route[0]===JOBAN_RAPID&&route[3].some(p=>metres(p,ayase)<200));
  if(!joban)return routes.map(shapeOedo);
@@ -74,15 +100,10 @@ export function eastServiceRoutes(routes){
  const local=rapid.slice(first).map(([lat,lng])=>[lat,lng,0]);
  const result=routes.flatMap(route=>{
   if(route[0]===joso&&metres(route[3].at(-1),torideJoso)<50){
-   return [[joso,route[1],route[2],[...route[3],toridePoint]]];
+   return [[joso,route[1],route[2],redrawTorideNorth(route[3],torideJosoBend,.5)]];
   }
   if(route===joban)return [[JOBAN_RAPID,route[1],route[2],rapid]];
-  if(route===tail){
-   const north=beyond.slice(0,split+1).filter(p=>metres(p,TORIDE_JR)>20);
-   // The rapid and main line follow the same centerline through Toride.
-   return [[JOBAN,route[1],null,[...north.map(([lat,lng,slot])=>
-    [lat,lng,slot*smooth(200,500,metres([lat,lng],TORIDE_JR))]),toridePoint]]];
-  }
+  if(route===tail)return [[JOBAN,route[1],null,redrawTorideNorth(beyond,torideMainBend,-.5)]];
   if(route[0]===JOBAN&&route[3].every(([lat,lng])=>
     lat>=ayase[0]&&lat<TORIDE_JR[0]&&lng>=ayase[1]&&lng<TORIDE_JR[1]))return [];
   return [shapeOedo(route)];
@@ -249,13 +270,6 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   const d=lat-torideLat;
   return torideLng+d*(.68+37*d);
  };
- const josoEnd=35.90138,josoRise=josoEnd-torideLat;
- const josoCenter=lat=>{
-  if(lat<=torideLat)return torideCenter(lat);
-  const t=(lat-torideLat)/josoRise,u=1-t;
-  return torideLng+t*t*(3-2*t)*(140.06558-torideLng)+
-   josoRise*t*u*(.68*u+.32*t);
- };
  const torideAt=(lat,center,offset)=>{
   const p=project([lat,center(lat)]);
   const a=project([lat-.00008,center(lat-.00008)]);
@@ -269,13 +283,12 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   if(metres(path.at(-1),TORIDE_JR)>100)continue;
   const southApproach=id===JOBAN_LOCAL||id===JOBAN_RAPID;
   const localLatitudes=localApproach.get(path);
-  for(let i=path.length-2;i>=0;i--){
+  if(southApproach)for(let i=path.length-2;i>=0;i--){
    const lat=localLatitudes?.[i]??path[i][0];
-   if(lat<35.8915||lat>35.902)break;
-   const blend=southApproach?smooth(35.8915,35.8943,lat):
-    id===joso?1-smooth(35.90035,35.90175,lat):1-smooth(35.89865,35.9002,lat);
-   const offset=id===JOBAN_LOCAL?gap/2:id===joso?gap/2*(1-smooth(35.8994,35.9008,lat)):-gap/2;
-   const q=torideAt(lat,id===joso?josoCenter:torideCenter,offset);
+   if(lat<35.8915)break;
+   const blend=smooth(35.8915,35.8943,lat);
+   const offset=id===JOBAN_LOCAL?gap/2:-gap/2;
+   const q=torideAt(lat,torideCenter,offset);
    const p=project(path[i]);
    path[i]=unproject({x:p.x+(q.x-p.x)*blend,y:p.y+(q.y-p.y)*blend});
   }
