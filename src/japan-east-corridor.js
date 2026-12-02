@@ -18,7 +18,8 @@ const smooth=(a,b,x)=>{
  return t*t*(3-2*t);
 };
 
-const oedoJunction=[35.69113,139.69615,0];
+const oedoJunction=[35.69103,139.69615,0];
+const oedoTurnback=[35.69127,139.69263,0];
 const tochomae=[35.69099,139.69263,0];
 const nishiguchi=[35.69316,139.69785,0];
 const yoyogi=[35.68427,139.70055,0];
@@ -32,12 +33,13 @@ function shapeOedo(route){
  }
  const south=nearest(points.slice(0,90),[35.6815,139.706]);
  const north=points.length-100+nearest(points.slice(-100),[35.69818,139.70525]);
- return [id,begin,end,[oedoJunction,[35.6909,139.697,0],[35.6903,139.69778,0],
+ return [id,begin,null,[oedoJunction,[35.6909,139.697,0],[35.6903,139.69778,0],
   [35.68935,139.69834,0],[35.68814,139.69895,0],[35.68638,139.69977,0],yoyogi,
   [35.68243,139.70145,0],[35.68145,139.70255,0],[35.68118,139.70405,0],
   ...points.slice(south,north+1),[35.69855,139.701,0],[35.69808,139.6977,0],
   [35.69737,139.69715,0],[35.6959,139.69712,0],nishiguchi,[35.69197,139.69767,0],
-  [35.6914,139.69711,0],oedoJunction]];
+  [35.69152,139.69711,0],[35.69133,139.69585,0],
+  [35.69128,139.69425,0],oedoTurnback]];
 }
 
 export function eastServiceRoutes(routes){
@@ -54,6 +56,8 @@ export function eastServiceRoutes(routes){
 export function alignEastCorridor(byLine,gap,project,unproject,routes){
  const source=routes.find(route=>route.line===606&&route.points.some(p=>metres(p,ayase)<200));
  if(!source)return {};
+ const a=project(tochomae),b=project(oedoTurnback);
+ const tochoSpan={a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
  // Work on the contiguous northbound approach; the reverse-direction portions
  // elsewhere in each service do not participate in this alignment.
  const points=source.points;
@@ -99,7 +103,9 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
    const [lat,lng]=path[i],offset=Math.abs(lng-center(lat));
    if(lat<lo||lat>hi||offset>.006)continue;
    const ayaseBlend=[606,376].includes(id)?1-smooth(139.812,139.816,lng):1;
-   const t=smooth(lo,lead,lat)*(tail<hi?1-smooth(tail,hi,lat):1)*ayaseBlend;
+   const entry=id===606?smooth(139.7945,139.7977,lng):1;
+   const t=smooth(lo,lead,lat)*(tail<hi?1-smooth(tail,hi,lat):1)*ayaseBlend*
+    entry*(1-smooth(.0025,.006,offset));
    const p=project(path[i]),q=at(lat,slot);
    path[i]=unproject({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
   }
@@ -139,8 +145,7 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   '003260':span(kita[0],-1,2),
   '003214':{point:eastAt(ayase[1],-1)},
  };
- for(const [id,point] of [['003690',tochomae],['003669',nishiguchi]]){
-  result[id]={point:project(point)};
- }
+ result['003690']=tochoSpan;
+ result['003669']={point:project(nishiguchi)};
  return result;
 }
