@@ -226,7 +226,9 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
    path[i]=unproject({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
   }
  }
+ const localApproach=new Map();
  for(const path of byLine.get(JOBAN_LOCAL)||[]){
+  if(metres(path.at(-1),toride)<100)localApproach.set(path,path.map(([lat])=>lat));
   const track=path.map(project);
   for(let i=0;i<path.length;i++){
    const a=track[Math.max(0,i-3)],b=track[Math.min(path.length-1,i+3)],p=track[i];
@@ -235,25 +237,44 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   }
   if(metres(path[0],ayase)<350)path[0]=unproject(eastAt(ayase[1],-1));
  }
- const torideRight=project(toride);
- const approachSouth=project([35.89351,140.06185]);
- const approachNorth=project([35.89869,140.06496]);
- const dx=approachNorth.x-approachSouth.x,dy=approachNorth.y-approachSouth.y;
- const length=Math.hypot(dx,dy);
- const torideLeft={x:torideRight.x+dy/length*pitch,y:torideRight.y-dx/length*pitch};
- for(const id of [JOBAN_LOCAL,joso,JOBAN_RAPID,JOBAN])for(const path of byLine.get(id)||[]){
+ // Both JR approaches use one centerline. JL and Joso stay one lane
+ // to its left until Joso has room to curve north on its own.
+ const torideLat=toride[0],torideLng=toride[1];
+ const torideCenter=lat=>{
+  const d=lat-torideLat;
+  return torideLng+d*(.68+37*d);
+ };
+ const josoEnd=35.90138,josoRise=josoEnd-torideLat;
+ const josoCenter=lat=>{
+  if(lat<=torideLat)return torideCenter(lat);
+  const t=(lat-torideLat)/josoRise,u=1-t;
+  return torideLng+t*t*(3-2*t)*(140.06558-torideLng)+
+   josoRise*t*u*(.68*u+.32*t);
+ };
+ const torideAt=(lat,center,offset)=>{
+  const p=project([lat,center(lat)]);
+  const a=project([lat-.00008,center(lat-.00008)]);
+  const b=project([lat+.00008,center(lat+.00008)]);
+  const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+  return {x:p.x+dy/length*offset,y:p.y-dx/length*offset};
+ };
+ const torideRight=torideAt(torideLat,torideCenter,0);
+ const torideLeft=torideAt(torideLat,torideCenter,gap);
+ for(const id of [JOBAN_LOCAL,JOBAN_RAPID,JOBAN,joso])for(const path of byLine.get(id)||[]){
   if(metres(path.at(-1),toride)>100)continue;
-  const left=id===JOBAN_LOCAL||id===joso;
-  const target=left?torideLeft:torideRight;
-  const fade=left?240:340;
-  for(let i=path.length-1;i>=0;i--){
-   const p=project(path[i]),distance=metres(path[i],toride);
-   if(distance>fade)break;
-   const along=i===path.length-1?0:((p.x-target.x)*dx+(p.y-target.y)*dy)/length;
-   const blend=i===path.length-1?1:1-smooth(0,fade,distance);
-   const q={x:target.x+along*dx/length,y:target.y+along*dy/length};
+  const southApproach=id===JOBAN_LOCAL||id===JOBAN_RAPID;
+  const localLatitudes=localApproach.get(path);
+  for(let i=path.length-2;i>=0;i--){
+   const lat=localLatitudes?.[i]??path[i][0];
+   if(lat<35.8915||lat>35.902)break;
+   const blend=southApproach?smooth(35.8915,35.895,lat):
+    id===joso?1-smooth(35.90035,35.90175,lat):1-smooth(35.89865,35.9002,lat);
+   const offset=id===JOBAN_LOCAL?gap:id===joso?gap*(1-smooth(35.8994,35.9008,lat)):0;
+   const q=torideAt(lat,id===joso?josoCenter:torideCenter,offset);
+   const p=project(path[i]);
    path[i]=unproject({x:p.x+(q.x-p.x)*blend,y:p.y+(q.y-p.y)*blend});
   }
+  path[path.length-1]=unproject(id===JOBAN_LOCAL||id===joso?torideLeft:torideRight);
  }
  const span=(lat,lo,hi)=>{
   const a=at(lat,lo),b=at(lat,hi);
@@ -263,7 +284,7 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   '003363':span(minami[0],0,2),
   '003260':span(kita[0],-1,2),
   '003214':{point:eastAt(ayase[1],-1)},
-  [torideId]:{a:torideLeft,b:torideRight,distance:pitch},
+  [torideId]:{a:torideLeft,b:torideRight,distance:gap},
  };
  result['003690']=tochoSpan;
  result['003669']={point:project(nishiguchi)};

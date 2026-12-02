@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {alignEastCorridor,eastServiceRoutes,JOBAN,JOBAN_LOCAL,JOBAN_RAPID} from './japan-east-corridor.js';
+import {mapStroke} from './japan-map-scale.js';
+import {northernRoutes} from './japan-northern.js';
 import {indexJapanDiagram,selectJapanDiagram,layoutJapanDiagram,diagramStationShapes} from './japan-diagram.js';
 
 const bounds=(south,west,north,east)=>({
@@ -93,4 +96,33 @@ test('Tokyo paired services meet at their assigned slots',async()=>{
  assert.equal(span.distance,6.3*8);
  const chuo=endpoint(598);
  assert.ok(Math.hypot(chuo.x-span.a.x,chuo.y-span.a.y)<.01);
+});
+
+test('Toride keeps the two approaches parallel and joins each to its own northbound track',()=>{
+ const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
+ const index=indexJapanDiagram(eastServiceRoutes(northernRoutes(routes)));
+ const scene=selectJapanDiagram(index,bounds(35.884,140.048,35.913,140.08));
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const distanceToTrack=(p,track)=>Math.min(...track.slice(1).map((b,i)=>{
+  const a=track[i],dx=b.x-a.x,dy=b.y-a.y;
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  return distance(p,{x:a.x+t*dx,y:a.y+t*dy});
+ }));
+
+ for(const base of [2.5,5])for(const zoom of [12,18]){
+  const scale=256*2**zoom;
+  const project=([lat,lng])=>({x:(lng+180)*scale/360,y:(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*scale/2});
+  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/scale)))*180/Math.PI,x/scale*360-180];
+  const {gap,weight}=mapStroke(base,zoom);
+  const tracks=layoutJapanDiagram(scene,gap,project,unproject);
+  const {a,b}=alignEastCorridor(tracks,gap,project,unproject,index)['002925'];
+  const approach=(id,target)=>tracks.get(id).find(path=>distance(project(path.at(-1)),target)<.01);
+  const [local,rapid,main,joso]=[approach(JOBAN_LOCAL,a),approach(JOBAN_RAPID,b),approach(JOBAN,b),approach(44,a)];
+  assert.ok(local&&rapid&&main&&joso);
+  const rapidTrack=rapid.map(project),mainTrack=main.map(project);
+  const south=local.filter(([lat])=>lat>35.8949).map(project);
+  const north=joso.filter(([lat])=>lat<35.9019).map(project);
+  assert.ok(south.length>5&&south.every(point=>distanceToTrack(point,rapidTrack)>.97*gap));
+  assert.ok(north.length>5&&north.every(point=>distanceToTrack(point,mainTrack)>weight));
+ }
 });
