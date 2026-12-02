@@ -1,3 +1,4 @@
+import {TOHOKU_MAIN} from './japan-northern.js';
 import {routeIdentity} from './japan-route-identity.js';
 import './japan-timetable.css';
 import {groupTitles,loadTimetableGroup,timetableGroups} from './japan-timetable-groups.js';
@@ -62,7 +63,7 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
  const groupSelect=document.createElement('select');
  controls.before(groupSelect);
  groupSelect.hidden=true;
- let groupIndex=0;
+ let groupIndex=0, stationLocation;
  groupSelect.addEventListener('change',()=>{groupIndex=groupSelect.selectedIndex;render();});
  let line, stationName, index=0, revision=0, rendered=false;
 
@@ -91,7 +92,8 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    button.textContent=`${dayLabel} · ${directions[i%2]}`;
    button.setAttribute('aria-pressed',String(i===index));
   }
-  const groups=timetableGroups(line);
+  const groups=line.id===TOHOKU_MAIN&&stationLocation&&stationLocation.name!=='仙台'
+   ? [stationLocation.lat>38.2601?'248':'247'] : timetableGroups(line);
   if(!groups.length){message(t('这条线路尚未导入时刻表。','No timetable has been imported for this line.'));rendered=true;return;}
   message(t('正在载入时刻表…','Loading timetable…'));
   const load=group=>{
@@ -118,9 +120,11 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
  for(const [i,button] of buttons.entries())button.addEventListener('click',()=>{index=i;render();});
  closeButton.addEventListener('click',onClose);
  return {
-  open(route,station){
+  open(route,station,location){
    const reuse=route===line&&station===stationName&&rendered;
-   if(route!==line){index=0;groupIndex=0;}
+   if(route!==line)index=0;
+   if(route!==line||station!==stationName)groupIndex=0;
+   stationLocation=location;
    line=route;stationName=station;panel.hidden=false;
    if(!reuse)render();
   },
