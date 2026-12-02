@@ -1,4 +1,5 @@
 import {alignSharedCorridors,sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
+import {regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
 import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
@@ -143,7 +144,7 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs};
+const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs,...regionalPlatformHubs};
 const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sharedPlatformPoints=new WeakSet();
 let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
@@ -462,6 +463,10 @@ function drawMap(){
     // Retain the outer tangent anchors even at the largest zoom on mobile.
     const [lat,lng]=point;
     sceneBounds.extend([lat-.016,lng-.019]).extend([lat+.016,lng+.019]);
+   }
+   for(const hub of Object.values(regionalPlatformHubs))if(regionalPlatformIntersects(hub,bounds)){
+    const [lat,lng]=hub.point;
+    sceneBounds.extend([lat-.007,lng-.009]).extend([lat+.007,lng+.009]);
    }
    const scene=selectJapanDiagram(japanDiagram,sceneBounds);
    const spacing=gap*Math.max(0,Math.min(1,(zoom-8)/3));

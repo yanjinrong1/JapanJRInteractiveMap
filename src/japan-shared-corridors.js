@@ -1,4 +1,5 @@
 import {mappedStationTracks,surveyedInterchangePaths} from './japan-shared-corridor-shapes.js';
+import {alignRegionalPlatform,regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 
 // Station-specific lane order in the direction of the local corridor axis.
 // Geographic reaches include the approaches on both sides of each platform.
@@ -334,6 +335,11 @@ export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
   const frame=frameFor(hub,project);
   const span=hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
+  if(span)spans[id]=span;
+ }
+ for(const [id,hub] of Object.entries(regionalPlatformHubs)){
+  if(!regionalPlatformIntersects(hub,bounds)||!hub.lines.every(line=>byLine.has(line)))continue;
+  const span=alignRegionalPlatform(byLine,hub,gap,frameFor(hub,project),unproject);
   if(span)spans[id]=span;
  }
  return spans;
