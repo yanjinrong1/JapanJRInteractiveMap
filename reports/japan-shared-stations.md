@@ -17,3 +17,21 @@
 - 对全国示意图的 952 个多线路站取样，检查了 1,511 对线路。初筛标出 342 条待核对的线路对，其中包含穿越、图上线位过近以及共轨或重叠服务。这个数字是筛查结果。
 - 本轮对表中 7 站进行了局部调整。西船桥作为样式参考，已调整过的走廊沿用已有规则。其他候选还需核对实际站区和立体交叉后再决定。
 - 几何回归测试检查站块跨度、进出站线位顺序和终点线路的接入。春日部检查范围包括离站中心约 650 米的进路。
+
+## 第二轮 · 春日部返修与地方小站
+
+春日部重画 TI、TD 在站区两端的曲线，TD 保持从南侧进出。地方站沿各自的主线方向画共用站块，支线从与实际分岔相应的一侧接入。本轮调整范围为以下 11 站。
+
+| 站点 | 本轮修改 |
+| --- | --- |
+| [春日部](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002785&zoom=16.8) | 重画站区两端的过渡曲线，TD 从 TI 南侧进出。 |
+| [东钏路（東釧路）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=000309&zoom=16.8) | 钏网线在根室线北侧并行，从东端转向北。 |
+| [羽前千岁（羽前千歳）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=001148&zoom=16.8) | 仙山线从奥羽线东侧接入共用站块。 |
+| [惠那（恵那）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004662&zoom=16.8) | 明知线在中央本线南侧进出，在站东向南分岔。 |
+| [伯耆大山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004738&zoom=16.8) | 伯备线在山阴线南侧接入，沿站东侧转弯。 |
+| [宍道](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004793&zoom=16.8) | 木次线从山阴本线南侧分出，站区并行。 |
+| [大原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005229&zoom=16.8) | 夷隅铁道在外房线西侧接入，共用一个站块。 |
+| [东津山（東津山）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005806&zoom=16.8) | 因美线从姬新线北侧接入，分岔接回各自线路。 |
+| [新所原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006960&zoom=16.8) | 天龙滨名湖线在东海道线北侧接入共用站块。 |
+| [佃](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=008552&zoom=16.8) | 德岛线从土赞线南侧接入，东侧平滑分岔。 |
+| [北宇和岛（北宇和島）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=009471&zoom=16.8) | 予土线位于予赞线东侧，共用一个站块。 |

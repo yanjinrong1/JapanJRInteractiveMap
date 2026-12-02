@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {mapStroke} from './japan-map-scale.js';
 import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
 import {alignSharedCorridors,sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
 
@@ -44,6 +45,54 @@ test('reviewed stations get a shared block with the configured approach order',(
     const p=project(point);
     return Math.hypot(p.x-end.x,p.y-end.y)<.001;
    })),id);
+  }
+ }
+});
+
+test('Kasukabe and rural station approaches stay smooth and separated through the zoom range',()=>{
+ for(const [id,hub] of Object.entries(sharedCorridorHubs)){
+  if(id!=='002785'&&!hub.branchSide)continue;
+  const [lat,lng]=hub.point;
+  const bounds={
+   getSouth:()=>lat-.023,getNorth:()=>lat+.023,getWest:()=>lng-.023,getEast:()=>lng+.023,
+   contains:point=>point===hub.point,
+  };
+  const scene=selectJapanDiagram(routes,bounds);
+  for(const base of [2.5,5])for(const zoom of [11,12.6,14,15,16,16.8,17,18]){
+   const scale=256*2**zoom;
+   const project=([y,x])=>({x:(x+180)*scale/360,y:(1-Math.asinh(Math.tan(y*radians))/Math.PI)*scale/2});
+   const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/scale)))/radians,x/scale*360-180];
+   const {gap,weight}=mapStroke(base,zoom);
+   const paths=layoutJapanDiagram(scene,gap,project,unproject);
+   const span=alignSharedCorridors(paths,gap,project,unproject,bounds)[id];
+   const label=`${id}, zoom ${zoom}, width ${base}`;
+   assert.ok(span&&Math.abs(span.distance-gap)<.01,label);
+   const origin=project(hub.point),metre=(origin.y-project([lat+.001,lng]).y)/111.32;
+   const [dx,dy]=hub.axis,k=Math.hypot(dx,dy),x=dx/k,y=dy/k;
+   const local=point=>{
+    const p=project(point),u=(p.x-origin.x)/metre,v=(p.y-origin.y)/metre;
+    return {s:u*x+v*y,v:-u*y+v*x};
+   };
+   const tracks=hub.lines.map(line=>paths.get(line).map(path=>path.map(local))
+    .find(path=>path.some(({s,v})=>Math.hypot(s,v)<260)));
+   assert.ok(tracks.every(Boolean),label);
+   const section=(path,s)=>path.slice(1).flatMap((b,i)=>{
+    const a=path[i],t=(s-a.s)/(b.s-a.s);
+    return t>=0&&t<=1?[a.v+(b.v-a.v)*t]:[];
+   }).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+   const probes=id==='002785'?[-750,-550,-300,0,300,550,750]:(hub.peelLead?[55,105,150,250,350,450,550]:[55,105,150]).map(s=>s*hub.branchSide);
+   for(const s of probes){
+    const [a,b]=tracks.map(path=>section(path,s));
+    assert.ok((b-a)*metre>weight,`${label}, separation at ${s} m`);
+   }
+   for(const path of tracks)for(let i=1;i<path.length-1;i++){
+    const [a,b,c]=path.slice(i-1,i+2);
+    if(Math.abs(b.s)>(id==='002785'?900:600)||Math.abs(b.v)>500)continue;
+    const u={x:b.s-a.s,y:b.v-a.v},v={x:c.s-b.s,y:c.v-b.v};
+    if(Math.hypot(u.x,u.y)<.1||Math.hypot(v.x,v.y)<.1)continue;
+    const turn=Math.abs(Math.atan2(u.x*v.y-u.y*v.x,u.x*v.x+u.y*v.y))/radians;
+    assert.ok(turn<(id==='002785'?16:32),`${label}, turn ${turn.toFixed(1)}° at ${Math.round(b.s)} m`);
+   }
   }
  }
 });

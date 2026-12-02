@@ -457,7 +457,13 @@ function drawMap(){
    labelPaths=layoutJapanDiagram(selectJapanDiagram(japanDiagram||[],bounds),0,project,unproject);
   }
   else if (showingDiagram()) {
-   const scene=selectJapanDiagram(japanDiagram,bounds.pad(.4));
+   const sceneBounds=bounds.pad(.4);
+   for(const {point} of Object.values(sharedCorridorHubs))if(bounds.contains(point)){
+    // Retain the outer tangent anchors even at the largest zoom on mobile.
+    const [lat,lng]=point;
+    sceneBounds.extend([lat-.016,lng-.019]).extend([lat+.016,lng+.019]);
+   }
+   const scene=selectJapanDiagram(japanDiagram,sceneBounds);
    const spacing=gap*Math.max(0,Math.min(1,(zoom-8)/3));
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
    const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
