@@ -7,10 +7,12 @@ export const JOBAN_LOCAL=613;
 const minami=[35.732985,139.79895];
 const kita=[35.749865,139.805175];
 const ayase=[35.762285,139.82489];
-const toride=[35.897385,140.06384];
-const torideId='002925';
+// JR East station node in the OSM snapshot (3012068698).
+export const TORIDE_JR=[35.89553,140.062958];
+export const TORIDE_ID='002925';
+const torideJoso=[35.897385,140.06384];
 const joso=44;
-export const eastHubs=new Set(['003363','003260','003214',torideId]);
+export const eastHubs=new Set(['003363','003260','003214',TORIDE_ID]);
 const iwanuma=[38.11186,140.86365,0];
 const sendaiPlatform=[38.259541,140.881913];
 const jobanSharedStops=new Set(['館腰','名取','南仙台','太子堂','長町','仙台']);
@@ -22,7 +24,7 @@ const stops=new Set(['綾瀬','亀有','金町','松戸','北松戸','馬橋','�
  '南柏','柏','北柏','我孫子','天王台','取手']);
 export function hasJobanLocal(station){
  return station.lines.includes(JOBAN)&&stops.has(station.name)&&
-  station.lng>=ayase[1]-.002&&station.lng<=toride[1]+.002&&station.lat>=ayase[0]-.003&&station.lat<=toride[0]+.003;
+  station.lng>=ayase[1]-.002&&station.lng<=TORIDE_JR[1]+.002&&station.lat>=ayase[0]-.003&&station.lat<=TORIDE_JR[0]+.003;
 }
 const metres=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
 const nearest=(path,target)=>path.reduce((best,p,i)=>metres(p,target)<metres(path[best],target)?i:best,0);
@@ -58,28 +60,31 @@ function shapeOedo(route){
 export function eastServiceRoutes(routes){
  const joban=routes.find(route=>route[0]===JOBAN_RAPID&&route[3].some(p=>metres(p,ayase)<200));
  if(!joban)return routes.map(shapeOedo);
- const tail=routes.find(([id,,,points])=>id===JOBAN&&metres(points.at(-1),toride)<220);
+ const tail=routes.find(([id,,,points])=>id===JOBAN&&metres(points.at(-1),TORIDE_JR)<220);
  const shared=routes.find(([id,,,points])=>id===TOHOKU_MAIN&&points.some(p=>metres(p,iwanuma)<10));
- const path=joban[3],first=nearest(path,ayase),last=nearest(path,toride);
- if(first>=last||metres(path[last],toride)>450)return routes.map(shapeOedo);
+ const path=joban[3],first=nearest(path,ayase),last=nearest(path,TORIDE_JR);
+ if(first>=last||metres(path[last],TORIDE_JR)>450)return routes.map(shapeOedo);
 
- const toridePoint=[...toride,0];
+ const toridePoint=[...TORIDE_JR,0];
  const beyond=tail?.[3];
- const split=beyond?nearest(beyond,toride):0;
- const extension=beyond?beyond.slice(split+1).reverse().filter(p=>metres(p,path[last])<metres(toride,path[last])):[];
+ const split=beyond?nearest(beyond,TORIDE_JR):0;
+ const extension=beyond?beyond.slice(split+1).reverse().filter(p=>metres(p,path[last])<metres(TORIDE_JR,path[last])):[];
  const approach=[...extension.map(([lat,lng])=>[lat,lng,0]),toridePoint];
  const rapid=[...path,...approach];
  const local=rapid.slice(first).map(([lat,lng])=>[lat,lng,0]);
  const result=routes.flatMap(route=>{
+  if(route[0]===joso&&metres(route[3].at(-1),torideJoso)<50){
+   return [[joso,route[1],route[2],[...route[3],toridePoint]]];
+  }
   if(route===joban)return [[JOBAN_RAPID,route[1],route[2],rapid]];
   if(route===tail){
-   const north=beyond.slice(0,split+1).filter(p=>metres(p,toride)>20);
+   const north=beyond.slice(0,split+1).filter(p=>metres(p,TORIDE_JR)>20);
    // The rapid and main line follow the same centerline through Toride.
    return [[JOBAN,route[1],null,[...north.map(([lat,lng,slot])=>
-    [lat,lng,slot*smooth(200,500,metres([lat,lng],toride))]),toridePoint]]];
+    [lat,lng,slot*smooth(200,500,metres([lat,lng],TORIDE_JR))]),toridePoint]]];
   }
   if(route[0]===JOBAN&&route[3].every(([lat,lng])=>
-    lat>=ayase[0]&&lat<toride[0]&&lng>=ayase[1]&&lng<toride[1]))return [];
+    lat>=ayase[0]&&lat<TORIDE_JR[0]&&lng>=ayase[1]&&lng<TORIDE_JR[1]))return [];
   return [shapeOedo(route)];
  });
  if(shared){
@@ -228,7 +233,7 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
  }
  const localApproach=new Map();
  for(const path of byLine.get(JOBAN_LOCAL)||[]){
-  if(metres(path.at(-1),toride)<100)localApproach.set(path,path.map(([lat])=>lat));
+  if(metres(path.at(-1),TORIDE_JR)<100)localApproach.set(path,path.map(([lat])=>lat));
   const track=path.map(project);
   for(let i=0;i<path.length;i++){
    const a=track[Math.max(0,i-3)],b=track[Math.min(path.length-1,i+3)],p=track[i];
@@ -237,9 +242,9 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   }
   if(metres(path[0],ayase)<350)path[0]=unproject(eastAt(ayase[1],-1));
  }
- // Both JR approaches use one centerline. JL and Joso stay one lane
- // to its left until Joso has room to curve north on its own.
- const torideLat=toride[0],torideLng=toride[1];
+ // Center the shared block on the JR station, with one lane on each side.
+ // JL joins Joso on the left and the rapid joins the main line on the right.
+ const torideLat=TORIDE_JR[0],torideLng=TORIDE_JR[1];
  const torideCenter=lat=>{
   const d=lat-torideLat;
   return torideLng+d*(.68+37*d);
@@ -258,18 +263,18 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
   return {x:p.x+dy/length*offset,y:p.y-dx/length*offset};
  };
- const torideRight=torideAt(torideLat,torideCenter,0);
- const torideLeft=torideAt(torideLat,torideCenter,gap);
+ const torideRight=torideAt(torideLat,torideCenter,-gap/2);
+ const torideLeft=torideAt(torideLat,torideCenter,gap/2);
  for(const id of [JOBAN_LOCAL,JOBAN_RAPID,JOBAN,joso])for(const path of byLine.get(id)||[]){
-  if(metres(path.at(-1),toride)>100)continue;
+  if(metres(path.at(-1),TORIDE_JR)>100)continue;
   const southApproach=id===JOBAN_LOCAL||id===JOBAN_RAPID;
   const localLatitudes=localApproach.get(path);
   for(let i=path.length-2;i>=0;i--){
    const lat=localLatitudes?.[i]??path[i][0];
    if(lat<35.8915||lat>35.902)break;
-   const blend=southApproach?smooth(35.8915,35.895,lat):
+   const blend=southApproach?smooth(35.8915,35.8943,lat):
     id===joso?1-smooth(35.90035,35.90175,lat):1-smooth(35.89865,35.9002,lat);
-   const offset=id===JOBAN_LOCAL?gap:id===joso?gap*(1-smooth(35.8994,35.9008,lat)):0;
+   const offset=id===JOBAN_LOCAL?gap/2:id===joso?gap/2*(1-smooth(35.8994,35.9008,lat)):-gap/2;
    const q=torideAt(lat,id===joso?josoCenter:torideCenter,offset);
    const p=project(path[i]);
    path[i]=unproject({x:p.x+(q.x-p.x)*blend,y:p.y+(q.y-p.y)*blend});
@@ -284,7 +289,7 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   '003363':span(minami[0],0,2),
   '003260':span(kita[0],-1,2),
   '003214':{point:eastAt(ayase[1],-1)},
-  [torideId]:{a:torideLeft,b:torideRight,distance:gap},
+  [TORIDE_ID]:{a:torideLeft,b:torideRight,distance:gap},
  };
  result['003690']=tochoSpan;
  result['003669']={point:project(nishiguchi)};

@@ -1,4 +1,4 @@
-import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL} from './japan-east-corridor.js';
+import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
 import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
@@ -154,7 +154,7 @@ const osmTiles = new Map();
 const osmInFlight = new Set();
 const showingDiagram = () => railSource === 'diagram' && Boolean(japanDiagram);
 const showingOsm = () => railSource === 'osm' && Boolean(osmDisplay);
-const platformPoint = group => showingOsm() ? group.osmPoint : group.point;
+const platformPoint = group => showingOsm() ? group.osmPoint : (showingDiagram() ? group.diagramPoint ?? group.point : group.point);
 
 async function fetchRailData(name) {
  const response=await fetch('/japan/'+name);
@@ -703,7 +703,8 @@ function chooseStation(id,focus=false){
  if(focus){
   const station=network.stations[id];
   finishWheelZoom();
-  map.setView([station.lat,station.lng],Math.max(13,map.getZoom()));
+  const point=showingDiagram()&&station.id===TORIDE_ID?TORIDE_JR:[station.lat,station.lng];
+  map.setView(point,Math.max(13,map.getZoom()));
  }
  if(window.matchMedia('(max-width:650px)').matches)setSidebar(true);
 }
@@ -820,7 +821,7 @@ async function loadNetwork(){
   stationGroups=network.stations.map((station,id)=>{
    const groups=platforms?.[id]??stationPlatformGroups(display,network,id);
    if(japanDiagram&&hasJobanLocal(station)){
-    if(station.id==='002925'){
+    if(station.id===TORIDE_ID){
      station.lines=[...station.lines,JOBAN_LOCAL];
      for(const group of groups)if(group.lines.has(JOBAN))group.lines.add(JOBAN_LOCAL);
     }else{
@@ -861,6 +862,7 @@ async function loadNetwork(){
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
+    if(station.id===TORIDE_ID)rendered.diagramPoint=TORIDE_JR;
     stationGroupKeys.set(rendered,id+':'+index);
     return rendered;
    });

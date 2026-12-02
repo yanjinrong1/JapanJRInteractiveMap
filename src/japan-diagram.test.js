@@ -116,13 +116,15 @@ test('Toride keeps the two approaches parallel and joins each to its own northbo
   const {gap,weight}=mapStroke(base,zoom);
   const tracks=layoutJapanDiagram(scene,gap,project,unproject);
   const {a,b}=alignEastCorridor(tracks,gap,project,unproject,index)['002925'];
+  const center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  assert.ok(distance(center,project([35.89553,140.062958]))<.01);
   const approach=(id,target)=>tracks.get(id).find(path=>distance(project(path.at(-1)),target)<.01);
   const [local,rapid,main,joso]=[approach(JOBAN_LOCAL,a),approach(JOBAN_RAPID,b),approach(JOBAN,b),approach(44,a)];
   assert.ok(local&&rapid&&main&&joso);
   const rapidTrack=rapid.map(project),mainTrack=main.map(project);
-  const south=local.filter(([lat])=>lat>35.8949).map(project);
+  const south=local.filter(([lat])=>lat>35.8943).map(project);
   const north=joso.filter(([lat])=>lat<35.9019).map(project);
-  assert.ok(south.length>5&&south.every(point=>distanceToTrack(point,rapidTrack)>.97*gap));
+  assert.ok(south.length>=3&&south.every(point=>distanceToTrack(point,rapidTrack)>.97*gap));
   assert.ok(north.length>5&&north.every(point=>distanceToTrack(point,mainTrack)>weight));
  }
 });
