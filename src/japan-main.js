@@ -1,4 +1,4 @@
-import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,JOBAN_LOCAL} from './japan-east-corridor.js';
+import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL} from './japan-east-corridor.js';
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
 import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
@@ -288,7 +288,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const size=selected ? selectedSize : ordinarySize;
    let {diameter}=size;
    const {border}=size;
-   const muted=highlightedLines.size&&!selected&&![...group.lines].some(line=>highlightedLines.has(line));
+   const muted=highlightedLines.size&&!selected&&!(northHub?station.lines:[...group.lines]).some(line=>highlightedLines.has(line));
    const opacity = muted ? .42 : 1;
    const style = {color: selected ? '#15843b' : '#151d24', weight: border, opacity, fillOpacity: opacity};
    const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
@@ -472,7 +472,7 @@ function drawMap(){
      if(span)northSpans[id]=span;
     }
     Object.assign(northSpans,alignEastCorridor(byLine,spacing,project,unpack,japanDiagram));
-    const custom=['都庁前','新宿西口','南千住','北千住','綾瀬',...Object.values(tokyoThroughHubs).map(hub=>hub.name),...Object.values(northernHubs).map(hub=>hub.name),...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
+    const custom=['都庁前','新宿西口','南千住','北千住','綾瀬','取手',...Object.values(tokyoThroughHubs).map(hub=>hub.name),...Object.values(northernHubs).map(hub=>hub.name),...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
     const junctions=new Map([...railJunctions].filter(([id])=>!custom.includes(network.stations[id].name)));
     junctionAnchors=alignRailJunctions(byLine,junctions,project,unpack,spacing,bounds);
    }
@@ -801,7 +801,7 @@ async function loadNetwork(){
   network=networkData;
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
-  network.lines[JOBAN_LOCAL]={...network.lines[410],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
+  network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
   japanDiagram=payload?.version===2?indexJapanDiagram(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes)))):null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -820,8 +820,13 @@ async function loadNetwork(){
   stationGroups=network.stations.map((station,id)=>{
    const groups=platforms?.[id]??stationPlatformGroups(display,network,id);
    if(japanDiagram&&hasJobanLocal(station)){
-    station.lines=station.lines.filter(line=>line!==410).concat(JOBAN_LOCAL);
-    for(const group of groups)if(group.lines.delete(410))group.lines.add(JOBAN_LOCAL);
+    if(station.id==='002925'){
+     station.lines=[...station.lines,JOBAN_LOCAL];
+     for(const group of groups)if(group.lines.has(JOBAN))group.lines.add(JOBAN_LOCAL);
+    }else{
+     station.lines=station.lines.filter(line=>line!==JOBAN).concat(JOBAN_LOCAL);
+     for(const group of groups)if(group.lines.delete(JOBAN))group.lines.add(JOBAN_LOCAL);
+    }
    }
    if(japanDiagram&&['003363','003260'].includes(station.id)){
     station.lines=station.lines.filter(line=>line!==410);
@@ -833,6 +838,10 @@ async function loadNetwork(){
      ...(station.lines.includes(598)||station.lng<=139.41377?[598]:[])])];
     station.lines=addRapid(station.lines);
     for(const group of groups)if(group.lines.has(429))group.lines=new Set(addRapid([...group.lines]));
+   }
+   if(japanDiagram&&hasJobanService(station)){
+    station.lines=[...station.lines,JOBAN];
+    for(const group of groups)if(group.lines.has(436))group.lines.add(JOBAN);
    }
    if(japanDiagram&&station.lines.includes(436)){
     const point=[station.lat,station.lng];

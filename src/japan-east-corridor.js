@@ -1,14 +1,27 @@
+import {TOHOKU_MAIN} from './japan-northern.js';
+
+export const JOBAN=410;
+export const JOBAN_RAPID=606;
 export const JOBAN_LOCAL=613;
 
 const minami=[35.732985,139.79895];
 const kita=[35.749865,139.805175];
 const ayase=[35.762285,139.82489];
 const toride=[35.897385,140.06384];
-export const eastHubs=new Set(['003363','003260','003214']);
+const torideId='002925';
+const joso=44;
+export const eastHubs=new Set(['003363','003260','003214',torideId]);
+const iwanuma=[38.11186,140.86365,0];
+const sendaiPlatform=[38.259541,140.881913];
+const jobanSharedStops=new Set(['館腰','名取','南仙台','太子堂','長町','仙台']);
+export function hasJobanService(station){
+ return station.lines.includes(436)&&station.lat>iwanuma[0]&&station.lat<38.261&&
+  station.lng>140.87&&station.lng<140.89&&jobanSharedStops.has(station.name);
+}
 const stops=new Set(['綾瀬','亀有','金町','松戸','北松戸','馬橋','新松戸','北小金',
  '南柏','柏','北柏','我孫子','天王台','取手']);
 export function hasJobanLocal(station){
- return station.lines.includes(410)&&stops.has(station.name)&&
+ return station.lines.includes(JOBAN)&&stops.has(station.name)&&
   station.lng>=ayase[1]-.002&&station.lng<=toride[1]+.002&&station.lat>=ayase[0]-.003&&station.lat<=toride[0]+.003;
 }
 const metres=(a,b)=>Math.hypot((a[0]-b[0])*111320,(a[1]-b[1])*87500);
@@ -43,18 +56,48 @@ function shapeOedo(route){
 }
 
 export function eastServiceRoutes(routes){
- const joban=routes.find(route=>route[0]===606&&route[3].some(p=>metres(p,ayase)<200));
- const result=routes.map(shapeOedo);
- if(!joban)return result;
+ const joban=routes.find(route=>route[0]===JOBAN_RAPID&&route[3].some(p=>metres(p,ayase)<200));
+ if(!joban)return routes.map(shapeOedo);
+ const tail=routes.find(([id,,,points])=>id===JOBAN&&metres(points.at(-1),toride)<220);
+ const shared=routes.find(([id,,,points])=>id===TOHOKU_MAIN&&points.some(p=>metres(p,iwanuma)<10));
  const path=joban[3],first=nearest(path,ayase),last=nearest(path,toride);
- if(first>=last||metres(path[last],toride)>450)return result;
- const local=path.slice(first,last).map(([lat,lng])=>[lat,lng,0]);
- local.push([...toride,0]);
+ if(first>=last||metres(path[last],toride)>450)return routes.map(shapeOedo);
+
+ const toridePoint=[...toride,0];
+ const beyond=tail?.[3];
+ const split=beyond?nearest(beyond,toride):0;
+ const extension=beyond?beyond.slice(split+1).reverse().filter(p=>metres(p,path[last])<metres(toride,path[last])):[];
+ const approach=[...extension.map(([lat,lng])=>[lat,lng,0]),toridePoint];
+ const rapid=[...path,...approach];
+ const local=rapid.slice(first).map(([lat,lng])=>[lat,lng,0]);
+ const result=routes.flatMap(route=>{
+  if(route===joban)return [[JOBAN_RAPID,route[1],route[2],rapid]];
+  if(route===tail){
+   const north=beyond.slice(0,split+1).filter(p=>metres(p,toride)>20);
+   // The rapid and main line follow the same centerline through Toride.
+   return [[JOBAN,route[1],null,[...north.map(([lat,lng,slot])=>
+    [lat,lng,slot*smooth(200,500,metres([lat,lng],toride))]),toridePoint]]];
+  }
+  if(route[0]===JOBAN&&route[3].every(([lat,lng])=>
+    lat>=ayase[0]&&lat<toride[0]&&lng>=ayase[1]&&lng<toride[1]))return [];
+  return [shapeOedo(route)];
+ });
+ if(shared){
+  const points=shared[3];
+  const start=nearest(points,iwanuma),end=nearest(points,sendaiPlatform);
+  const connector=points.slice(start,end+1).map(([lat,lng,slot])=>
+   [lat,lng,slot+.95*smooth(0,240,metres([lat,lng],iwanuma))]);
+  const junction=routes.find(([id,,,path])=>id===JOBAN&&metres(path[0],iwanuma)<10);
+  if(junction){
+   connector[0]=[...iwanuma,-junction[3][0][2]];
+   result.push([JOBAN,junction[1],null,connector]);
+  }
+ }
  return [...result,[JOBAN_LOCAL,null,null,local]];
 }
 
 export function alignEastCorridor(byLine,gap,project,unproject,routes){
- const source=routes.find(route=>route.line===606&&route.points.some(p=>metres(p,ayase)<200));
+ const source=routes.find(route=>route.line===JOBAN_RAPID&&route.points.some(p=>metres(p,ayase)<200));
  if(!source)return {};
  const a=project(tochomae),b=project(oedoTurnback);
  const tochoSpan={a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
@@ -116,13 +159,24 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
   return {x:p.x-dy/d*slot*pitch,y:p.y+dx/d*slot*pitch};
  };
+ const tobuStart=35.7443,tobuEnd=35.74955;
  const specs=[
   [606,0,35.729,35.765,35.7318,35.763],
   [201,1,35.729,35.756,35.7318,35.751],
   [368,2,35.729,35.751,35.7318,35.751],
-  [454,2,35.745,35.756,35.7495,35.752],
+  [454,2,tobuEnd,35.756,tobuEnd,35.752],
   [376,-1,35.744,35.764,35.7492,35.7626],
  ];
+ // Follow one tangent-continuous curve from Ushida onto the H/TI lane.
+ const tobuEntry=project([tobuStart,139.80702]);
+ const tobuExit=at(tobuEnd,2);
+ const tobuBefore=at(tobuEnd-.00025,2);
+ const tobuAfter=at(tobuEnd+.00025,2);
+ const tobuControl1=project([35.7459,139.8053]);
+ const tobuControl2={
+  x:tobuExit.x-(tobuAfter.x-tobuBefore.x)*2.6,
+  y:tobuExit.y-(tobuAfter.y-tobuBefore.y)*2.6
+ };
  for(const [id,slot,lo,hi,lead,tail] of specs)for(const path of byLine.get(id)||[]){
   for(let i=0;i<path.length;i++){
    const [lat,lng]=path[i],offset=Math.abs(lng-center(lat));
@@ -139,17 +193,24 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
     });
     continue;
    }
+   if(id===454&&lat>=tobuStart&&lat<tobuEnd&&lng>139.801&&lng<139.81){
+    const t=(lat-tobuStart)/(tobuEnd-tobuStart),u=1-t;
+    const a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;
+    const q={
+     x:a*tobuEntry.x+b*tobuControl1.x+c*tobuControl2.x+d*tobuExit.x,
+     y:a*tobuEntry.y+b*tobuControl1.y+c*tobuControl2.y+d*tobuExit.y
+    };
+    const p=project(path[i]),blend=smooth(tobuStart,tobuStart+.001,lat);
+    path[i]=unproject({x:p.x+(q.x-p.x)*blend,y:p.y+(q.y-p.y)*blend});
+    continue;
+   }
    if(lat<lo||lat>hi||offset>.006)continue;
    const ayaseBlend=[606,376].includes(id)?1-smooth(139.812,139.816,lng):1;
    const entry=id===606?smooth(139.7945,139.7977,lng):1;
-   const t=smooth(lo,lead,lat)*(tail<hi?1-smooth(tail,hi,lat):1)*ayaseBlend*
+   const t=(lo===lead?1:smooth(lo,lead,lat))*(tail<hi?1-smooth(tail,hi,lat):1)*ayaseBlend*
     entry*(1-smooth(.0025,.006,offset));
    const p=project(path[i]),q=at(lat,slot);
    path[i]=unproject({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
-  }
-  if(id===454&&path.some(point=>metres(point,kita)<230)){
-   const i=nearest(path,kita);
-   path[i]=unproject(at(kita[0],2));
   }
   if(id===368){
    for(const i of [0,path.length-1])if(metres(path[i],kita)<230)path[i]=unproject(at(kita[0],2));
@@ -174,6 +235,26 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   }
   if(metres(path[0],ayase)<350)path[0]=unproject(eastAt(ayase[1],-1));
  }
+ const torideRight=project(toride);
+ const approachSouth=project([35.89351,140.06185]);
+ const approachNorth=project([35.89869,140.06496]);
+ const dx=approachNorth.x-approachSouth.x,dy=approachNorth.y-approachSouth.y;
+ const length=Math.hypot(dx,dy);
+ const torideLeft={x:torideRight.x+dy/length*pitch,y:torideRight.y-dx/length*pitch};
+ for(const id of [JOBAN_LOCAL,joso,JOBAN_RAPID,JOBAN])for(const path of byLine.get(id)||[]){
+  if(metres(path.at(-1),toride)>100)continue;
+  const left=id===JOBAN_LOCAL||id===joso;
+  const target=left?torideLeft:torideRight;
+  const fade=left?240:340;
+  for(let i=path.length-1;i>=0;i--){
+   const p=project(path[i]),distance=metres(path[i],toride);
+   if(distance>fade)break;
+   const along=i===path.length-1?0:((p.x-target.x)*dx+(p.y-target.y)*dy)/length;
+   const blend=i===path.length-1?1:1-smooth(0,fade,distance);
+   const q={x:target.x+along*dx/length,y:target.y+along*dy/length};
+   path[i]=unproject({x:p.x+(q.x-p.x)*blend,y:p.y+(q.y-p.y)*blend});
+  }
+ }
  const span=(lat,lo,hi)=>{
   const a=at(lat,lo),b=at(lat,hi);
   return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
@@ -182,6 +263,7 @@ export function alignEastCorridor(byLine,gap,project,unproject,routes){
   '003363':span(minami[0],0,2),
   '003260':span(kita[0],-1,2),
   '003214':{point:eastAt(ayase[1],-1)},
+  [torideId]:{a:torideLeft,b:torideRight,distance:pitch},
  };
  result['003690']=tochoSpan;
  result['003669']={point:project(nishiguchi)};
