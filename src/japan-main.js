@@ -1,3 +1,4 @@
+import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
 import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
 import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
@@ -141,7 +142,7 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap();
+const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sobuSharedPoints=new WeakSet();
 let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
 let labelPaths=new Map(), transfers=[], stationRanks=[];
@@ -269,15 +270,21 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  for (const {id,groups,priority} of ranked) {
   if (overviewIds && !overviewIds.has(id)) continue;
   const station=network.stations[id];
-  if(showingDiagram()&&station.id==='003239'){
+  if(showingDiagram()&&(station.id==='003239'||station.id===makuhariKeiseiId)){
    for(const group of groups)skipped.add(group);
    continue;
   }
+  const sobuHub=showingDiagram()&&sobuPlatforms[station.id];
   const northHub=showingDiagram()&&(northernHubs[station.id]||tokyoThroughHubs[station.id]||eastHubs.has(station.id));
   if(northHub)for(const group of groups.slice(1))skipped.add(group);
   const westernName=station.name;
   const westernGroup=groups.findIndex(group=>isWesternPlatform(westernName,group.lines));
-  const platformGroups=northHub?groups.slice(0,1):showingDiagram()&&westernGroup>=0 ? westernPlatformGroups(westernName,groups) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : groups;
+  const shownGroups=sobuHub?groups.filter(group=>{
+   if(group.sobuShared||![...group.lines].some(line=>sobuHub.lines.includes(line)))return true;
+   skipped.add(group);
+   return false;
+  }):groups;
+  const platformGroups=northHub?groups.slice(0,1):showingDiagram()&&westernGroup>=0 ? westernPlatformGroups(westernName,groups) : showingDiagram()&&network.stations[id].name==='上野' ? groups.filter((group,index)=>(!isTokyoJr(group)&&!group.lines.has(436)&&!group.lines.has(369))||groups.findIndex(isTokyoJr)===index) : showingDiagram()&&network.stations[id].name==='日暮里' ? groups.filter((group,index)=>group.lines.has(580)||groups.findIndex(g=>!g.lines.has(580))===index) : showingDiagram()&&['品川','汐留'].includes(network.stations[id].name) ? groups.slice(0,1) : showingDiagram()&&network.stations[id].name==='東京' ? groups.filter((group,index)=>!isTokyoJr(group)||groups.findIndex(isTokyoJr)===index) : shownGroups;
   const orderedPlatforms=showingDiagram()&&southernHubs[westernName] ? platformGroups.toSorted((a,b)=>Number(isWesternPlatform(westernName,b.lines))-Number(isWesternPlatform(westernName,a.lines))) : platformGroups;
   for (const group of orderedPlatforms) {
    const {marker,bar}=group;
@@ -288,13 +295,14 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const size=selected ? selectedSize : ordinarySize;
    let {diameter}=size;
    const {border}=size;
-   const muted=highlightedLines.size&&!selected&&!(northHub?station.lines:[...group.lines]).some(line=>highlightedLines.has(line));
+   const serving=northHub?station.lines:sobuHub&&group.sobuShared?sobuHub.lines:group.lines;
+   const muted=highlightedLines.size&&!selected&&![...serving].some(line=>highlightedLines.has(line));
    const opacity = muted ? .42 : 1;
    const style = {color: selected ? '#15843b' : '#151d24', weight: border, opacity, fillOpacity: opacity};
    const span = showingDiagram()&&network.stations[id].name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm() && sharedStationSpan(display, drawnPaths, id, project, weight, group.stops);
-   const tokyoBlock=showingDiagram()&&(northHub&&span?.a||isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
+   const tokyoBlock=showingDiagram()&&((northHub||sobuHub&&group.sobuShared)&&span?.a||isWesternPlatform(network.stations[id].name,group.lines)&&span?.a || ['東京','新橋','品川','日暮里','上野'].includes(network.stations[id].name)&&isTokyoJr(group)&&span?.a);
 
    let symbolSpan=span;
    if(interchange && !span?.a){
@@ -472,8 +480,10 @@ function drawMap(){
      if(span)northSpans[id]=span;
     }
     Object.assign(northSpans,alignEastCorridor(byLine,spacing,project,unpack,japanDiagram));
+    const sobuSpans=alignSobuCorridor(byLine,spacing,project,unpack,japanDiagram);
+    Object.assign(northSpans,sobuSpans);
     const custom=['都庁前','新宿西口','南千住','北千住','綾瀬','取手',...Object.values(tokyoThroughHubs).map(hub=>hub.name),...Object.values(northernHubs).map(hub=>hub.name),...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
-    const junctions=new Map([...railJunctions].filter(([id])=>!custom.includes(network.stations[id].name)));
+    const junctions=new Map([...railJunctions].filter(([id])=>!sobuPlatforms[network.stations[id].id]&&!custom.includes(network.stations[id].name)));
     junctionAnchors=alignRailJunctions(byLine,junctions,project,unpack,spacing,bounds);
    }
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;
@@ -483,9 +493,12 @@ function drawMap(){
     const match=anchors&&[...lines].map(line=>anchors.get(line)).find(Boolean);
     return match?{point:{...match.point,dx:match.axis.x,dy:match.axis.y}}:undefined;
    };
-   diagramStations=(point,lines)=>northSpans[network.stations[stationIdsByPoint.get(point)]?.id]??junctionShape(point,lines)??(lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+   diagramStations=(point,lines)=>{
+    const stationId=network.stations[stationIdsByPoint.get(point)]?.id;
+    return (sobuPlatforms[stationId]&&!sobuSharedPoints.has(point)?undefined:northSpans[stationId])??junctionShape(point,lines)??(lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines));
+   };
    const overviewWidth=Math.max(1,weight*.55);
    const lineWidth=overviewWidth+(weight-overviewWidth)*fadeStep(zoom,10);
    labelPaths=byLine;
@@ -692,6 +705,9 @@ function clearStation(){
 }
 function chooseStation(id,focus=false){
  if(!network?.stations[id])return;
+ if(showingDiagram()&&network.stations[id].id===makuhariKeiseiId){
+  id=network.stations.findIndex(station=>station.id===makuhariJrId);
+ }
  if(id!==selectedStation){
   closeTimetable();
   selectedStation=id;
@@ -703,7 +719,7 @@ function chooseStation(id,focus=false){
  if(focus){
   const station=network.stations[id];
   finishWheelZoom();
-  const point=showingDiagram()&&station.id===TORIDE_ID?TORIDE_JR:[station.lat,station.lng];
+  const point=showingDiagram()?(sobuPlatforms[station.id]?.point??(station.id===TORIDE_ID?TORIDE_JR:[station.lat,station.lng])):[station.lat,station.lng];
   map.setView(point,Math.max(13,map.getZoom()));
  }
  if(window.matchMedia('(max-width:650px)').matches)setSidebar(true);
@@ -802,8 +818,9 @@ async function loadNetwork(){
   network=networkData;
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
+  network.lines[SOBU_MAIN]={...network.lines[SOBU_MAIN],name:'総武本線'};
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
-  japanDiagram=payload?.version===2?indexJapanDiagram(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes)))):null;
+  japanDiagram=payload?.version===2?indexJapanDiagram(sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))))):null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
   if(platformIndex){
@@ -819,7 +836,15 @@ async function loadNetwork(){
   renderRailSource();
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
-   const groups=platforms?.[id]??stationPlatformGroups(display,network,id);
+   let groups=platforms?.[id]??stationPlatformGroups(display,network,id);
+   if(station.lines.includes(SOBU_MAIN)&&isWestSobuStation(station)){
+    station.lines=station.lines.filter(line=>line!==SOBU_MAIN);
+    for(const group of groups)group.lines.delete(SOBU_MAIN);
+    groups=groups.filter(group=>group.lines.size);
+   }
+   const sobuHub=sobuPlatforms[station.id];
+   const primarySobuGroup=sobuHub&&groups.find(group=>group.lines.has(sobuHub.primary));
+   if(japanDiagram&&station.id===makuhariJrId)station.lines=[...new Set([...station.lines,...sobuHub.lines])];
    if(japanDiagram&&hasJobanLocal(station)){
     if(station.id===TORIDE_ID){
      station.lines=[...station.lines,JOBAN_LOCAL];
@@ -863,6 +888,11 @@ async function loadNetwork(){
     const bind=layer=>{if(westernStationName(station.name,group.lines)==='新宿地下')layer.bindPopup('新線新宿 — 京王<br>新宿 — 東京都営 新宿線・大江戸線');return layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));};
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
     if(station.id===TORIDE_ID)rendered.diagramPoint=TORIDE_JR;
+    if(group===primarySobuGroup){
+     rendered.sobuShared=true;
+     rendered.diagramPoint=sobuHub.point;
+     sobuSharedPoints.add(group.point);
+    }
     stationGroupKeys.set(rendered,id+':'+index);
     return rendered;
    });

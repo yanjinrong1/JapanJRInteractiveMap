@@ -1,11 +1,12 @@
 import {JOBAN,JOBAN_LOCAL,JOBAN_RAPID} from './japan-east-corridor.js';
+import {SOBU_MAIN} from './japan-sobu-corridor.js';
 import {TOHOKU_MAIN} from './japan-northern.js';
 
 // Map line IDs to the JR East sheets that serve them. Combined sheets can
 // appear on multiple map lines, and a line can have several regional sheets.
 const groups = {
  '003':[435], '004':[408,449], '101':[385,433], '103':[422],
- '116':[406,429], '213':[415,423], '214':[405], '215':[415], '216':[434],
+ '116':[406,429], '213':[415,SOBU_MAIN], '214':[405], '215':[415], '216':[434],
  '217':[395], '220':[393], '221':[437], '222':[390,601,602],
  '228':[407], '229':[443], '230':[424], '232':[388], '233':[450],
  '236':[399], '237':[453], '238':[400,409], '240':[JOBAN],
