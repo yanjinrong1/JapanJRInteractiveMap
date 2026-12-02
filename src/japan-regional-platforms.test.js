@@ -4,6 +4,7 @@ import test from 'node:test';
 import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
 import {mapStroke} from './japan-map-scale.js';
 import {regionalPlatformHubs} from './japan-regional-platforms.js';
+import {regionalPlatformData} from './japan-regional-platforms-data.js';
 import {alignSharedCorridors} from './japan-shared-corridors.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name+'.json',import.meta.url)));
@@ -12,8 +13,8 @@ const stations=new Map(read('network').stations.map(station=>[station.id,station
 const radians=Math.PI/180;
 const mercator=lat=>Math.asinh(Math.tan(lat*radians))/radians;
 
-test('The 40 surveyed interchanges cover both strokes without moving the outer alignment',()=>{
- assert.equal(Object.keys(regionalPlatformHubs).length,40);
+test('The surveyed interchanges cover both strokes without moving the outer alignment',()=>{
+ assert.equal(Object.keys(regionalPlatformHubs).length,regionalPlatformData.length);
  for(const [id,hub] of Object.entries(regionalPlatformHubs)){
   const {point:[lat,lng],axis:[dx,dy],primary,joining,side,reach}=hub;
   assert.ok(hub.lines.every(line=>stations.get(id).lines.includes(line)),id);
