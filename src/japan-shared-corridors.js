@@ -1,14 +1,14 @@
-import {mappedStationTracks} from './japan-shared-corridor-shapes.js';
+import {mappedStationTracks,surveyedInterchangePaths} from './japan-shared-corridor-shapes.js';
 
 // Station-specific lane order in the direction of the local corridor axis.
 // Geographic reaches include the approaches on both sides of each platform.
 export const sharedCorridorHubs={
  '002785':{point:[35.980127,139.752621],primary:454,lines:[454,465],axis:[.893,.450],core:470,reach:775},
- '005157':{point:[35.281395,139.214955],primary:433,lines:[348,607,433],axis:[.979,-.204],core:430,eastCore:230,reach:740,terminalCore:220,terminates:348,branchSide:-1},
- '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],terminates:360},
- '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369]},
- '002997':{point:[35.85302,139.32608],primary:442,lines:[442,295],axis:[-.015,1],core:180,reach:490,eastCore:135},
- '003312':{point:[35.740805,139.476843],primary:293,lines:[296,293],axis:[.772,.636],core:230,reach:545,eastCore:110},
+ '005157':{point:[35.281395,139.214955],primary:433,lines:[348,607,433],axis:[.979,-.204],mapped:true,terminates:348},
+ '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],mapped:true,terminates:360,curveTerminal:true},
+ '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369],mapped:true},
+ '002997':{point:[35.85302,139.32608],primary:442,lines:[442,295],axis:[-.015,1],mapped:true},
+ '003312':{point:[35.740805,139.476843],primary:293,lines:[296,293],axis:[.772,.636],mapped:true},
  '007996':{point:[34.410965,135.29945],primary:240,lines:[469,240],axis:[.704,.710],core:590,reach:900,platformGuide:[30,-24]},
  '000309':{point:[42.9951,144.411375],primary:512,lines:[510,512],axis:[.991,.135],core:215,reach:530,terminates:510,branchSide:1},
  '001148':{point:[38.287375,140.34214],primary:389,lines:[419,389],axis:[.097,.995],core:180,reach:485,terminates:419,branchSide:-1},
@@ -30,6 +30,58 @@ const mappedLaneWindows={
  464:[139.7243,139.7272,139.7389,139.7417,.5],
 };
 const smooth=t=>{const k=Math.max(0,Math.min(1,t));return k*k*(3-2*k);};
+
+const fade=(value,core,reach)=>smooth((reach-Math.abs(value))/(reach-core));
+const surveyedRoutes={
+ '295:30284':{path:'hannoInbound',replaceEnd:true},
+ '295:30389':{path:'hannoTerminal',replaceStart:true,replaceEnd:true},
+ '295:30395':{path:'hannoOutbound',replaceStart:true,slot:lat=>-.5*fade(lat-35.85302,.00125,.0026)},
+ '442:50839':{path:'hachiko',slot:lat=>-.5*fade(lat-35.85302,.00125,.0026)},
+ '296:30440':{path:'haijima',slot:(_,lng)=>.54*fade(lng-139.47684,.00115,.00215)},
+ '293:30170':{path:'tamako',slot:(lat,lng)=>-.54*fade(Math.hypot(lat-35.740805,(lng-139.476843)*.81),.00095,.00185)},
+ '348:35363':{path:'gotemba',replaceStart:true,slot:(_,lng)=>1.1*fade(lng-139.214955,.0026,.0069)},
+ '607:48777':{path:'tokaido',slot:(_,lng)=>.12*fade(lng-139.214955,.0035,.011)},
+ '433:48778':{path:'tokaido',slot:(_,lng)=>-.98*fade(lng-139.214955,.0035,.011)},
+};
+
+// Keep the surveyed centreline and blend only at its splice points. Route
+// endpoints at the Hanno junction use the same surveyed point on all legs.
+function spliceSurvey(points,{path,replaceStart,replaceEnd,slot}){
+ const survey=surveyedInterchangePaths[path];
+ const distance=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.81);
+ const start=replaceStart?0:nearestVertex(points,survey[0],distance);
+ const end=replaceEnd?points.length-1:nearestVertex(points,survey.at(-1),distance);
+ const a=points[start],b=points[end];
+ if(start>=end||distance(a,survey[0])>.0016||distance(b,survey.at(-1))>.0016)return points;
+ const samples=[];
+ let length=0;
+ for(let i=1;i<survey.length;i++){
+  const p=survey[i-1],q=survey[i],segment=distance(p,q);
+  const count=Math.ceil(segment/.00011);
+  for(let j=0;j<count;j++){
+   const t=j/count;
+   samples.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),length+t*segment]);
+  }
+  length+=segment;
+ }
+ samples.push([...survey.at(-1),length]);
+ const revised=samples.map(([lat,lng,d])=>{
+  const startWeight=replaceStart?0:1-smooth(d/.0015);
+  const endWeight=replaceEnd?0:1-smooth((length-d)/.0015);
+  const newSlot=(slot?.(lat,lng)??0)*(1-startWeight-endWeight)+a[2]*startWeight+b[2]*endWeight;
+  return [
+   lat+(a[0]-survey[0][0])*startWeight+(b[0]-survey.at(-1)[0])*endWeight,
+   lng+(a[1]-survey[0][1])*startWeight+(b[1]-survey.at(-1)[1])*endWeight,
+   newSlot,
+  ];
+ });
+ return [...points.slice(0,start),...revised,...points.slice(end+1)];
+}
+
+function nearestVertex(points,target,distance){
+ return points.reduce((best,p,i)=>distance(p,target)<distance(points[best],target)?i:best,0);
+}
+
 function shapeFromSurvey(points,survey,window){
  const nearest=target=>points.reduce((best,p,i)=>
   Math.hypot(target[0]-p[0],target[1]-p[1])<Math.hypot(target[0]-points[best][0],target[1]-points[best][1])?i:best,0);
@@ -63,6 +115,11 @@ function shapeFromSurvey(points,survey,window){
 export function sharedCorridorRoutes(routes){
  return routes.map(route=>{
   const [line,begin,end,points]=route;
+  const interchange=surveyedRoutes[line+':'+begin];
+  if(interchange){
+   const revised=spliceSurvey(points,interchange);
+   return revised===points?route:[line,begin,end,revised];
+  }
   const survey=mappedStationTracks[line];
   if(!survey)return route;
   if(line===360){
@@ -231,12 +288,19 @@ function alignKasukabe(byLine,gap,frame,unproject){
 
 function spanFromMappedTracks(byLine,hub,frame,gap,unproject){
  const {flatten,world,metre}=frame;
- const anchors=hub.lines.filter(line=>line!==hub.terminates).map(line=>{
+ const anchors=hub.lines.filter(line=>!hub.curveTerminal||line!==hub.terminates).map(line=>{
   let best;
   const consider=(v,s=0)=>{
    if(best===undefined||Math.hypot(s,v)<Math.hypot(best.s,best.v))best={s,v};
   };
   for(const path of byLine.get(line)){
+   if(line===hub.terminates){
+    for(const point of [path[0],path.at(-1)]){
+     const {s,v}=flatten(point);
+     if(Math.abs(s)<35)consider(v,s);
+    }
+    continue;
+   }
    let a=flatten(path[0]);
    for(let i=1;i<path.length;i++){
     const b=flatten(path[i]),t=-a.s/(b.s-a.s);
@@ -246,7 +310,7 @@ function spanFromMappedTracks(byLine,hub,frame,gap,unproject){
   }
   return best;
  });
- if(hub.terminates&&anchors[0]){
+ if(hub.curveTerminal&&anchors[0]){
   const path=byLine.get(hub.terminates).find(path=>{
    const end=flatten(path.at(-1));
    return Math.hypot(end.s,end.v)<160;
@@ -268,7 +332,7 @@ export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
  for(const [id,hub] of Object.entries(sharedCorridorHubs)){
   if(!bounds.contains(hub.point)||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=id==='004430'||id==='002313'?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+  const span=hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }

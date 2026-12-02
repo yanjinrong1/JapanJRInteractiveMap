@@ -53,3 +53,11 @@
 
 - [长津田预览](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004430&zoom=16.8)。恢复田园都市线从西南接近、跨过横滨线后再并行的走向。线位间距从实测跨线位置以东渐入。[田园都市线西侧轨道](https://www.openstreetmap.org/way/360602266) · [横滨线轨道](https://www.openstreetmap.org/way/741671221)
 - [栃木预览](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002313&zoom=16.8)。把两毛线站东段移回测绘轨道，沿原走向与东武日光线分开。[两毛线站东轨道](https://www.openstreetmap.org/way/24371169) · [东武日光线轨道](https://www.openstreetmap.org/way/24403323)
+
+## 东饭能、萩山与国府津 · 对照实轨返修
+
+| 站点 | 修改 |
+| --- | --- |
+| [东饭能](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002997&zoom=16.8) · [饭能](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002999&zoom=15.5) | 池袋线南北两端沿实轨转弯，饭能站的折返接线也按实际道岔位置重画。八高线沿站台东侧通过，两线仍共用一个站块。[东饭能实轨](https://www.openstreetmap.org/way/41234324) · [饭能接线](https://www.openstreetmap.org/way/683250559) |
+| [萩山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003312&zoom=16.8) | 去掉拝岛线西侧的人为突起，让多摩湖线在道岔区换边。恢复拝岛线往小平方向的浅弯。[西侧实轨](https://www.openstreetmap.org/way/556395955) · [东侧实轨](https://www.openstreetmap.org/way/284644934) |
+| [国府津](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005157&zoom=16.8) | 御殿场线沿实际进站弯道靠拢。湘南新宿线与东海道线共用同一条轨道走向，在示意图上并列表示。[御殿场线实轨](https://www.openstreetmap.org/way/152955225) |
