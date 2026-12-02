@@ -49,9 +49,8 @@ test('reviewed stations get a shared block with the configured approach order',(
  }
 });
 
-test('Kasukabe and rural station approaches stay smooth and separated through the zoom range',()=>{
+test('Shared station approaches stay smooth and separated through the zoom range',()=>{
  for(const [id,hub] of Object.entries(sharedCorridorHubs)){
-  if(id!=='002785'&&!hub.branchSide)continue;
   const [lat,lng]=hub.point;
   const bounds={
    getSouth:()=>lat-.023,getNorth:()=>lat+.023,getWest:()=>lng-.023,getEast:()=>lng+.023,
@@ -66,7 +65,7 @@ test('Kasukabe and rural station approaches stay smooth and separated through th
    const paths=layoutJapanDiagram(scene,gap,project,unproject);
    const span=alignSharedCorridors(paths,gap,project,unproject,bounds)[id];
    const label=`${id}, zoom ${zoom}, width ${base}`;
-   assert.ok(span&&Math.abs(span.distance-gap)<.01,label);
+   assert.ok(span&&Math.abs(span.distance-gap*(hub.lines.length-1))<.01,label);
    const origin=project(hub.point),metre=(origin.y-project([lat+.001,lng]).y)/111.32;
    const [dx,dy]=hub.axis,k=Math.hypot(dx,dy),x=dx/k,y=dy/k;
    const local=point=>{
@@ -80,10 +79,18 @@ test('Kasukabe and rural station approaches stay smooth and separated through th
     const a=path[i],t=(s-a.s)/(b.s-a.s);
     return t>=0&&t<=1?[a.v+(b.v-a.v)*t]:[];
    }).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
-   const probes=id==='002785'?[-750,-550,-300,0,300,550,750]:(hub.peelLead?[55,105,150,250,350,450,550]:[55,105,150]).map(s=>s*hub.branchSide);
+   const probes={
+    '002785':[-750,-550,-300,0,300,550,750],
+    '005157':[-500,-360,-180,-100,100,250],
+    '004430':[-100,-60,60,100,185],
+    '002313':[-420,-220,-130,130,220,420],
+    '002997':[-225,-130,-70,70,130,225],
+    '003312':[-230,-130,-70,70,130,200],
+    '007996':[-525,-300,-100,100,300,525],
+   }[id]??(hub.peelLead?[55,105,150,250,350,450,550]:[55,105,150]).map(s=>s*hub.branchSide);
    for(const s of probes){
-    const [a,b]=tracks.map(path=>section(path,s));
-    assert.ok((b-a)*metre>weight,`${label}, separation at ${s} m`);
+    const values=tracks.flatMap((path,i)=>hub.lines[i]===hub.terminates&&s*hub.branchSide<0?[]:[section(path,s)]);
+    for(let i=1;i<values.length;i++)assert.ok((values[i]-values[i-1])*metre>weight,`${label}, separation at ${s} m`);
    }
    for(const path of tracks)for(let i=1;i<path.length-1;i++){
     const [a,b,c]=path.slice(i-1,i+2);

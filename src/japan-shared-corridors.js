@@ -2,12 +2,12 @@
 // Geographic reaches include the approaches on both sides of each platform.
 export const sharedCorridorHubs={
  '002785':{point:[35.980127,139.752621],primary:454,lines:[454,465],axis:[.893,.450],core:470,reach:775},
- '005157':{point:[35.281395,139.214955],primary:433,lines:[348,607,433],axis:[.979,-.204],core:210,reach:710,terminates:348},
- '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],core:205,reach:690,terminates:360},
- '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369],core:360,reach:660},
- '002997':{point:[35.85302,139.32608],primary:442,lines:[442,295],axis:[-.015,1],core:225,reach:490},
- '003312':{point:[35.740805,139.476843],primary:293,lines:[296,293],axis:[.772,.636],core:270,reach:590,exitCore:145,exitReach:430,peel:296},
- '007996':{point:[34.410965,135.29945],primary:240,lines:[469,240],axis:[.704,.710],core:560,reach:845},
+ '005157':{point:[35.281395,139.214955],primary:433,lines:[348,607,433],axis:[.979,-.204],core:430,eastCore:230,reach:740,terminalCore:220,terminates:348,branchSide:-1},
+ '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],core:185,reach:700,terminates:360,branchSide:-1,terminalBend:true},
+ '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369],core:225,reach:720},
+ '002997':{point:[35.85302,139.32608],primary:442,lines:[442,295],axis:[-.015,1],core:180,reach:490,eastCore:135},
+ '003312':{point:[35.740805,139.476843],primary:293,lines:[296,293],axis:[.772,.636],core:230,reach:545,eastCore:110},
+ '007996':{point:[34.410965,135.29945],primary:240,lines:[469,240],axis:[.704,.710],core:590,reach:900,platformGuide:[30,-24]},
  '000309':{point:[42.9951,144.411375],primary:512,lines:[510,512],axis:[.991,.135],core:215,reach:530,terminates:510,branchSide:1},
  '001148':{point:[38.287375,140.34214],primary:389,lines:[419,389],axis:[.097,.995],core:180,reach:485,terminates:419,branchSide:-1},
  '004662':{point:[35.45509,137.407795],primary:353,lines:[353,563],axis:[.869,-.495],core:175,reach:485,terminates:563,branchSide:1,peelLead:true},
@@ -37,8 +37,7 @@ export function sharedCorridorRoutes(routes){
  });
 }
 
-const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-const norm=(x,y)=>{const length=Math.hypot(x,y);return [x/length,y/length];};
+const norm=(x,y)=>{const length=Math.hypot(x,y)||1;return [x/length,y/length];};
 
 function frameFor(hub,project){
  const origin=project(hub.point);
@@ -52,43 +51,6 @@ function frameFor(hub,project){
    return {s:dx*x+dy*y,v:-dx*y+dy*x};
   },
   world:({s,v})=>({x:origin.x+metre*(s*x-v*y),y:origin.y+metre*(s*y+v*x)}),
- };
-}
-
-function centerline(paths,flatten,reach){
- const segments=[];
- for(const path of paths){
-  let a=flatten(path[0]);
-  for(const point of path.slice(1)){
-   const b=flatten(point);
-   if(Math.min(a.s,b.s)<reach+100&&Math.max(a.s,b.s)>-reach-100&&
-      Math.min(Math.abs(a.v),Math.abs(b.v))<230&&Math.abs(b.s-a.s)>1){
-    segments.push([a,b]);
-   }
-   a=b;
-  }
- }
- const raw=s=>{
-  let selected;
-  for(const [a,b] of segments){
-   const t=(s-a.s)/(b.s-a.s);
-   if(t<0||t>1)continue;
-   const v=a.v+(b.v-a.v)*t;
-   if(selected===undefined||Math.abs(v)<Math.abs(selected))selected=v;
-  }
-  return selected;
- };
- if(raw(0)===undefined)return null;
- // Smooth the reference geometry without introducing a straight shortcut.
- return s=>{
-  const values=[raw(s-42),raw(s-21),raw(s),raw(s+21),raw(s+42)];
-  let total=0,weight=0;
-  for(const [i,v] of values.entries())if(v!==undefined){
-   const w=3-Math.abs(i-2);
-   total+=v*w;
-   weight+=w;
-  }
-  return weight?total/weight:undefined;
  };
 }
 
@@ -125,19 +87,37 @@ function walkApproach(points,start,direction,reach){
  return i;
 }
 
+function curveToPlatform(points,start,direction,offset,world,unproject){
+ const a=points[start],previous=points[start-direction]??a;
+ const join={s:-95,v:offset};
+ const handle=Math.hypot(join.s-a.s,join.v-a.v)*.35;
+ const [x,y]=norm(a.s-previous.s,a.v-previous.v);
+ const b={s:a.s+x*handle,v:a.v+y*handle};
+ const c={s:join.s-Math.min(handle,Math.abs(join.s-a.s)*.8),v:offset};
+ const count=Math.max(24,Math.ceil(handle*3/14));
+ const curve=Array.from({length:count+1},(_,i)=>{
+  const t=i/count,u=1-t;
+  const at=key=>u*u*u*a[key]+3*u*u*t*b[key]+3*u*t*t*c[key]+t*t*t*join[key];
+  return unproject(world({s:at('s'),v:at('v')}));
+ });
+ curve.push(unproject(world({s:0,v:offset})));
+ return curve;
+}
+
 function endSlope(points,at,next){
  const a=points[at],b=points[next]??a;
  return Math.max(-4,Math.min(4,(b.v-a.v)/(b.s-a.s||1)));
 }
 
-// The end of a branch uses exactly the same station cross-section as the
-// through line. Work in metres and sample both transfers at equal density.
-function alignRuralHub(byLine,hub,gap,frame,unproject){
+// Build every platform lane at the same sampling density. Each approach
+// joins the original path at a matching tangent outside the station.
+function alignSampledHub(byLine,hub,gap,frame,unproject){
  const {metre,flatten,world}=frame,side=hub.branchSide;
- const half=gap/(2*metre),reach=Math.max(hub.reach*1.42,half*8.6,620);
+ const pitch=gap/metre,middle=(hub.lines.length-1)/2;
+ const reach=Math.max(hub.reach*1.42,pitch*4.3,620);
  const replacements=[];
  for(const [i,line] of hub.lines.entries()){
-  const terminal=line===hub.terminates,offset=(2*i-1)*half;
+  const terminal=line===hub.terminates,offset=(i-middle)*pitch;
   const path=byLine.get(line).find(path=>{
    if(terminal)return [path[0],path.at(-1)].map(flatten).some(p=>Math.hypot(p.s,p.v)<285);
    return path.some(point=>{const {s,v}=flatten(point);return Math.abs(s)<160&&Math.abs(v)<260;});
@@ -148,15 +128,24 @@ function alignRuralHub(byLine,hub,gap,frame,unproject){
    raw.reduce((best,p,i)=>Math.hypot(p.s,p.v)<Math.hypot(raw[best].s,raw[best].v)?i:best,0);
   const direction=terminal?(center===0?side:-side):
    Math.sign(raw[Math.min(raw.length-1,center+3)].s-raw[Math.max(0,center-3)].s)||1;
-  const west=terminal&&side>0?center:walkApproach(raw,center,-direction,reach);
-  const east=terminal&&side<0?center:walkApproach(raw,center,direction,reach);
+  const approachReach=terminal&&hub.terminalBend?Math.max(715,Math.abs(offset)*4):reach;
+  const west=terminal&&side>0?center:walkApproach(raw,center,-direction,approachReach);
+  const east=terminal&&side<0?center:walkApproach(raw,center,direction,approachReach);
   if(west===east)return null;
+  if(terminal&&hub.terminalBend){
+   const curve=curveToPlatform(raw,west,direction,offset,world,unproject);
+   replacements.push({path,west,east,curve:direction<0?curve.reverse():curve});
+   continue;
+  }
   const a=terminal&&side>0?{s:0,v:offset}:raw[west];
   const b=terminal&&side<0?{s:0,v:offset}:raw[east];
-  if(a.s<0&&a.s>-260||b.s>0&&b.s<260||a.s>0||b.s<0)return null;
+  const westCore=terminal?hub.terminalCore??hub.core:hub.core;
+  const eastCore=hub.eastCore??hub.core;
+  if((a.s<0&&a.s>=-westCore)||(b.s>0&&b.s<=eastCore)||a.s>0||b.s<0)return null;
   const inboard=[];
-  if(a.s<0)inboard.push({s:-hub.core,v:offset});
-  if(b.s>0)inboard.push({s:hub.core,v:offset});
+  if(a.s<0)inboard.push({s:-westCore,v:offset+(hub.platformGuide?.[0]??0)});
+  if(hub.platformGuide)inboard.push({s:0,v:offset});
+  if(b.s>0)inboard.push({s:eastCore,v:offset+(hub.platformGuide?.[1]??0)});
   const firstSlope=a===raw[west]?endSlope(raw,west,west-direction):0;
   const lastSlope=b===raw[east]?endSlope(raw,east,east+direction):0;
   if(terminal&&hub.peelLead){
@@ -170,7 +159,7 @@ function alignRuralHub(byLine,hub,gap,frame,unproject){
  for(const {path,west,east,curve} of replacements){
   path.splice(Math.min(west,east),Math.abs(east-west)+1,...curve);
  }
- return {a:world({s:0,v:-half}),b:world({s:0,v:half}),distance:gap};
+ return {a:world({s:0,v:-middle*pitch}),b:world({s:0,v:middle*pitch}),distance:2*middle*gap};
 }
 
 // Redraw both approaches through the physical divergence. Interpolating
@@ -210,80 +199,8 @@ export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
  for(const [id,hub] of Object.entries(sharedCorridorHubs)){
   if(!bounds.contains(hub.point)||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  if(id==='002785'||hub.branchSide){
-   const span=hub.branchSide?alignRuralHub(byLine,hub,gap,frame,unproject):alignKasukabe(byLine,gap,frame,unproject);
-   if(span)spans[id]=span;
-   continue;
-  }
-  const {metre,flatten,world}=frame;
-  const reach=Math.max(hub.reach,5*gap/metre);
-  const center=centerline(byLine.get(hub.primary),flatten,reach);
-  if(!center)continue;
-  const lane=(s,slot)=>{
-   const v=center(s);
-   if(v===undefined)return null;
-   const slope=((center(s+16)??v)-(center(s-16)??v))/32;
-   const [x,y]=norm(1,slope),offset=gap*slot/metre;
-   return {s:s-y*offset,v:v+x*offset};
-  };
-  const middle=(hub.lines.length-1)/2;
-  for(const [index,line] of hub.lines.entries())for(const path of byLine.get(line)){
-   const slot=index-middle;
-   // Remember the original parameter before moving the stroke.
-   const coordinates=path.map(flatten);
-   for(const [i,{s,v}] of coordinates.entries()){
-    const core=s>0?hub.exitCore??hub.core:hub.core;
-    const extent=s>0&&hub.exitReach?Math.max(hub.exitReach,5*gap/metre):reach;
-    let t=1-smooth((Math.abs(s)-core)/(extent-core));
-    if(!t||Math.abs(v)>215)continue;
-    const target=lane(s,slot);
-    if(!target||Math.abs(v-target.v)>200)continue;
-    if(line===hub.terminates||hub.exitReach&&s>0)t*=1-smooth((Math.abs(v-target.v)-45)/150);
-    path[i]=unproject(world({s:s+(target.s-s)*t,v:v+(target.v-v)*t}));
-   }
-   if(line===hub.peel){
-    const entry=hub.exitCore,exit=hub.exitReach;
-    const raw=s=>{
-     for(let i=1;i<coordinates.length;i++){
-      const a=coordinates[i-1],b=coordinates[i],t=(s-a.s)/(b.s-a.s);
-      if(t>=0&&t<=1&&Math.min(Math.abs(a.v),Math.abs(b.v))<300)return a.v+(b.v-a.v)*t;
-     }
-    };
-    const before=lane(entry-18,slot),start=lane(entry,slot),after=lane(entry+18,slot);
-    const end=raw(exit),endBefore=raw(exit-18),endAfter=raw(exit+18);
-    if(before&&start&&after&&end!==undefined&&endBefore!==undefined&&endAfter!==undefined){
-     const incoming=(after.v-before.v)/36,outgoing=(endAfter-endBefore)/36,length=exit-entry;
-     for(const [i,{s}] of coordinates.entries()){
-      if(s<=entry||s>=exit)continue;
-      const t=(s-entry)/length,u=1-t,blend=t*t*(3-2*t);
-      const v=start.v*(1-blend)+end*blend+length*t*u*(incoming*u-outgoing*t);
-      path[i]=unproject(world({s,v}));
-     }
-    }
-   }
-   if(line!==hub.terminates)continue;
-   // An arriving terminal stroke needs to meet the common cross-section
-   // even when its source platform is slightly west of the other platforms.
-   const end=coordinates.at(-1),start=coordinates[0];
-   const reverse=Math.hypot(start.s,start.v)<Math.hypot(end.s,end.v);
-   const terminal=reverse?start:end;
-   if(Math.hypot(terminal.s,terminal.v)>230)continue;
-   const points=reverse?path.toReversed():path;
-   const parameters=reverse?coordinates.toReversed():coordinates;
-   const direction=Math.sign(terminal.s-parameters[Math.max(0,parameters.length-5)].s)||1;
-   if(direction*terminal.s>0){
-    while(points.length>2&&direction*parameters[points.length-1].s>0)points.pop();
-   }
-   const from=parameters[points.length-1].s;
-   const divisions=Math.max(1,Math.ceil(Math.abs(from)/18));
-   for(let i=1;i<=divisions;i++){
-    const target=lane(from*(1-i/divisions),slot);
-    if(target)points.push(unproject(world(target)));
-   }
-   if(reverse)path.splice(0,path.length,...points.reverse());
-  }
-  const a=world(lane(0,-middle)),b=world(lane(0,middle));
-  spans[id]={a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+  const span=id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
+  if(span)spans[id]=span;
  }
  return spans;
 }

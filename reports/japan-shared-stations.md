@@ -35,3 +35,16 @@
 | [新所原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006960&zoom=16.8) | 天龙滨名湖线在东海道线北侧接入共用站块。 |
 | [佃](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=008552&zoom=16.8) | 德岛线从土赞线南侧接入，东侧平滑分岔。 |
 | [北宇和岛（北宇和島）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=009471&zoom=16.8) | 予土线位于予赞线东侧，共用一个站块。 |
+
+## 第三轮 · 首轮六站返修
+
+将首轮剩余的六站改用等距采样的连续曲线重画进路，各条线在站外顺着原线路的方向接回。春日部的返修记录见第二轮。
+
+| 站点 | 本轮修改 |
+| --- | --- |
+| [国府津](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005157&zoom=16.8) | 延长 JS 与东海道线在站西侧的并行区间，御殿场线在北侧转出。 |
+| [长津田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004430&zoom=16.8) | 重画儿童国线北侧的进站弧线，并平接三线共用站块。 |
+| [栃木](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002313&zoom=16.8) | 两毛线与东武日光线在站区内维持南北线位，两端沿各自方向转出。 |
+| [东饭能](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002997&zoom=16.8) | 八高线在东、池袋线在西。重画池袋线在站区两端的转弯。 |
+| [萩山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003312&zoom=16.8) | 拝岛线与多摩湖线沿同向进入站区，各自顺势分岔。 |
+| [临空城（りんくうタウン）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007996&zoom=16.8) | 延长 JR 与南海两条线的并行段，站块和两端间距一致。 |
