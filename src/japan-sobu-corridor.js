@@ -3,6 +3,9 @@ const local=599,rapid=602,keisei=63,tozai=372,toyo=466,sotobo=393,keiyo=396,uchi
 const chiba=[35.613119,140.113128];
 const nishifunabashi=[35.70748,139.95915];
 const makuhariHongo=[35.672905,140.042075];
+const makuhariPeel=[35.663483,140.053195,0];
+const keiseiMakuhari=[35.660501,140.056099,0];
+const makuhariExit=[35.655448,140.060522,0];
 const soga=[35.582156,140.130737];
 // JR Ryogoku station in the OSM snapshot (241867419).
 const ryogoku=[35.695762,139.792958];
@@ -53,6 +56,18 @@ export function sobuServiceRoutes(routes){
      }
     }
     return [[id,begin,end,[[...chiba,0],...section]]];
+   }
+  }
+  if(id===keisei){
+   const start=nearest(points,makuhariPeel),end=nearest(points,makuhariExit);
+   if(start<end&&distance(points[start],makuhariPeel)<.00025&&distance(points[end],makuhariExit)<.00025){
+    // Leave the shared tangent, pass the Keisei platform and rejoin the
+    // southeastward approach toward Kemigawa.
+    const curve=[
+     ...bezier(makuhariPeel,[35.662638,140.054195,0],[35.6615735,140.055449,0],keiseiMakuhari),
+     ...bezier(keiseiMakuhari,[35.65862,140.057239,0],[35.656198,140.059272,0],points[end]),
+    ];
+    return [[id,begin,end,[...points.slice(0,start),...curve,...points.slice(end)]]];
    }
   }
   if(id===sotobo&&distance(points[0],chiba)<.002){
@@ -108,6 +123,11 @@ export function alignSobuCorridor(byLine,gap,project,unproject,routes){
   return {x:p.x+dy/span*gap*slot,y:p.y-dx/span*gap*slot};
  };
  const westAt=(lng,slot)=>projectedLane(lng,westCenter,1,slot);
+ const keiseiGuide=byLine.has(keisei)&&guide(keisei,1,([,lng])=>lng>=140.0525&&lng<140.0675);
+ const keiseiCenter=lng=>{
+  const split=ease(makuhariPeel[1],140.0542,lng);
+  return westCenter(lng)*(1-split)+keiseiGuide(lng)*split;
+ };
  const chibaSlot=lng=>ease(140.108,140.1114,lng);
  const localSlot=lng=>(chibaSlot(lng)-1)/2;
  const rapidSlot=lng=>(chibaSlot(lng)+1)/2;
@@ -124,13 +144,21 @@ export function alignSobuCorridor(byLine,gap,project,unproject,routes){
  const endpoint=(path,target,q)=>{
   for(const i of [0,path.length-1])if(distance(path[i],target)<.0016)path[i]=unproject(q);
  };
- for(const [id,slot] of [[local,localSlot],[rapid,rapidSlot],[keisei,()=>-1.5],[tozai,()=>-1.5],[toyo,()=>-1.5]]){
+ for(const [id,slot] of [[local,localSlot],[rapid,rapidSlot],[keisei,null],[tozai,()=>-1.5],[toyo,()=>-1.5]]){
   for(const path of byLine.get(id)||[]){
    for(let i=0;i<path.length;i++){
     const [lat,lng]=path[i];
     if(lng>139.804&&lng<=chiba[1]&&Math.abs(lat-westCenter(lng))<.007){
-     const t=id===keisei?ease(140.027,140.033,lng)*(1-ease(140.053,140.0575,lng)):
-      id===tozai?ease(139.949,139.956,lng)*(1-ease(139.963,139.967,lng)):
+     if(id===keisei){
+      const t=ease(140.027,140.033,lng)*(1-ease(140.0653,140.067,lng));
+      if(t){
+       const slot=-1.5*(1-ease(140.056,140.0653,lng));
+       const q=keiseiGuide?projectedLane(lng,keiseiCenter,1,slot):westAt(lng,slot);
+       move(path,i,q,t);
+      }
+      continue;
+     }
+     const t=id===tozai?ease(139.949,139.956,lng)*(1-ease(139.963,139.967,lng)):
       id===toyo?ease(139.954,139.958,lng)*(1-ease(139.963,139.973,lng)):
       ease(139.804,139.814,lng);
      move(path,i,westAt(lng,slot(lng)),t);

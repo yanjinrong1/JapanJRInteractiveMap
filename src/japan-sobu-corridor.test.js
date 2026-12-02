@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {mapStroke} from './japan-map-scale.js';
 import {indexJapanDiagram, layoutJapanDiagram, selectJapanDiagram} from './japan-diagram.js';
 import {alignSobuCorridor, isWestSobuStation, SOBU_MAIN, sobuServiceRoutes} from './japan-sobu-corridor.js';
 
@@ -45,4 +46,35 @@ test('Sobu corridor keeps its lane order and joins the through tracks at the sha
   assert.ok(latitudeAt(602,lng)>latitudeAt(599,lng));
  }
  assert.ok(latitudeAt(599,140.042)>latitudeAt(63,140.042));
+});
+
+test('Keisei Makuhari branches from the south without overlapping either Sobu lane',()=>{
+ const routes=indexJapanDiagram(sobuServiceRoutes(read('diagram').routes));
+ const bounds={getSouth:()=>35.651,getNorth:()=>35.68,getWest:()=>140.045,getEast:()=>140.067};
+ const scene=selectJapanDiagram(routes,bounds);
+ const distanceToTrack=(p,track)=>Math.min(...track.slice(1).map((b,i)=>{
+  const a=track[i],dx=b.x-a.x,dy=b.y-a.y;
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t);
+ }));
+ for(const base of [2.5,5])for(const zoom of [12,18]){
+  const size=256*2**zoom;
+  const project=([lat,lng])=>({x:(lng+180)*size/360,y:(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*size/2});
+  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
+  const {gap,weight}=mapStroke(base,zoom);
+  const paths=layoutJapanDiagram(scene,gap,project,unproject);
+  alignSobuCorridor(paths,gap,project,unproject,routes);
+  const points=(id,west,east)=>paths.get(id).flat().filter(([,lng])=>lng>west&&lng<east).map(project);
+  const branch=points(63,140.051,140.061);
+  assert.ok(branch.length>10);
+  for(const id of [599,602]){
+   const track=points(id,140.0495,140.0635);
+   assert.ok(branch.every(point=>distanceToTrack(point,track)>weight));
+  }
+  if(zoom===18)for(let i=2;i<branch.length;i++){
+   const [a,b,c]=branch.slice(i-2,i+1);
+   const dx=b.x-a.x,dy=b.y-a.y,ex=c.x-b.x,ey=c.y-b.y;
+   assert.ok(Math.abs(Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey))<5*Math.PI/180);
+  }
+ }
 });
