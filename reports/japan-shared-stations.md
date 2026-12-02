@@ -48,3 +48,8 @@
 | [东饭能](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002997&zoom=16.8) | 八高线在东、池袋线在西。重画池袋线在站区两端的转弯。 |
 | [萩山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003312&zoom=16.8) | 拝岛线与多摩湖线沿同向进入站区，各自顺势分岔。 |
 | [临空城（りんくうタウン）](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007996&zoom=16.8) | 延长 JR 与南海两条线的并行段，站块和两端间距一致。 |
+
+## 长津田与栃木 · 对照实测轨道返修
+
+- [长津田预览](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004430&zoom=16.8)。恢复田园都市线从西南接近、跨过横滨线后再并行的走向。线位间距从实测跨线位置以东渐入。[田园都市线西侧轨道](https://www.openstreetmap.org/way/360602266) · [横滨线轨道](https://www.openstreetmap.org/way/741671221)
+- [栃木预览](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002313&zoom=16.8)。把两毛线站东段移回测绘轨道，沿原走向与东武日光线分开。[两毛线站东轨道](https://www.openstreetmap.org/way/24371169) · [东武日光线轨道](https://www.openstreetmap.org/way/24403323)

@@ -1,10 +1,12 @@
+import {mappedStationTracks} from './japan-shared-corridor-shapes.js';
+
 // Station-specific lane order in the direction of the local corridor axis.
 // Geographic reaches include the approaches on both sides of each platform.
 export const sharedCorridorHubs={
  '002785':{point:[35.980127,139.752621],primary:454,lines:[454,465],axis:[.893,.450],core:470,reach:775},
  '005157':{point:[35.281395,139.214955],primary:433,lines:[348,607,433],axis:[.979,-.204],core:430,eastCore:230,reach:740,terminalCore:220,terminates:348,branchSide:-1},
- '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],core:185,reach:700,terminates:360,branchSide:-1,terminalBend:true},
- '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369],core:225,reach:720},
+ '004430':{point:[35.53164,139.49528],primary:391,lines:[360,364,391],axis:[1,0],terminates:360},
+ '002313':{point:[36.371935,139.73102],primary:453,lines:[453,464],axis:[.929,-.369]},
  '002997':{point:[35.85302,139.32608],primary:442,lines:[442,295],axis:[-.015,1],core:180,reach:490,eastCore:135},
  '003312':{point:[35.740805,139.476843],primary:293,lines:[296,293],axis:[.772,.636],core:230,reach:545,eastCore:110},
  '007996':{point:[34.410965,135.29945],primary:240,lines:[469,240],axis:[.704,.710],core:590,reach:900,platformGuide:[30,-24]},
@@ -20,20 +22,59 @@ export const sharedCorridorHubs={
  '009471':{point:[33.23924,132.569715],primary:192,lines:[193,192],axis:[.028,1],core:185,reach:505,terminates:193,branchSide:-1},
 };
 
+// Separate the line strokes through the physical platform corridor only.
+const mappedLaneWindows={
+ 364:[139.4891,139.4914,139.4983,139.5006,-.5],
+ 391:[139.4891,139.4914,139.4983,139.5006,.5],
+ 453:[139.7243,139.7272,139.7389,139.7417,-.5],
+ 464:[139.7243,139.7272,139.7389,139.7417,.5],
+};
+const smooth=t=>{const k=Math.max(0,Math.min(1,t));return k*k*(3-2*k);};
+function shapeFromSurvey(points,survey,window){
+ const nearest=target=>points.reduce((best,p,i)=>
+  Math.hypot(target[0]-p[0],target[1]-p[1])<Math.hypot(target[0]-points[best][0],target[1]-points[best][1])?i:best,0);
+ const west=nearest(survey[0]),east=nearest(survey.at(-1));
+ const a=points[west],b=points[east];
+ if(west===east||b[1]-a[1]<.003||
+  Math.hypot(a[0]-survey[0][0],a[1]-survey[0][1])>.0015||
+  Math.hypot(b[0]-survey.at(-1)[0],b[1]-survey.at(-1)[1])>.0015)return null;
+ const direction=Math.sign(east-west);
+ const old=points.slice(Math.min(west,east),Math.max(west,east)+1).toSorted((p,q)=>p[1]-q[1]);
+ const interpolate=(path,lng)=>{
+  const i=path.findIndex(p=>p[1]>=lng);
+  if(i<1)return path[i===0?0:path.length-1][0];
+  const a=path[i-1],b=path[i];
+  return a[0]+(b[0]-a[0])*(lng-a[1])/(b[1]-a[1]||1);
+ };
+ const [start,join,leave,finish,slot]=window;
+ const count=Math.ceil((b[1]-a[1])/.00012);
+ const curve=Array.from({length:count+1},(_,i)=>{
+  if(i===0)return a;
+  if(i===count)return b;
+  const lng=a[1]+(b[1]-a[1])*i/count;
+  const surveyWeight=smooth((lng-a[1])/.0011)*smooth((b[1]-lng)/.0011);
+  const lat=interpolate(old,lng)*(1-surveyWeight)+interpolate(survey,lng)*surveyWeight;
+  const lane=slot*direction*smooth((lng-start)/(join-start))*smooth((finish-lng)/(finish-leave));
+  return [lat,lng,lane];
+ });
+ return [...points.slice(0,Math.min(west,east)),...(direction<0?curve.reverse():curve),...points.slice(Math.max(west,east)+1)];
+}
+
 export function sharedCorridorRoutes(routes){
  return routes.map(route=>{
   const [line,begin,end,points]=route;
-  if(line!==360)return route;
-  const start=points.findIndex(([lat,lng])=>Math.abs(lat-35.53351)<.00002&&Math.abs(lng-139.49117)<.00002);
-  if(start<0||Math.abs(points.at(-1)[1]-139.493613)>.0005)return route;
-  const station=sharedCorridorHubs['004430'].point;
-  const a=points[start],b=[35.53242,139.49118],c=[35.53159,139.49243],d=[35.53162,139.49384];
-  const curve=Array.from({length:25},(_,i)=>{
-   const t=i/24,u=1-t;
-   const at=axis=>u*u*u*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t*t*t*d[axis];
-   return [at(0),at(1),0];
-  });
-  return [line,begin,end,[...points.slice(0,start),...curve,[...station,0]]];
+  const survey=mappedStationTracks[line];
+  if(!survey)return route;
+  if(line===360){
+   // The curve and platform are represented by the real terminal approach.
+   const start=points.reduce((best,p,i)=>Math.hypot(p[0]-survey[0][0],p[1]-survey[0][1])<
+    Math.hypot(points[best][0]-survey[0][0],points[best][1]-survey[0][1])?i:best,0);
+   if(Math.abs(points[start][0]-survey[0][0])>.0007||Math.abs(points.at(-1)[1]-139.494122)>.0007)return route;
+   const curve=survey.map(([lat,lng])=>[lat,lng,0]);
+   return [line,begin,end,[...points.slice(0,start),...curve]];
+  }
+  const revised=shapeFromSurvey(points,survey,mappedLaneWindows[line]);
+  return revised?[line,begin,end,revised]:route;
  });
 }
 
@@ -128,15 +169,9 @@ function alignSampledHub(byLine,hub,gap,frame,unproject){
    raw.reduce((best,p,i)=>Math.hypot(p.s,p.v)<Math.hypot(raw[best].s,raw[best].v)?i:best,0);
   const direction=terminal?(center===0?side:-side):
    Math.sign(raw[Math.min(raw.length-1,center+3)].s-raw[Math.max(0,center-3)].s)||1;
-  const approachReach=terminal&&hub.terminalBend?Math.max(715,Math.abs(offset)*4):reach;
-  const west=terminal&&side>0?center:walkApproach(raw,center,-direction,approachReach);
-  const east=terminal&&side<0?center:walkApproach(raw,center,direction,approachReach);
+  const west=terminal&&side>0?center:walkApproach(raw,center,-direction,reach);
+  const east=terminal&&side<0?center:walkApproach(raw,center,direction,reach);
   if(west===east)return null;
-  if(terminal&&hub.terminalBend){
-   const curve=curveToPlatform(raw,west,direction,offset,world,unproject);
-   replacements.push({path,west,east,curve:direction<0?curve.reverse():curve});
-   continue;
-  }
   const a=terminal&&side>0?{s:0,v:offset}:raw[west];
   const b=terminal&&side<0?{s:0,v:offset}:raw[east];
   const westCore=terminal?hub.terminalCore??hub.core:hub.core;
@@ -194,12 +229,47 @@ function alignKasukabe(byLine,gap,frame,unproject){
  return {a,b,distance:gap};
 }
 
+function spanFromMappedTracks(byLine,hub,frame,gap,unproject){
+ const {flatten,world,metre}=frame;
+ const anchors=hub.lines.filter(line=>line!==hub.terminates).map(line=>{
+  let best;
+  const consider=(v,s=0)=>{
+   if(best===undefined||Math.hypot(s,v)<Math.hypot(best.s,best.v))best={s,v};
+  };
+  for(const path of byLine.get(line)){
+   let a=flatten(path[0]);
+   for(let i=1;i<path.length;i++){
+    const b=flatten(path[i]),t=-a.s/(b.s-a.s);
+    if(t>=0&&t<=1)consider(a.v+(b.v-a.v)*t);
+    a=b;
+   }
+  }
+  return best;
+ });
+ if(hub.terminates&&anchors[0]){
+  const path=byLine.get(hub.terminates).find(path=>{
+   const end=flatten(path.at(-1));
+   return Math.hypot(end.s,end.v)<160;
+  });
+  if(!path)return null;
+  const raw=path.map(flatten),offset=anchors[0].v-gap/metre;
+  const cut=walkApproach(raw,raw.length-1,-1,Math.max(715,Math.abs(offset)*4));
+  const curve=curveToPlatform(raw,cut,1,offset,world,unproject);
+  path.splice(cut,path.length-cut,...curve);
+  anchors.unshift({s:0,v:offset});
+ }
+ if(anchors.some(v=>v===undefined)||anchors.some((point,i)=>i>0&&point.v<=anchors[i-1].v))return null;
+ const a=world(anchors[0]),b=world(anchors.at(-1));
+ return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+}
+
 export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
  const spans={};
  for(const [id,hub] of Object.entries(sharedCorridorHubs)){
   if(!bounds.contains(hub.point)||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
+  const span=id==='004430'||id==='002313'?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+   id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }
  return spans;
