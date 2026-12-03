@@ -45,10 +45,12 @@ test('transfer angles use the same global 35-degree boundary',()=>{
 
 test('parallel capsules have semicircular ends and retain both margins',()=>{
  const center={x:200,y:300},axis={x:.6,y:.8},normal={x:-.8,y:.6},border=2.2;
- for(const [span,lines,expected] of [[6,2,17.2],[20,3,26.25],[30,4,40.25]]){
+ for(const [span,lines,expectedWidth,expectedLength] of [
+  [6,2,6.5,11.55],[20,3,6.5,26.25],[30,4,6.5,36.75],[35,5,15,46]
+ ]){
   const {polygon,width,length}=capsuleStationBlock(center,axis,span,5,border,lines);
-  assert.equal(width,15);
-  assert.ok(Math.abs(length-expected)<1e-8);
+  assert.equal(width,expectedWidth);
+  assert.ok(Math.abs(length-expectedLength)<1e-8);
   const measure=direction=>polygon.map(p=>(p.x-center.x)*direction.x+(p.y-center.y)*direction.y);
   const along=measure(axis),across=measure(normal);
   assert.ok(Math.abs(Math.max(...along)-Math.min(...along)+border-length)<1e-8);

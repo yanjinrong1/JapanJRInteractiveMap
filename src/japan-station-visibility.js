@@ -150,10 +150,9 @@ export function primaryStationTrack(tracks, lines) {
 export const crossingStationDiameter = (lineWidth, lineCount) => lineWidth*(Math.max(2,lineCount)-.5);
 
 export function capsuleStationBlock(center, axis, span, lineWidth, border, lineCount) {
- const width=3*lineWidth;
- // A two-lane bundle can be narrower than the specified thickness. Keep a
- // minimal straight section so the ends remain semicircles in that case.
- const length=Math.max(width+border, (span+lineWidth)*(lineCount>=4?1.15:1.05));
+ const largeStation=lineCount>=5;
+ const width=(largeStation?3:1.3)*lineWidth;
+ const length=Math.max(width+border, (span+lineWidth)*(largeStation?1.15:1.05));
  const angle=Math.atan2(axis.y,axis.x),ux=Math.cos(angle),uy=Math.sin(angle);
  const radius=(width-border)/2, straight=(length-width)/2,polygon=[];
  for(const [end,start] of [[1,-Math.PI/2],[-1,Math.PI/2]]){
