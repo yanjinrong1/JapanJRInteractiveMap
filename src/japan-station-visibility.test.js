@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hideCoveredStations, mergeTransferStations, primaryStationTrack, capsuleStationBlock, crossingStationDiameter, transferDisplaySettings} from './japan-station-visibility.js';
+import {hideCoveredStations, mergeTransferStations, parallelStationTracks, primaryStationTrack, capsuleStationBlock, capsuleStationBorder, crossingStationDiameter, transferDisplaySettings} from './japan-station-visibility.js';
 
 test('hide stations entirely covered by a larger station, preserving selected stops',()=>{
  const hub={center:{x:0,y:0},polygon:[{x:-10,y:-4},{x:10,y:-4},{x:10,y:4},{x:-10,y:4}],priority:5};
@@ -58,6 +58,37 @@ test('parallel capsules have semicircular ends and retain both margins',()=>{
   const centerShift=(length-width)/2;
   for(let i=0;i<13;i++)assert.ok(Math.abs(Math.hypot(along[i]-centerShift,across[i])-(width-border)/2)<1e-8);
  }
+});
+
+test('small capsules use the ordinary border below zoom 15 in either line style',()=>{
+ for(const border of [.55,1.1]){
+  assert.equal(capsuleStationBorder(14.99,2,border),border);
+  assert.equal(capsuleStationBorder(14.99,4,border),border);
+  assert.equal(capsuleStationBorder(14.99,5,border),border*2);
+  assert.equal(capsuleStationBorder(15,4,border),border*2);
+ }
+});
+
+test('a crossing capsule gets its direction from separate parallel lanes',()=>{
+ const lines=[
+  {operator:'東日本旅客鉄道',role:'trunk'},
+  {operator:'私鉄',role:'trunk'},{operator:'私鉄',role:'branch'},
+  {operator:'東日本旅客鉄道',role:'branch'},{operator:'東日本旅客鉄道',role:'branch'}
+ ];
+ const tracks=[
+  {line:0,x:0,y:0,dx:0,dy:1},
+  {line:1,x:0,y:-5,dx:1,dy:0},{line:2,x:0,y:0,dx:1,dy:0},
+  {line:3,x:-5,y:0,dx:0,dy:1},{line:4,x:5,y:0,dx:0,dy:1}
+ ];
+ const onlyHorizontal=parallelStationTracks(tracks.slice(0,3),lines,5);
+ assert.equal(onlyHorizontal.primary,tracks[1]);
+ assert.deepEqual(onlyHorizontal.tracks,tracks.slice(1,3));
+ const horizontalThird={line:5,x:0,y:5,dx:1,dy:0};
+ const twoBundles=parallelStationTracks([...tracks,horizontalThird],lines,5);
+ assert.equal(twoBundles.primary,tracks[0]);
+ assert.deepEqual(twoBundles.tracks,[tracks[0],...tracks.slice(3)]);
+ const overlapping={...tracks[1],x:12,line:6};
+ assert.equal(parallelStationTracks([tracks[0],tracks[1],overlapping],lines,5),undefined);
 });
 
 test('capsule orientation prefers JR trunk, private trunk, JR branch, then private branch',()=>{

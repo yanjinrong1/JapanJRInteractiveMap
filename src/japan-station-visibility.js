@@ -147,6 +147,17 @@ export function primaryStationTrack(tracks, lines) {
   (a.distance??0)-(b.distance??0) || a.line-b.line)[0];
 }
 
+export function parallelStationTracks(tracks, lines, lineWidth) {
+ const offset=(a,b)=>Math.abs(cross(minus(b,a),{x:a.dx,y:a.dy}))/Math.hypot(a.dx,a.dy);
+ const aligned=(a,b)=>trackAngle(a,b)<=transferAngle+1e-9;
+ const primary=primaryStationTrack(tracks.filter(a=>tracks.some(b=>a.line!==b.line&&aligned(a,b)&&
+  Math.min(offset(a,b),offset(b,a))>=lineWidth*.45)),lines);
+ return primary&&{primary,tracks:tracks.filter(track=>aligned(primary,track))};
+}
+
+export const capsuleStationBorder = (zoom,lineCount,ordinaryBorder) =>
+ ordinaryBorder*(zoom<15&&lineCount<5?1:2);
+
 export const crossingStationDiameter = (lineWidth, lineCount) => lineWidth*(Math.max(2,lineCount)-.5);
 
 export function capsuleStationBlock(center, axis, span, lineWidth, border, lineCount) {

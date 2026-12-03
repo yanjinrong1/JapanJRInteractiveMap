@@ -10,7 +10,7 @@ import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanServi
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
 import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
-import {capsuleStationBlock, crossingOf, crossingStationDiameter, hideCoveredStations, isJrOperator, mergeTransferStations, primaryStationTrack, transferDetailZoom, transferDisplaySettings} from './japan-station-visibility.js';
+import {capsuleStationBlock, capsuleStationBorder, crossingOf, crossingStationDiameter, hideCoveredStations, isJrOperator, mergeTransferStations, parallelStationTracks, primaryStationTrack, transferDetailZoom, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -323,15 +323,15 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   ...symbol,center,diameter,radius:diameter/2,separate,
   style:{...symbol.style,weight:ordinarySize.border*(transfer?2:1)}
  });
- const capsule=(symbol,members,tracks)=>{
-  const primary=primaryStationTrack(tracks,network.lines);
-  const fallback=members.find(member=>member.span?.a)?.span;
+ const capsule=(symbol,members,tracks,bundle)=>{
+  const primary=bundle?.primary??primaryStationTrack(tracks,network.lines);
+  const fallback=bundle?undefined:members.find(member=>member.span?.a)?.span;
   const axis=fallback?.platformNormal??(primary?{x:-primary.dy,y:primary.dx}:fallback?
    {x:fallback.b.x-fallback.a.x,y:fallback.b.y-fallback.a.y}:{x:1,y:0});
   const norm=Math.hypot(axis.x,axis.y);
   if(!norm)return circle(symbol);
   const unit={x:axis.x/norm,y:axis.y/norm};
-  const extents=members.flatMap(member=>member.span?.a?[member.span.a,member.span.b]:[member.center]);
+  const extents=bundle?[]:members.flatMap(member=>member.span?.a?[member.span.a,member.span.b]:[member.center]);
   // Include observed rail offsets for stations without a surveyed span.
   if(!fallback)extents.push(...tracks);
   const offsets=extents.map(p=>(p.x-symbol.center.x)*unit.x+(p.y-symbol.center.y)*unit.y);
@@ -343,8 +343,8 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const laneOffsets=tracks.map(p=>(p.x-center.x)*unit.x+(p.y-center.y)*unit.y).sort((a,b)=>a-b);
   const count=laneOffsets.filter((v,i)=>i===0||v-laneOffsets[i-1]>=lineWidth*.45).length;
   const servedCount=new Set(members.flatMap(member=>[...member.serving])).size;
-  const lineCount=Math.max(2,count,Math.min(servedCount,Math.round(span/(lineWidth*1.2))+1));
-  const style={...symbol.style,weight:2*ordinarySize.border};
+  const lineCount=bundle?count:Math.max(2,count,Math.min(servedCount,Math.round(span/(lineWidth*1.2))+1));
+  const style={...symbol.style,weight:capsuleStationBorder(zoom,lineCount,ordinarySize.border)};
   const {polygon,width}=capsuleStationBlock(center,unit,span,lineWidth,style.weight,lineCount);
   return {...symbol,center,polygon,diameter:width,style};
  };
@@ -354,12 +354,22 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const lead=members.toSorted((a,b)=>Number(b.protected)-Number(a.protected)||Number(b.major)-Number(a.major)||b.priority-a.priority)[0];
   const symbol=component.members?{...lead,members}:lead;
   const crossing=component.center&&component.kind==='crossing'?component.center:members.find(member=>member.crossing)?.crossing.center;
+  const tracks=component.tracks??((lead.span?.a||lead.lineCount>1)?lead.directions():[]);
   if(crossing){
+   const bundle=parallelStationTracks(tracks,network.lines,lineWidth);
+   if(bundle){
+    const lines=new Set(bundle.tracks.map(track=>track.line));
+    const aligned=members.filter(member=>[...member.serving].some(line=>lines.has(line)));
+    const platform=aligned.find(member=>member.selected)??aligned.find(member=>[...member.serving].includes(bundle.primary.line));
+    const capsuleLead=splitCrossings?platform:lead;
+    const shape=capsule({...capsuleLead,center:bundle.primary,members:splitCrossings?aligned:members},aligned,bundle.tracks,bundle);
+    return splitCrossings?[shape,...members.filter(member=>!aligned.includes(member))
+     .map(member=>circle(member,member.actual,ordinarySize.diameter,false,true))]:shape;
+   }
    if(splitCrossings)return members.map(member=>circle(member,member.actual,ordinarySize.diameter,false,true));
    const lineCount=new Set(members.flatMap(member=>[...member.serving])).size;
    return circle(symbol,crossing,crossingStationDiameter(lineWidth,lineCount),true);
   }
-  const tracks=component.tracks??((lead.span?.a||lead.lineCount>1)?lead.directions():[]);
   return (members.length>1||lead.span?.a||tracks.length>1)?capsule(symbol,members,tracks):circle(symbol);
  });
  // Let the crossing rule see both platforms even when the overview later
