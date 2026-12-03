@@ -1,5 +1,6 @@
+import {reviewedStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
-import {alignSharedCorridors,sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
+import {alignSharedCorridors,allSharedCorridorHubs as sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
 import {regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
 import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
@@ -274,7 +275,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  for (const {id,groups,priority} of ranked) {
   if (overviewIds && !overviewIds.has(id)) continue;
   const station=network.stations[id];
-  if(showingDiagram()&&(station.id==='003239'||station.id===makuhariKeiseiId)){
+  if(showingDiagram()&&(station.id==='003239'||station.id===makuhariKeiseiId||reviewedStationAliases.has(station.id))){
    for(const group of groups)skipped.add(group);
    continue;
   }
@@ -722,6 +723,10 @@ function chooseStation(id,focus=false){
  if(showingDiagram()&&network.stations[id].id===makuhariKeiseiId){
   id=network.stations.findIndex(station=>station.id===makuhariJrId);
  }
+ if(showingDiagram()&&reviewedStationAliases.has(network.stations[id].id)){
+  const target=reviewedStationAliases.get(network.stations[id].id);
+  id=network.stations.findIndex(station=>station.id===target);
+ }
  if(id!==selectedStation){
   closeTimetable();
   selectedStation=id;
@@ -859,6 +864,9 @@ async function loadNetwork(){
     groups=groups.filter(group=>group.lines.size);
    }
    if(japanDiagram) unifySangiPlatforms(station,groups);
+   if(japanDiagram&&reviewedAddedLines.has(station.id)){
+    station.lines=[...new Set([...station.lines,...reviewedAddedLines.get(station.id)])];
+   }
    const sharedHub=sharedPlatforms[station.id];
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
    if(japanDiagram&&station.id===makuhariJrId)station.lines=[...new Set([...station.lines,...sharedHub.lines])];
@@ -925,7 +933,7 @@ async function loadNetwork(){
   const zoom=Number(params.get('zoom'));
   const reviewZoom=Number.isFinite(zoom)&&zoom>=map.getMinZoom()&&zoom<=map.getMaxZoom();
   if(station){
-   const point=sharedPlatforms[station.id]?.point??[station.lat,station.lng];
+   const point=sharedPlatforms[reviewedStationAliases.get(station.id)??station.id]?.point??[station.lat,station.lng];
    map.setView(point,reviewZoom?zoom:17);
   }else if(region){
    map.setView(region[2],reviewZoom?zoom:region[3]);

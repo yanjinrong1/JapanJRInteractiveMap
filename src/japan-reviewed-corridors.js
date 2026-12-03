@@ -1,0 +1,139 @@
+// Geographic guides for the reviewed station approaches. The two coordinates
+// remain shared only through each platform or genuinely parallel corridor.
+const smooth = value => {
+ const t = Math.max(0, Math.min(1, value));
+ return t * t * (3 - 2 * t);
+};
+
+function interpolate(points, value, axis) {
+ const i = points.findIndex(point => point[axis] >= value);
+ if (i < 1) return points[i === 0 ? 0 : points.length - 1].slice();
+ const a = points[i - 1], b = points[i];
+ const t = (value - a[axis]) / (b[axis] - a[axis]);
+ return a.map((coordinate, j) => coordinate + t * (b[j] - coordinate));
+}
+
+function blendGuide(points, guide, axis, range, lane, terminal) {
+ const [from, fullFrom, fullTo, to] = range;
+ const direction = Math.sign(points.at(-1)[axis] - points[0][axis]);
+ const other = 1 - axis;
+ const inside = point => point[axis] >= from && point[axis] <= to &&
+  Math.abs(point[other] - interpolate(guide, point[axis], axis)[other]) < .012;
+ let first = points.findIndex(inside);
+ if (first < 0) return points;
+ let last = first;
+ while (points[last + 1] && inside(points[last + 1])) last++;
+ // For routes that wind farther down the line, the route endpoints alone
+ // do not determine the direction of this local approach.
+ const localDirection = Math.sign(points[last][axis] - points[first][axis]) || direction;
+ const ascending = localDirection > 0;
+ if (terminal === (ascending ? 'low' : 'high')) first = 0;
+ else if (first > 0) first--;
+ if (terminal === (ascending ? 'high' : 'low')) last = points.length - 1;
+ else if (last < points.length - 1) last++;
+ const original = points.slice(first, last + 1).sort((a, b) => a[axis] - b[axis]);
+ const low = terminal === 'low' ? fullFrom : original[0][axis];
+ const high = terminal === 'high' ? fullTo : original.at(-1)[axis];
+ const count = Math.ceil((high - low) / .00009);
+ const samples = Array.from({length: count + 1}, (_, i) => {
+  const value = low + (high - low) * i / count;
+  const source = interpolate(original, value, axis);
+  const target = interpolate(guide, value, axis);
+  const amount = smooth((value - from) / (fullFrom - from)) *
+   smooth((to - value) / (to - fullTo));
+  source[axis] = value;
+  source[other] += (target[other] - source[other]) * amount;
+  source[2] += (lane * localDirection - source[2]) * amount;
+  return source;
+ });
+ return [...points.slice(0, first), ...(ascending ? samples : samples.reverse()), ...points.slice(last + 1)];
+}
+
+const hankyu = [
+ [34.70554,135.49807], [34.70725,135.49777], [34.70825,135.49718],
+ [34.70885,135.49585], [34.70935,135.49382], [34.70990,135.49253],
+ [34.71061,135.49053], [34.71174,135.48913], [34.71497,135.48607],
+ [34.71720,135.48418], [34.71955,135.48245], [34.72074,135.48208],
+ [34.72165,135.48184], [34.72245,135.48166],
+];
+const obaku = [
+ [34.90465,135.80624], [34.9083,135.80508], [34.9126,135.80351], [34.91400,135.80302],
+ [34.91507,135.80252], [34.91625,135.80135],
+];
+const ookayama = [
+ [35.60589,139.6806], [35.60625,139.6819], [35.60705,139.68477],
+ [35.60758,139.68715], [35.60778,139.68878],
+];
+const fuchu = [
+ [35.66589,139.47725], [35.66662,139.47700], [35.66742,139.47660],
+ [35.6682,139.47606], [35.66915,139.47587],
+];
+const jingu = [
+ [35.12255,136.91349], [35.12399,136.91291], [35.12550,136.91234],
+ [35.12668,136.91189],
+];
+const yokkaichi = [
+ [34.9647,136.61824], [34.966395,136.61835],
+ [34.9677,136.61854], [34.9690,136.61884],
+];
+const wakayama = [
+ [34.23660,135.16691], [34.23750,135.16803],
+ [34.23861,135.16954], [34.24017,135.17197],
+];
+
+const guides = new Map([
+ [157,[hankyu,0,[34.7053,34.70554,34.7211,34.7236],-1,'low']],
+ [159,[hankyu,0,[34.7053,34.70554,34.7211,34.7236],0,'low']],
+ [153,[hankyu,0,[34.7053,34.70554,34.7211,34.7242],1,'low']],
+ [53,[obaku,0,[34.90385,34.90530,34.91455,34.9169],-.55]],
+ [267,[obaku,0,[34.90385,34.90530,34.91455,34.9169],.55]],
+ [362,[ookayama,1,[139.67965,139.6821,139.68715,139.6895],-.66]],
+ [367,[ookayama,1,[139.67965,139.6821,139.68715,139.6895],.66]],
+ [438,[fuchu,0,[35.66455,35.66571,35.6671,35.66822],-.73]],
+ [446,[fuchu,0,[35.66555,35.66589,35.6671,35.66935],.83,'low']],
+ [551,[jingu,0,[35.1216,35.12346,35.12550,35.1259],-.77,'high']],
+ [561,[jingu,0,[35.1216,35.12346,35.12565,35.12685],.65]],
+ [92,[yokkaichi,0,[34.9660,34.966395,34.96765,34.9697],-.75,'low']],
+ [95,[yokkaichi,0,[34.96365,34.9657,34.966395,34.9668],-.75,'high']],
+ [100,[yokkaichi,0,[34.9640,34.9657,34.96765,34.9697],.60]],
+ [243,[wakayama,0,[34.2362,34.23660,34.23845,34.2407],.55,'low']],
+ [474,[wakayama,0,[34.2354,34.23660,34.23845,34.2411],-.55,'low']],
+]);
+
+const platform = (point, axis, primary, lines) => ({point,axis,primary,lines});
+
+export const reviewedCorridorHubs = {
+ '007048':platform(hankyu[0],[.16,-.99],157,[157,159,153]),
+ '007026':platform(hankyu[5],[-.91,-.41],157,[157,159]),
+ '006967':platform(hankyu[11],[-.24,-.97],157,[157,159,153]),
+ '006276':platform(obaku[2],[-.34,-.94],267,[53,267]),
+ '004200':platform(ookayama[2],[.96,-.27],362,[362,367]),
+ '003876':platform(fuchu[0],[-.32,-.95],438,[446,438]),
+ '005605':platform(jingu[2],[-.30,-.95],561,[551,561]),
+ '006143':{...platform(yokkaichi[1],[.10,-.995],100,[92,100,95]),joined:[92,95]},
+ '008358':{...platform(wakayama[0],[.71,-.70],474,[474,243,475]),joined:[474,475]},
+};
+
+export const reviewedStationAliases = new Map([['006144','006143']]);
+export const reviewedAddedLines = new Map([
+ ['007048',[153]], ['006143',[95]],
+]);
+
+export function reviewedCorridorRoutes(routes) {
+ return routes.map(route => {
+  const [line, begin, end, points] = route;
+  if ((line === 438 && begin !== 50424) || (line === 446 && end !== 51676)) return route;
+  const spec = guides.get(line);
+  if (line === 475) {
+   // Match the through-running Nankai main line at its platform endpoint.
+   const extension = [[...wakayama[0],.55],[34.23629,135.16652,.55],
+    [34.23602,135.16608,.38],[34.23570,135.16557,.15]];
+   const cut = points.findIndex(point => point[0] < 34.23555);
+   return [line,begin,end,[...extension,...points.slice(cut)]];
+  }
+  if (!spec) return route;
+  if (line === 153) return [line,begin,null,blendGuide([...points,...hankyu.slice(0,-1).reverse()
+   .filter(point => point[0] < points.at(-1)[0]).map(point => [...point,-1])],...spec)];
+  return [line,begin,end,blendGuide(points,...spec)];
+ });
+}

@@ -1,3 +1,4 @@
+import {reviewedCorridorHubs,reviewedCorridorRoutes} from './japan-reviewed-corridors.js';
 import {regionalSurveyRoutes} from './japan-regional-survey.js';
 import {mappedStationTracks,surveyedInterchangePaths} from './japan-shared-corridor-shapes.js';
 import {alignRegionalPlatform,regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
@@ -23,6 +24,8 @@ export const sharedCorridorHubs={
  '008552':{point:[34.032445,133.857665],primary:186,lines:[186,187],axis:[.997,.076],core:170,reach:495,terminates:187,branchSide:1},
  '009471':{point:[33.23924,132.569715],primary:192,lines:[193,192],axis:[.028,1],core:185,reach:505,terminates:193,branchSide:-1},
 };
+
+export const allSharedCorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs};
 
 // Separate the line strokes through the physical platform corridor only.
 const mappedLaneWindows={
@@ -115,7 +118,7 @@ function shapeFromSurvey(points,survey,window){
 }
 
 export function sharedCorridorRoutes(routes){
- return regionalSurveyRoutes(routes).map(route=>{
+ return reviewedCorridorRoutes(regionalSurveyRoutes(routes)).map(route=>{
   const [line,begin,end,points]=route;
   const interchange=surveyedRoutes[line+':'+begin];
   if(interchange){
@@ -329,12 +332,60 @@ function spanFromMappedTracks(byLine,hub,frame,gap,unproject){
  return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
 }
 
+function joinReviewedTerminals(byLine,lines,{flatten,world,metre},gap,unproject){
+ const terminals=lines.map(line=>byLine.get(line).flatMap(path=>[
+  {path,index:0,step:1,point:flatten(path[0])},
+  {path,index:path.length-1,step:-1,point:flatten(path.at(-1))},
+ ]).sort((a,b)=>Math.hypot(a.point.s,a.point.v)-Math.hypot(b.point.s,b.point.v))[0]);
+ if(terminals.some(end=>!end||Math.abs(end.point.s)>Math.max(60,gap/metre)))return;
+ const v=(terminals[0].point.v+terminals[1].point.v)/2;
+ const taper=Math.max(85,2*gap/metre);
+ for(const {path,index,step,point} of terminals){
+  for(let i=index;path[i];i+=step){
+   const sample=flatten(path[i]);
+   const distance=Math.hypot(sample.s-point.s,sample.v-point.v);
+   if(distance>=taper)break;
+   const amount=1-smooth(distance/taper);
+   path[i]=unproject(world({s:sample.s-point.s*amount,v:sample.v+(v-point.v)*amount}));
+  }
+ }
+}
+
+function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
+ const {flatten,world,metre}=frame;
+ if(hub.joined)joinReviewedTerminals(byLine,hub.joined,frame,gap,unproject);
+ const anchors=hub.lines.map(line=>{
+  let best;
+  const consider=(s,v)=>{
+   if(Math.abs(s)>Math.max(45,1.5*gap/metre))return;
+   if(!best||Math.hypot(s,v)<Math.hypot(best.s,best.v))best={s,v};
+  };
+  for(const path of byLine.get(line)){
+   let a=flatten(path[0]);
+   consider(a.s,a.v);
+   for(let i=1;i<path.length;i++){
+    const b=flatten(path[i]);
+    const t=-a.s/(b.s-a.s);
+    if(t>=0&&t<=1)consider(0,a.v+(b.v-a.v)*t);
+    if(i===path.length-1)consider(b.s,b.v);
+    a=b;
+   }
+  }
+  return best;
+ });
+ if(anchors.some(anchor=>!anchor))return null;
+ anchors.sort((a,b)=>a.v-b.v);
+ const a=world({s:0,v:anchors[0].v}),b=world({s:0,v:anchors.at(-1).v});
+ return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+}
+
 export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
  const spans={};
- for(const [id,hub] of Object.entries(sharedCorridorHubs)){
-  if(!bounds.contains(hub.point)||!hub.lines.every(line=>byLine.has(line)))continue;
+ for(const [id,hub] of Object.entries(allSharedCorridorHubs)){
+  const visible=hub.joined?regionalPlatformIntersects(hub,bounds):bounds.contains(hub.point);
+  if(!visible||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+  const span=reviewedCorridorHubs[id]?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }

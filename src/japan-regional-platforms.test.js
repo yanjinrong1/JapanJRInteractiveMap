@@ -6,7 +6,8 @@ import {mapStroke} from './japan-map-scale.js';
 import {regionalPlatformHubs} from './japan-regional-platforms.js';
 import {regionalPlatformData} from './japan-regional-platforms-data.js';
 import {regionalSurveyRoutes,unifySangiPlatforms} from './japan-regional-survey.js';
-import {alignSharedCorridors} from './japan-shared-corridors.js';
+import {alignSharedCorridors,sharedCorridorRoutes} from './japan-shared-corridors.js';
+import {reviewedCorridorHubs} from './japan-reviewed-corridors.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name+'.json',import.meta.url)));
 const diagram=indexJapanDiagram(regionalSurveyRoutes(read('diagram').routes));
@@ -46,4 +47,54 @@ test('The surveyed interchanges cover both strokes without moving the outer alig
    }
   }
  }
+});
+
+test('Reviewed Batch 05 approaches keep their crossing counts across zoom levels',()=>{
+ const revised=indexJapanDiagram(sharedCorridorRoutes(read('diagram').routes));
+ const crossing=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+ for(const [id,hub] of Object.entries(reviewedCorridorHubs)){
+  const [lat,lng]=hub.point;
+  const lines=id==='007026'?[...hub.lines,153]:hub.lines;
+  const bounds={getSouth:()=>lat-.016,getNorth:()=>lat+.016,getWest:()=>lng-.019,
+   getEast:()=>lng+.019,contains:point=>point===hub.point};
+  const source=selectJapanDiagram(revised.filter(route=>lines.includes(route.line)),bounds);
+  for(const base of [2.5,5])for(const zoom of [11,12.6,14,15,16,16.8,17,18]){
+   const label=`${id}, zoom ${zoom}, width ${base}`;
+   const scale=256*2**zoom/360,y0=mercator(lat);
+   const project=([y,x])=>({x:(x-lng)*scale,y:(y0-mercator(y))*scale});
+   const unproject=({x,y})=>[Math.atan(Math.sinh((y0-y/scale)*radians))/radians,lng+x/scale];
+   const {gap,weight}=mapStroke(base,zoom);
+   const paths=layoutJapanDiagram(source,gap,project,unproject);
+   const span=alignSharedCorridors(paths,gap,project,unproject,bounds)[id];
+   assert.ok(span?.distance>=.93*weight,label);
+   const reach=480*scale/(111320*Math.cos(lat*radians));
+   if(hub.joined){
+    const endpoints=hub.joined.map(line=>paths.get(line)
+     .flatMap(path=>[path[0],path.at(-1)].map(project))
+     .filter(p=>Math.hypot(p.x,p.y)<reach/2));
+    assert.ok(endpoints[0].some(a=>endpoints[1].some(b=>Math.hypot(a.x-b.x,a.y-b.y)<.001)),label);
+   }
+   const segments=lines.map(line=>paths.get(line).flatMap(path=>{
+    const points=path.map(project);
+    return points.slice(1).map((point,i)=>[points[i],point])
+     .filter(pair=>pair.some(p=>Math.max(Math.abs(p.x),Math.abs(p.y))<reach));
+   }));
+   let crossings=0;
+   for(let i=0;i<segments.length;i++)for(let j=i+1;j<segments.length;j++){
+    for(const [a,b] of segments[i])for(const [c,d] of segments[j]){
+     if(crossing(a,b,c)*crossing(a,b,d)<0&&crossing(c,d,a)*crossing(c,d,b)<0)crossings++;
+    }
+   }
+   // The Oimachi and Meguro lines exchange sides at the east throat.
+   assert.equal(crossings,id==='004200'?1:0,label);
+   if(id==='007048'||id==='007026'||id==='006967'){
+    const localLane=key=>paths.get(key).flatMap(path=>path.map(project))
+     .reduce((a,b)=>Math.hypot(a.x,a.y)<Math.hypot(b.x,b.y)?a:b);
+    const lateral=({x,y})=>x* -hub.axis[1]+y*hub.axis[0];
+    assert.ok(lateral(localLane(157))<lateral(localLane(159)),label);
+    assert.ok(lateral(localLane(159))<lateral(localLane(153)),label);
+   }
+  }
+ }
+ assert.equal(regionalPlatformHubs['002925'],undefined);
 });
