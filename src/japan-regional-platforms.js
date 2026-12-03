@@ -1,8 +1,8 @@
 import {regionalPlatformData} from './japan-regional-platforms-data.js';
 
 export const regionalPlatformHubs=Object.fromEntries(regionalPlatformData.map(
- ([id,point,axis,primary,joining,approach,side,reach])=>
-  [id,{point,axis,primary,lines:[primary,joining],joining,approach,side,reach}],
+ ([id,point,axis,primary,joining,approach,side,reach,maxWidening=.52])=>
+  [id,{point,axis,primary,lines:[primary,joining],joining,approach,side,reach,maxWidening}],
 ));
 
 export function regionalPlatformIntersects({point:[lat,lng]},bounds){
@@ -76,7 +76,7 @@ export function alignRegionalPlatform(byLine,hub,gap,frame,unproject){
  // At overview zoom the same stroke occupies more ground. Distribute that
  // extra displacement over a longer transition rather than bending at a vertex.
  const taper=reach+Math.min(85,.65*Math.max(0,pitch-55));
- const widening=Math.min(.52*pitch,taper*.38,Math.max(0,pitch-existing));
+ const widening=Math.min(hub.maxWidening*pitch,taper*.38,Math.max(0,pitch-existing));
  const branchOffset=.7*widening*side, throughOffset=-.3*widening*side;
  const {path,index,t}=through;
  const anchor=t<=1e-6?index-1:index;

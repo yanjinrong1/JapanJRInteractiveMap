@@ -1,3 +1,4 @@
+import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,tomidaFreightLink} from './japan-regional-survey.js';
 import {alignSharedCorridors,sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
 import {regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
@@ -515,6 +516,13 @@ function drawMap(){
    const overviewWidth=Math.max(1,weight*.55);
    const lineWidth=overviewWidth+(weight-overviewWidth)*fadeStep(zoom,10);
    labelPaths=byLine;
+   if(zoom>=11&&bounds.intersects(L.latLngBounds(tomidaFreightLink))){
+    const freight=L.polyline(tomidaFreightLink,{renderer:routeRenderer,
+     color:diagramColor(network.lines[176]),weight:lineWidth*.65, dashArray:'5 4',
+     opacity:highlightedLines.size&&!highlightedLines.has(176)?.24:.94,
+     smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
+    freight.bindTooltip('三岐鉄道三岐線 · 貨物線（JR富田）');
+   }
    const overpasses=[];
    const paint=(id,paths)=>L.polyline(paths,{renderer:routeRenderer,color:diagramColor(network.lines[id]),weight:lineWidth,
     opacity:highlightedLines.size ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
@@ -841,6 +849,7 @@ async function loadNetwork(){
    catch(error){console.warn(error);}
   }
   if(!japanDiagram||!platforms)await loadN02Display();
+  if(japanDiagram) addHokurikuExtensionStation(network);
   $('#station-count').textContent=network.stations.length.toLocaleString();
   const sourceSelect=$('#snapshot-select');
   sourceSelect.innerHTML=`${japanDiagram?`<option value="diagram">${t('线路示意图','Service diagram')}</option>`:''}<option value="osm">OSM · 2026-10-24</option><option value="n02">N02 · 2022-12-31</option>`;
@@ -849,7 +858,8 @@ async function loadNetwork(){
   renderRailSource();
   const markerOptions={renderer:stationRenderer,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false};
   stationGroups=network.stations.map((station,id)=>{
-   let groups=platforms?.[id]??stationPlatformGroups(display,network,id);
+   let groups=platforms?.[id]??(station.lines.length?stationPlatformGroups(display,network,id):[]);
+   if(japanDiagram) groups=hokurikuExtensionPlatforms(station,groups,network.lines[588]);
    if(station.lines.includes(SOBU_MAIN)&&isWestSobuStation(station)){
     station.lines=station.lines.filter(line=>line!==SOBU_MAIN);
     for(const group of groups)group.lines.delete(SOBU_MAIN);

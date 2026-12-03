@@ -83,3 +83,10 @@
 - `npm test`：160/168 通过；8 个失败均来自 `src/japan-western.test.js`，是新宿地下线路 381 在 zoom 11–18 未接上共享站块的既有问题，与本批站点配置无关。
 
 修改条件与验收顺序见 [改图工作流](regional-platform-workflow.md)。此前记录：[Batch 01](batch_01.md)、[Batch 02](batch_02.md)、[Batch 03](batch_03.md)。轨道数据版权：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。
+
+## 返修
+
+- [弥富](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005655&zoom=16.8) 至桑名的关西线用 OSM 的 JR 轨道替换旧示意路径，局部平滑接回两端。
+- [近鉄富田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005982&zoom=16.8) 的旅客线经三岐朝明信号场接回大矢知。JR 富田是货运接点，快照缺失的进路用虚线示意。[三岐铁道营运资料](https://sangirail.co.jp/kouhou/benri/route/s-business/)
+- [敦賀](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004003&zoom=16.8) 接入金沢至敦賀的北陆新干线实轨和沿途各站。新干线和在来线按各自站台位置显示。[JR 西日本工程资料](https://www.westjr.co.jp/railroad/project/project1/)
+- [枇杷島](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005349&zoom=16.8) 用 OSM 的城北线和东海道本线进路重画站区，平滑展开同站的两条线位。

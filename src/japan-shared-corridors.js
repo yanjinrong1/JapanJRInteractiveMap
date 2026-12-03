@@ -1,3 +1,4 @@
+import {regionalSurveyRoutes} from './japan-regional-survey.js';
 import {mappedStationTracks,surveyedInterchangePaths} from './japan-shared-corridor-shapes.js';
 import {alignRegionalPlatform,regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 
@@ -114,7 +115,7 @@ function shapeFromSurvey(points,survey,window){
 }
 
 export function sharedCorridorRoutes(routes){
- return routes.map(route=>{
+ return regionalSurveyRoutes(routes).map(route=>{
   const [line,begin,end,points]=route;
   const interchange=surveyedRoutes[line+':'+begin];
   if(interchange){
