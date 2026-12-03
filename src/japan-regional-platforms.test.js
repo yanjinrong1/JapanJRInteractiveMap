@@ -54,7 +54,8 @@ test('Reviewed Batch 05 approaches keep their crossing counts across zoom levels
  const crossing=(a,b,p)=>(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
  for(const [id,hub] of Object.entries(reviewedCorridorHubs)){
   const [lat,lng]=hub.point;
-  const lines=id==='007026'?[...hub.lines,153]:hub.lines;
+  const passing={'007026':153,'005605':355}[id];
+  const lines=passing?[...hub.lines,passing]:hub.lines;
   const bounds={getSouth:()=>lat-.016,getNorth:()=>lat+.016,getWest:()=>lng-.019,
    getEast:()=>lng+.019,contains:point=>point===hub.point};
   const source=selectJapanDiagram(revised.filter(route=>lines.includes(route.line)),bounds);
@@ -85,8 +86,15 @@ test('Reviewed Batch 05 approaches keep their crossing counts across zoom levels
      if(crossing(a,b,c)*crossing(a,b,d)<0&&crossing(c,d,a)*crossing(c,d,b)<0)crossings++;
     }
    }
-   // The Oimachi and Meguro lines exchange sides at the east throat.
-   assert.equal(crossings,id==='004200'?1:0,label);
+   // Oimachi/Meguro exchange sides east of the station. South of
+   // Jingumae the Tokoname line crosses Tokaido on its real approach.
+   assert.equal(crossings,['004200','005605'].includes(id)?1:0,label);
+   if(id==='005605'){
+    const origin=project(hub.point);
+    const west=paths.get(355).flatMap(path=>path.map(project))
+     .sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
+    assert.ok(west.x<Math.min(span.a.x,span.b.x)-weight/2,label);
+   }
    if(id==='007048'||id==='007026'||id==='006967'){
     const localLane=key=>paths.get(key).flatMap(path=>path.map(project))
      .reduce((a,b)=>Math.hypot(a.x,a.y)<Math.hypot(b.x,b.y)?a:b);

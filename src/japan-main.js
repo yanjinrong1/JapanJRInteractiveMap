@@ -1,3 +1,4 @@
+import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
 import {reviewedStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
 import {alignSharedCorridors,allSharedCorridorHubs as sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
@@ -831,15 +832,19 @@ async function loadNetwork(){
  $('#panel').innerHTML='<p class="jp-empty" role="status">正在加载日本全国铁路与车站…</p>';
  try{
   const optionalData=name=>fetchRailData(name).catch(error=>{console.warn(error);return null;});
-  const [networkData,payload,platformIndex]=await Promise.all([
-   fetchRailData('network.json'),optionalData('diagram.json?v=2'),optionalData('platforms.json')
+  const [networkData,payload,platformIndex,approachEdits]=await Promise.all([
+   fetchRailData('network.json'),optionalData('diagram.json?v=2'),optionalData('platforms.json'),
+   optionalData('batch05-approaches.json')
   ]);
   network=networkData;
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
   network.lines[SOBU_MAIN]={...network.lines[SOBU_MAIN],name:'総武本線'};
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
-  japanDiagram=payload?.version===2?indexJapanDiagram(sharedCorridorRoutes(sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes)))))):null;
+  if(payload?.version===2){
+   const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
+   japanDiagram=indexJapanDiagram(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits));
+  }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
   if(platformIndex){

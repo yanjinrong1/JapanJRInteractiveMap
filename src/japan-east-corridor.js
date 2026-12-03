@@ -77,7 +77,11 @@ function redrawTorideNorth(path,curves,lane){
   const t=i/32,u=1-t;
   const at=axis=>u*u*u*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t*t*t*d[axis];
   const lat=at(0);
-  const slot=lane*(1-smooth(35.8987,35.901,lat));
+  // Ease out with zero curvature at both ends, so dense sampling at
+  // platform zoom does not show a change of bend where the lanes peel apart.
+  const merge=Math.max(0,Math.min(1,(lat-35.8987)/.0023));
+  const taper=merge**3*(10-15*merge+6*merge**2);
+  const slot=lane*(1-taper);
   return [lat,at(1),slot];
  }));
  return [...path.slice(0,join),[...exit,0],...redraw.reverse()];

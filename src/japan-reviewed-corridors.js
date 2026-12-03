@@ -43,7 +43,8 @@ function blendGuide(points, guide, axis, range, lane, terminal) {
    smooth((to - value) / (to - fullTo));
   source[axis] = value;
   source[other] += (target[other] - source[other]) * amount;
-  source[2] += (lane * localDirection - source[2]) * amount;
+  const slot = typeof lane === 'function' ? lane(value) : lane;
+  source[2] += (slot * localDirection - source[2]) * amount;
   return source;
  });
  return [...points.slice(0, first), ...(ascending ? samples : samples.reverse()), ...points.slice(last + 1)];
@@ -70,7 +71,9 @@ const fuchu = [
 ];
 const jingu = [
  [35.12255,136.91349], [35.12399,136.91291], [35.12550,136.91234],
- [35.12668,136.91189],
+ [35.12668,136.91189], [35.12830,136.91128], [35.13000,136.91063],
+ [35.13200,136.90990], [35.13400,136.90909], [35.13600,136.90830],
+ [35.13800,136.90715], [35.14000,136.90536], [35.14100,136.90416], [35.14200,136.90270],
 ];
 const yokkaichi = [
  [34.9647,136.61824], [34.966395,136.61835],
@@ -91,8 +94,9 @@ const guides = new Map([
  [367,[ookayama,1,[139.67965,139.6821,139.68715,139.6895],.66]],
  [438,[fuchu,0,[35.66455,35.66571,35.6671,35.66822],-.73]],
  [446,[fuchu,0,[35.66555,35.66589,35.6671,35.66935],.83,'low']],
+ [355,[jingu,0,[35.1201,35.12346,35.13925,35.14185],lat=>-2+1.45*smooth((lat-35.1255)/.0026)]],
  [551,[jingu,0,[35.1216,35.12346,35.12550,35.1259],-.77,'high']],
- [561,[jingu,0,[35.1216,35.12346,35.12565,35.12685],.65]],
+ [561,[jingu,0,[35.1216,35.12346,35.13925,35.14185],.65]],
  [92,[yokkaichi,0,[34.9660,34.966395,34.96765,34.9697],-.75,'low']],
  [95,[yokkaichi,0,[34.96365,34.9657,34.966395,34.9668],-.75,'high']],
  [100,[yokkaichi,0,[34.9640,34.9657,34.96765,34.9697],.60]],
@@ -122,7 +126,7 @@ export const reviewedAddedLines = new Map([
 export function reviewedCorridorRoutes(routes) {
  return routes.map(route => {
   const [line, begin, end, points] = route;
-  if ((line === 438 && begin !== 50424) || (line === 446 && end !== 51676)) return route;
+  if ((line === 355 && begin !== 36480) || (line === 438 && begin !== 50424) || (line === 446 && end !== 51676)) return route;
   const spec = guides.get(line);
   if (line === 475) {
    // Match the through-running Nankai main line at its platform endpoint.
