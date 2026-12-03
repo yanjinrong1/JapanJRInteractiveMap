@@ -1,8 +1,8 @@
 import {regionalPlatformData} from './japan-regional-platforms-data.js';
 
 export const regionalPlatformHubs=Object.fromEntries(regionalPlatformData.map(
- ([id,point,axis,primary,joining,approach,side,reach,maxWidening=.52])=>
-  [id,{point,axis,primary,lines:[primary,joining],joining,approach,side,reach,maxWidening}],
+ ([id,point,axis,primary,joining,approach,side,reach,maxWidening=.52,mode])=>
+  [id,{point,axis,primary,lines:[primary,joining],joining,approach,side,reach,maxWidening,mode}],
 ));
 
 export function regionalPlatformIntersects({point:[lat,lng]},bounds){
@@ -66,6 +66,7 @@ function moveApproach(path,index,step,offset,reach,station,frame,unproject){
 export function alignRegionalPlatform(byLine,hub,gap,frame,unproject){
  const {flatten,world,metre}=frame;
  const {approach,joining,primary,reach,side}=hub;
+ if(hub.mode==='parallel')return alignParallelPlatform(byLine,hub,gap,frame,unproject);
  const end=joiningEnd(byLine.get(joining),flatten,approach,reach);
  if(!end)return;
  const {s,v}=end.point;
@@ -86,5 +87,61 @@ export function alignRegionalPlatform(byLine,hub,gap,frame,unproject){
  moveApproach(path,anchor-1,-1,throughOffset,taper,s,frame,unproject);
  moveApproach(path,anchor,1,throughOffset,taper,s,frame,unproject);
  const a=world({s,v:through.v+throughOffset}),b=world({s,v:v+branchOffset});
+ return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+}
+
+function parallelSection(paths,flatten,reach){
+ let closest;
+ for(const path of paths??[]){
+  if(path.length<2)continue;
+  let a=flatten(path[0]);
+  for(let i=1;i<path.length;i++){
+   const b=flatten(path[i]),ds=b.s-a.s,dv=b.v-a.v,denom=ds*ds+dv*dv;
+   const t=Math.max(0,Math.min(1,-(a.s*ds+a.v*dv)/(denom||1)));
+   const s=a.s+ds*t,v=a.v+dv*t;
+   if(Math.abs(s)<=reach*.9&&Math.abs(v)<reach*1.2&&Math.hypot(s,v)<Math.hypot(closest?.s??Infinity,closest?.v??0))
+    closest={path,index:i,t,s,v};
+   a=b;
+  }
+ }
+ return closest;
+}
+
+function moveParallelApproach(path,start,step,alongOffset,acrossOffset,reach,frame,unproject){
+ const {flatten,world}=frame;
+ for(let i=start;path[i];i+=step){
+  const p=flatten(path[i]),distance=Math.abs(p.s);
+  if(distance>=reach)break;
+  const influence=(1-(distance/reach)**2)**2;
+  path[i]=unproject(world({s:p.s+alongOffset*influence,v:p.v+acrossOffset*influence}));
+ }
+}
+
+function alignParallelPlatform(byLine,hub,gap,frame,unproject){
+ const {flatten,world,metre}=frame;
+ const primary=parallelSection(byLine.get(hub.primary),flatten,hub.reach);
+ const joining=parallelSection(byLine.get(hub.joining),flatten,hub.reach);
+ if(!primary||!joining)return;
+ const targetSeparation=gap/metre;
+ const centre=(primary.v+joining.v)/2;
+ const primaryTarget=centre-hub.side*targetSeparation/2;
+ const joiningTarget=centre+hub.side*targetSeparation/2;
+ const primaryAcross=primaryTarget-primary.v,joiningAcross=joiningTarget-joining.v;
+ const {path,index,t}=joining;
+ const anchor=t<=1e-6?index-1:index;
+ if(t>1e-6&&t<1-1e-6)
+  path.splice(anchor,0,unproject(world({s:0,v:joining.v+joiningAcross})));
+ else path[anchor]=unproject(world({s:0,v:joining.v+joiningAcross}));
+ const primaryPath=primary.path,primaryAnchor=primary.t<=1e-6?primary.index-1:primary.index;
+ if(primary.t>1e-6&&primary.t<1-1e-6)
+  primaryPath.splice(primaryAnchor,0,unproject(world({s:0,v:primary.v+primaryAcross})));
+ else primaryPath[primaryAnchor]=unproject(world({s:0,v:primary.v+primaryAcross}));
+ const primaryAlong=Math.max(-85,Math.min(85,-primary.s));
+ const joiningAlong=Math.max(-85,Math.min(85,-joining.s));
+ moveParallelApproach(path,anchor-1,-1,joiningAlong,joiningAcross,hub.reach,frame,unproject);
+ moveParallelApproach(path,anchor+1,1,joiningAlong,joiningAcross,hub.reach,frame,unproject);
+ moveParallelApproach(primaryPath,primaryAnchor-1,-1,primaryAlong,primaryAcross,hub.reach,frame,unproject);
+ moveParallelApproach(primaryPath,primaryAnchor+1,1,primaryAlong,primaryAcross,hub.reach,frame,unproject);
+ const a=world({s:0,v:primary.v+primaryAcross}),b=world({s:0,v:joining.v+joiningAcross});
  return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
 }

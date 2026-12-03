@@ -20,4 +20,4 @@
 3. 报告放在 `reports/`，依次命名 `batch_01.md`、`batch_02.md`、`batch_03.md`，后续按数字递增。每站记录地图链接、涉及线路和实轨参考。报告的地图链接默认使用便于看站区的缩放级别，低级别检查留在验收步骤。
 4. 提交并推送到 `shape_adjustment`，核对远端提交。Cloudflare 分支预览更新后，用报告的站点链接复查。
 
-批次记录见 [Batch 01](batch_01.md)、[Batch 02](batch_02.md)、[Batch 03](batch_03.md) 和 [Batch 04](batch_04.md)。
+批次记录见 [Batch 01](batch_01.md)、[Batch 02](batch_02.md)、[Batch 03](batch_03.md)、[Batch 04](batch_04.md) 和 [Batch 05](batch_05.md)。
