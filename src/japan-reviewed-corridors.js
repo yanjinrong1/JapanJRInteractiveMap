@@ -13,7 +13,7 @@ function interpolate(points, value, axis) {
  return a.map((coordinate, j) => coordinate + t * (b[j] - coordinate));
 }
 
-function blendGuide(points, guide, axis, range, lane, terminal) {
+export function blendGuide(points, guide, axis, range, lane, terminal) {
  const [from, fullFrom, fullTo, to] = range;
  const direction = Math.sign(points.at(-1)[axis] - points[0][axis]);
  const other = 1 - axis;
@@ -148,7 +148,7 @@ export const reviewedCorridorHubs = {
  '005543':{...platform(yoshiwara[6],[.97,.22],355,[355,42]),terminals:[42]},
  '003181':{...platform(sayama[0],[.74,-.67],286,[286,288]),terminals:[286,288],terminalLane:{line:288,slot:1.02}},
  '002565':{...platform(hanyu[2],[-.26,-.97],326,[326,454]),terminals:[326]},
- '007048':platform(hankyu[0],[.16,-.99],157,[157,159,153]),
+ '007048':{...platform(hankyu[0],[-.185,-.983],157,[157,159,153]),terminals:[157,159,153]},
  '007026':platform(hankyu[5],[-.91,-.41],157,[157,159]),
  '006967':platform(hankyu[11],[-.24,-.97],157,[157,159,153]),
  '006276':platform(obaku[2],[-.34,-.94],267,[53,267]),

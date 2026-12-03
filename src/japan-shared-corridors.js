@@ -1,3 +1,4 @@
+import {batch05V02Hubs} from './japan-batch05-v02.js';
 import {batch05SharedPlatformHubs} from './japan-batch05-platforms.js';
 import {reviewedCorridorHubs,reviewedCorridorRoutes} from './japan-reviewed-corridors.js';
 import {regionalSurveyRoutes} from './japan-regional-survey.js';
@@ -26,7 +27,8 @@ export const sharedCorridorHubs={
  '009471':{point:[33.23924,132.569715],primary:192,lines:[193,192],axis:[.028,1],core:185,reach:505,terminates:193,branchSide:-1},
 };
 
-export const allSharedCorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs,...batch05SharedPlatformHubs};
+export const originalBatch05CorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs,...batch05SharedPlatformHubs};
+export const allSharedCorridorHubs={...originalBatch05CorridorHubs,...batch05V02Hubs};
 
 // Separate the line strokes through the physical platform corridor only.
 const mappedLaneWindows={
@@ -368,12 +370,21 @@ function joinReviewedTerminals(byLine,lines,frame,gap,unproject){
 function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
  const {flatten,world,metre}=frame;
  if(hub.joined)joinReviewedTerminals(byLine,hub.joined,frame,gap,unproject);
+ const center=world({s:0,v:0}),normal=world({s:0,v:1});
+ const axis={x:normal.x-center.x,y:normal.y-center.y};
+ if(hub.crossing)return {a:center,b:center,distance:0,axis};
  if(hub.terminalLane){
   const {line,slot}=hub.terminalLane;
   const end=platformTerminal(byLine,line,flatten);
   const primary=platformTerminal(byLine,hub.primary,flatten);
   if(end&&primary&&primary.distance<70&&end.distance<Math.max(100,2*gap/metre)){
    movePlatformTerminal(end,{s:0,v:primary.point.v+slot*gap/metre},frame,gap,unproject);
+  }
+ }
+ for(const [line,slot] of hub.terminalLanes??[]){
+  const end=platformTerminal(byLine,line,flatten);
+  if(end&&end.distance<Math.max(175,3*gap/metre)){
+   movePlatformTerminal(end,{s:0,v:slot*gap/metre},frame,gap,unproject);
   }
  }
  const ends=new Map();
@@ -395,7 +406,7 @@ function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
   for(const path of byLine.get(line)){
    let a=flatten(path[0]);
    consider(a.s,a.v);
-   if(hub.terminals?.includes(line)){
+   if(hub.terminals?.includes(line)||hub.terminalLanes?.some(([id])=>id===line)){
     const end=flatten(path.at(-1));
     consider(end.s,end.v);
     continue;
@@ -416,17 +427,16 @@ function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
  const distance=Math.hypot(b.x-a.x,b.y-a.y);
  if(hub.batch05 && distance>Math.max(gap*3.1,66*metre))return null;
  for(const end of ends.values())movePlatformTerminal(end,{s:0,v:end.point.v},frame,gap,unproject);
- const center=world({s:0,v:0}),normal=world({s:0,v:1});
- return {a,b,distance,axis:{x:normal.x-center.x,y:normal.y-center.y}};
+ return {a,b,distance,axis};
 }
 
-export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
+export function alignSharedCorridors(byLine,gap,project,unproject,bounds,hubs=allSharedCorridorHubs){
  const spans={};
- for(const [id,hub] of Object.entries(allSharedCorridorHubs)){
+ for(const [id,hub] of Object.entries(hubs)){
   const visible=hub.joined?regionalPlatformIntersects(hub,bounds):bounds.contains(hub.point);
   if(!visible||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=(reviewedCorridorHubs[id]||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+  const span=(reviewedCorridorHubs[id]||batch05V02Hubs[id]===hub||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }

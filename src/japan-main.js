@@ -1,3 +1,4 @@
+import {applyBatch05V02Network,batch05NoTransfer,batch05V02Routes,batch05V02StationGroups} from './japan-batch05-v02.js';
 import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
 import {reviewedStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
@@ -846,7 +847,7 @@ async function loadNetwork(){
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
   if(payload?.version===2){
    const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
-   japanDiagram=indexJapanDiagram(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits));
+   japanDiagram=indexJapanDiagram(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -855,7 +856,10 @@ async function loadNetwork(){
    catch(error){console.warn(error);}
   }
   if(!japanDiagram||!platforms)await loadN02Display();
-  if(japanDiagram) addHokurikuExtensionStation(network);
+  if(japanDiagram){
+   applyBatch05V02Network(network,platforms);
+   addHokurikuExtensionStation(network);
+  }
   $('#station-count').textContent=network.stations.length.toLocaleString();
   const sourceSelect=$('#snapshot-select');
   sourceSelect.innerHTML=`${japanDiagram?`<option value="diagram">${t('线路示意图','Service diagram')}</option>`:''}<option value="osm">OSM · 2026-10-24</option><option value="n02">N02 · 2022-12-31</option>`;
@@ -871,12 +875,14 @@ async function loadNetwork(){
     for(const group of groups)group.lines.delete(SOBU_MAIN);
     groups=groups.filter(group=>group.lines.size);
    }
-   if(japanDiagram) unifySangiPlatforms(station,groups);
+   if(japanDiagram){
+    unifySangiPlatforms(station,groups);
+    groups=batch05V02StationGroups(station,groups);
+   }
    if(japanDiagram&&reviewedAddedLines.has(station.id)){
     station.lines=[...new Set([...station.lines,...reviewedAddedLines.get(station.id)])];
    }
    const sharedHub=sharedPlatforms[station.id];
-   const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
    if(japanDiagram&&station.id===makuhariJrId)station.lines=[...new Set([...station.lines,...sharedHub.lines])];
    if(japanDiagram&&hasJobanLocal(station)){
     if(station.id===TORIDE_ID){
@@ -913,6 +919,7 @@ async function loadNetwork(){
      for(const group of groups)if(group.lines.delete(436))for(const service of services)group.lines.add(service);
     }
    }
+   const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
    if(japanDiagram&&station.id==='003236')station.lines=[...new Set([...station.lines,382])];
    return groups.map((group,index)=>{
     stationNamesByPoint.set(group.point,station.name);
@@ -932,7 +939,9 @@ async function loadNetwork(){
   });
   stationRanks=network.stations.map(station=>stationRank(station,network.lines));
   railJunctions=japanDiagram?indexRailJunctions(network,japanDiagram):new Map();
-  transfers=indexJapanTransfers(network,stationGroups,railJunctions);
+  const separateGroups=new Set(stationGroups.flatMap((groups,id)=>batch05NoTransfer.has(network.stations[id].id)?groups:[]));
+  transfers=indexJapanTransfers(network,stationGroups,railJunctions)
+   .filter(({from,to})=>!separateGroups.has(from)&&!separateGroups.has(to));
   for(const {from,to} of transfers){from.transfer=true;to.transfer=true;}
   renderPanel();
   const params=new URLSearchParams(location.search);

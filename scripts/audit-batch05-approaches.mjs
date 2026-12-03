@@ -4,7 +4,7 @@ import {batch05SharedPlatformHubs} from '../src/japan-batch05-platforms.js';
 import {batch05ApproachRoutes} from '../src/japan-batch05-approaches.js';
 import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from '../src/japan-diagram.js';
 import {mapStroke} from '../src/japan-map-scale.js';
-import {alignSharedCorridors,sharedCorridorRoutes} from '../src/japan-shared-corridors.js';
+import {alignSharedCorridors,originalBatch05CorridorHubs,sharedCorridorRoutes} from '../src/japan-shared-corridors.js';
 import {eastServiceRoutes} from '../src/japan-east-corridor.js';
 import {sobuServiceRoutes} from '../src/japan-sobu-corridor.js';
 import {tokyoServiceRoutes} from '../src/japan-tokyo-service.js';
@@ -42,7 +42,7 @@ for(const s of stations){
   const paths=(scene,usePlatforms=true)=>{
    const map=layoutJapanDiagram(scene,gap,project,unproject);
    const stationBounds=usePlatforms ? bounds : {...bounds,contains:p=>!primaryPoints.has(p)&&bounds.contains(p)};
-   const spans=alignSharedCorridors(map,gap,project,unproject,stationBounds);
+   const spans=alignSharedCorridors(map,gap,project,unproject,stationBounds,originalBatch05CorridorHubs);
    if(usePlatforms&&batch05SharedPlatformHubs[s.id]){
     const span=spans[s.id];
     assert.ok(span,`${s.name} shared platform at zoom ${zoom}, stroke ${base}`);
