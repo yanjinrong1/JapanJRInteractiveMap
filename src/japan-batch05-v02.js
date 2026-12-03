@@ -63,15 +63,27 @@ const haijimaSeibu = [haijima[3],[35.72043,139.34467],[35.71997,139.34533],
  [35.71866,139.34855],[35.71873,139.34940],[35.71916,139.35058]];
 const haijimaSpacing = lat=>-1+0.55*smooth((lat-35.723)/.0032);
 const takarazuka = [[34.81049,135.34089],[34.81043,135.34155],[34.81026,135.3423],[34.80998,135.3432]];
-// Use the JR conventional alignment as the reference through the station.
-const kumamoto = [[32.81264,130.69718],[32.81424,130.69782],[32.81538,130.69831],
- [32.81735,130.69907],[32.81802,130.69933],[32.81904,130.69959],
- [32.82032,130.69972],[32.82148,130.69959],[32.82255,130.69919],
- [32.82410,130.69839],[32.82560,130.69760]];
-const kumamotoTram = [[32.81354,130.69837],[32.81461,130.69884],[32.81538,130.69905],
- [32.81620,130.69906],[32.81735,130.69915],...kumamoto.slice(4,6)];
-const kumamotoKikuchi = [...kumamoto.slice(4,7),[32.82115,130.70015],
- [32.82225,130.70077],[32.82383,130.70170]];
+// Use the conventional rail alignment as the shared reference for the two JR
+// lines. For the tram and Kikuchi Line, keep their ordered OSM approaches.
+const kamiKumamoto=[32.81802,130.69933];
+const kumamoto = [[32.79797,130.69386],[32.79953,130.69419],[32.80110,130.69433],
+ [32.80272,130.69442],[32.80494,130.69452],[32.80601,130.69466],
+ [32.80719,130.69500],[32.80929,130.69584],[32.81135,130.69668],
+ [32.81264,130.69720],[32.81424,130.69784],[32.81538,130.69831],
+ [32.81735,130.69907],kamiKumamoto,[32.81904,130.69959],
+ [32.82032,130.69972],[32.82148,130.69960],[32.82223,130.69938],
+ [32.82360,130.69864],[32.82508,130.69788],[32.82627,130.69719],
+ [32.82865,130.69580],[32.82969,130.69520],[32.83094,130.69484]];
+const kumamotoTram = [kamiKumamoto,[32.81738,130.69939],[32.81693,130.69921],
+ [32.81653,130.69920],[32.81618,130.69926],[32.81545,130.69921],
+ [32.81494,130.69899],[32.81375,130.69849],[32.81215,130.69776],
+ [32.81049,130.69710],[32.80857,130.69633],[32.80660,130.69552],
+ [32.80617,130.69537],[32.80592,130.69538],[32.80575,130.69553],
+ [32.80543,130.69615],[32.80513,130.69680],[32.80496,130.69697],
+ [32.80402,130.69698]];
+const kumamotoKikuchi = [kamiKumamoto,[32.81903,130.69968],[32.82036,130.70000],
+ [32.82099,130.70011],[32.82115,130.70015],[32.82221,130.70076],
+ [32.82385,130.70170],[32.82408,130.70183],[32.82474,130.70222]];
 
 const guides = new Map([
  [239,[[kabe,1,[132.4468,132.4484,132.45075,132.4514],-.80,'high']]],
@@ -98,10 +110,8 @@ const guides = new Map([
  [442,[[haijimaHachiko,0,[35.7171,35.7180,35.7288,35.7303],0]]],
  [155,[[takarazuka,1,[135.3404,135.34089,135.34223,135.3437],.56,'low']]],
  [159,[[takarazuka,1,[135.3404,135.34089,135.34223,135.3437],-.56,'low']]],
- [115,[[kumamoto,0,[32.8122,32.81538,32.8239,32.8258],0]]],
- [108,[[kumamoto,0,[32.8122,32.81538,32.8239,32.8258],-1.45]]],
- [129,[[kumamotoTram,0,[32.8135,32.81538,32.81802,32.81855],1.1,'high']]],
- [132,[[kumamotoKikuchi,0,[32.8176,32.81802,32.82225,32.824],lat=>1.1*(1-smooth((lat-32.8204)/.0024)),'low']]],
+ [115,[[kumamoto,0,[32.7977,32.802,32.829,32.832],0]]],
+ [108,[[kumamoto,0,[32.7977,32.802,32.829,32.832],-1.45]]],
 ]);
 
 const platform=(point,axis,primary,lines,extra={})=>({point,axis,primary,lines,...extra});
@@ -119,7 +129,7 @@ export const batch05V02Hubs={
  '005124':platform([35.29657,135.11856],[.96,.28],253,[253,276,524],{terminals:[276,524]}),
  '004253':platform([35.59484,139.34509],[.84,.542],391,[422,391,51],{terminals:[422,51]}),
  '004923':platform([35.36709,136.61826],[1,.02],355,[355,321,584],{joined:[321,584],terminals:[321,584]}),
- '009740':platform(kumamoto[4],[.27,-.96],129,[129,132],{terminalLanes:[[129,1.1],[132,1.1]]}),
+ '009740':platform(kamiKumamoto,[.27,-.96],129,[129,132],{terminalLanes:[[129,1.1],[132,1.1]]}),
  '003462':platform([35.72119,139.34352],[-.613,-.790],416,[296,442,416,397],{terminals:[296,397]}),
  '006585':platform([34.81049,135.34089],[.97,.24],159,[155,159],{terminals:[155,159]}),
 };
@@ -285,14 +295,14 @@ batch05V02Hubs['008030'].joined=[137,140];
 batch05V02Hubs['008030'].terminals=[137,140];
 
 // These terminal leads follow their own alignment beyond the shared platform.
-function replaceLead(points,knots,slot,atEnd=false){
+function replaceLead(points,knots,slot,atEnd=false,fadeKnots=knots.length-1){
  const source=atEnd?points.toReversed():points;
  const boundary=nearest(source,knots.at(-1));
  const control=[...knots.slice(0,-1),source[boundary].slice(0,2)];
  const stationSlot=atEnd?-slot:slot;
  const outerSlot=source[boundary][2];
  const lead=curve(control,(i,t)=>stationSlot+(outerSlot-stationSlot)*
-  smooth((i+t)/(control.length-1)));
+  smooth((i+t)/fadeKnots));
  const revised=[...lead,...source.slice(boundary+1)];
  return atEnd?revised.reverse():revised;
 }
@@ -328,6 +338,16 @@ export function batch05V02Routes(routes) {
   }
   if(line===296&&end===30470){
    amended.push([line,begin,end,replaceLead(points,haijimaSeibu,-1,true)]);
+   continue;
+  }
+  if(line===129&&end===11997){
+   amended.push([line,begin,end,replaceLead(points,kumamotoTram,-1.1,true,4)]);
+   continue;
+  }
+  if(line===132&&end===12174){
+   // This route passes the same latitude twice around Ikeda. The splice
+   // follows route order and leaves the curve beyond Kankanzaka intact.
+   amended.push([line,begin,end,replaceLead(points,kumamotoKikuchi,1.1,true,3)]);
    continue;
   }
   if(line===472&&begin===54077){

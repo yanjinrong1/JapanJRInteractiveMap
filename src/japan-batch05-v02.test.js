@@ -91,3 +91,40 @@ test('Ogaki changes only the Yoro lead into the station',()=>{
  assert.equal(yoro.filter(([,begin,,points])=>begin===63902&&points[0][1]===136.61826).length,1);
  for(const route of yoro.filter(([,begin])=>begin!==63902))assert.ok(original.includes(route));
 });
+
+test('Kikuchi keeps the original curve through Ikeda in track order',()=>{
+ const match=([line,,end])=>line===132&&end===12174;
+ const source=original.find(match)[3];
+ const revised=routes.find(match)[3];
+ const afterIkeda=source.findIndex(([lat,lng])=>lat>32.826&&lng>130.703&&lng<130.704);
+ assert.ok(afterIkeda>0);
+ assert.deepEqual(revised.slice(0,afterIkeda+1),source.slice(0,afterIkeda+1));
+ assert.deepEqual(revised.at(-1).slice(0,2),batch05V02Hubs['009740'].point);
+});
+
+test('Kami-Kumamoto keeps the streetcar east of both JR lines through Danzan-machi',()=>{
+ const [lat,lng]=batch05V02Hubs['009740'].point;
+ const bounds={getSouth:()=>32.802,getNorth:()=>32.831,getWest:()=>130.689,getEast:()=>130.718,
+  contains:()=>true};
+ const scene=selectJapanDiagram(indexJapanDiagram(routes),bounds);
+ for(const base of [2.5,5])for(const zoom of [11,12.6,16.8,18]){
+  const scale=256*2**zoom/360,origin=mercator(lat);
+  const project=([y,x])=>({x:(x-lng)*scale,y:(origin-mercator(y))*scale});
+  const unproject=({x,y})=>[Math.atan(Math.sinh((origin-y/scale)*rad))/rad,lng+x/scale];
+  const {gap}=mapStroke(base,zoom);
+  const paths=layoutJapanDiagram(scene,gap,project,unproject);
+  for(let cut=32.804;cut<=32.817;cut+=.00025){
+   const longitude=line=>{
+    const intersections=[];
+    for(const path of paths.get(line))for(let i=1;i<path.length;i++){
+     const [a,x]=path[i-1],[b,y]=path[i];
+     if(a!==b&&cut>=Math.min(a,b)&&cut<Math.max(a,b))intersections.push(x+(y-x)*(cut-a)/(b-a));
+    }
+    assert.equal(intersections.length,1,`line ${line}, latitude ${cut.toFixed(5)}, zoom ${zoom}`);
+    return intersections[0];
+   };
+   assert.ok(longitude(108)<longitude(115)&&longitude(115)<longitude(129),
+    `latitude ${cut.toFixed(5)}, zoom ${zoom}, stroke ${base}`);
+  }
+ }
+});
