@@ -1,5 +1,6 @@
-// Initial values for the transfer-symbol trial.
-export const transferDisplayDefaults = {angle:45, distance:150, parallelAngle:10, parallelDistance:25};
+export const transferDetailZoom = 16;
+export const transferAngle = 35;
+export const transferDisplayDefaults = {angle:transferAngle, distance:150, parallelAngle:transferAngle, parallelDistance:25};
 
 export function transferDisplaySettings(params) {
  const read = (key, fallback, max) => {
@@ -7,9 +8,9 @@ export function transferDisplaySettings(params) {
   return raw?.trim() && Number.isFinite(value) && value >= 0 && value <= max ? value : fallback;
  };
  return {
-  angle:read('transferAngle',transferDisplayDefaults.angle,90),
+  angle:transferAngle,
   distance:read('transferDistance',transferDisplayDefaults.distance,1000),
-  parallelAngle:read('parallelAngle',transferDisplayDefaults.parallelAngle,45),
+  parallelAngle:transferAngle,
   parallelDistance:read('parallelDistance',transferDisplayDefaults.parallelDistance,1000)
  };
 }
@@ -24,6 +25,22 @@ function trackAngle(a,b){
  return Math.atan2(Math.abs(cross(u,v)),Math.abs(u.x*v.x+u.y*v.y))*180/Math.PI;
 }
 
+export function crossingOf(first, second, a, b, reach, angle=transferAngle) {
+ let best;
+ for(const trackA of first)for(const trackB of second){
+  if(trackA.line===trackB.line)continue;
+  const difference=trackAngle(trackA,trackB);
+  if(difference<=angle+1e-9||best&&difference<=best.angle)continue;
+  const u={x:trackA.dx,y:trackA.dy},v={x:trackB.dx,y:trackB.dy};
+  const t=cross(minus(trackB,trackA),v)/cross(u,v);
+  const center={x:trackA.x+u.x*t,y:trackA.y+u.y*t};
+  if(magnitude(minus(center,a))<=reach&&magnitude(minus(center,b))<=reach){
+   best={angle:difference,center,tracks:[trackA,trackB]};
+  }
+ }
+ return best;
+}
+
 export function mergeTransferStations(candidates, links, settings, newSymbol) {
  const byGroup=new Map(candidates.map(candidate=>[candidate.group,candidate]));
  const tracks=new Map();
@@ -33,7 +50,7 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
  };
  const parallelAngle=settings.parallelAngle??transferDisplayDefaults.parallelAngle;
  const parallelDistance=settings.parallelDistance??transferDisplayDefaults.parallelDistance;
- const parallelTracks=(u,v)=>u.line!==v.line&&trackAngle(u,v)<parallelAngle;
+ const parallelTracks=(u,v)=>u.line!==v.line&&trackAngle(u,v)<=parallelAngle+1e-9;
  const parallel=(a,b)=>directions(a).some(u=>directions(b).some(v=>parallelTracks(u,v)));
  const shared=[],aligned=[],crossing=[];
  const outdoorPairs=new Map();
@@ -44,55 +61,42 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
  const outside=(a,b)=>outdoorPairs.get(a.group)?.has(b.group)||outdoorPairs.get(b.group)?.has(a.group);
  for (const {from,to,outdoor,sharedStation} of links) {
   const a=byGroup.get(from),b=byGroup.get(to);
-  if(outdoor||!a||!b||a.protected&&b.protected)continue;
+  if(outdoor||!a||!b)continue;
   const separation=metresBetween(from.point,to.point);
-  if(sharedStation){shared.push({a,b,separation});continue;}
-  if(separation<=parallelDistance&&parallel(a,b)){aligned.push({a,b,separation});continue;}
-  if(separation>settings.distance)continue;
-  let best;
-  for(const trackA of directions(a))for(const trackB of directions(b)){
-   if(trackA.line===trackB.line)continue;
-   const angle=trackAngle(trackA,trackB);
-   if(angle<=settings.angle||angle<=0||best&&angle<=best.angle)continue;
-   const u={x:trackA.dx,y:trackA.dy},v={x:trackB.dx,y:trackB.dy};
-   const t=cross(minus(trackB,trackA),v)/cross(u,v);
-   const center={x:trackA.x+u.x*t,y:trackA.y+u.y*t};
-   const reach=magnitude(minus(a.center,b.center))+Math.max(a.diameter,b.diameter);
-   if(magnitude(minus(center,a.center))<=reach&&magnitude(minus(center,b.center))<=reach){
-    best={angle,center,tracks:[trackA,trackB]};
-   }
+  if(a.crossingKey===b.crossingKey&&a.crossingKey){
+   crossing.push({a,b,separation,center:a.crossingCenter,tracks:[]});
+   continue;
   }
-  if(best)crossing.push({a,b,separation,...best});
+  if(sharedStation){shared.push({a,b,separation});continue;}
+  const reach=magnitude(minus(a.center,b.center))+Math.max(a.diameter,b.diameter);
+  const hit=separation<=settings.distance&&crossingOf(directions(a),directions(b),a.center,b.center,reach,settings.angle);
+  if(hit){crossing.push({a,b,separation,...hit});continue;}
+  if(separation<=parallelDistance&&parallel(a,b))aligned.push({a,b,separation});
  }
 
  const clusters=new Map(),merged=[],consumed=new Set();
- function combine(a,b,kind){
+ function combine(a,b,kind,hit){
   const left=clusters.get(a)??{members:[a]},right=clusters.get(b)??{members:[b]};
   if(left===right)return;
   const members=[...left.members,...right.members];
-  if(members.filter(item=>item.protected).length>1)return;
-  // The limit applies to every pair, including platforms at opposite ends.
-  if(kind==='parallel'&&!left.members.every(u=>right.members.every(v=>!outside(u,v)&&
-   metresBetween(u.group.point,v.group.point)<=parallelDistance&&parallel(u,v))))return;
-  const cluster={members,kind:left.kind==='shared'||right.kind==='shared'?'shared':kind};
+  if(!left.members.every(u=>right.members.every(v=>!outside(u,v)&&
+   (kind!=='parallel'||metresBetween(u.group.point,v.group.point)<=parallelDistance&&parallel(u,v)))))return;
+  const crossing=left.crossing??right.crossing??hit;
+  const cluster={members,kind:crossing?'crossing':left.kind==='shared'||right.kind==='shared'?'shared':kind,crossing};
   for(const member of members)clusters.set(member,cluster);
  }
  const byDistance=(a,b)=>a.separation-b.separation;
  for(const {a,b} of shared.sort(byDistance))combine(a,b,'shared');
  for(const {a,b} of aligned.sort(byDistance))combine(a,b,'parallel');
- for(const {members,kind} of new Set(clusters.values())){
+ for(const hit of crossing.sort(byDistance))combine(hit.a,hit.b,'crossing',hit);
+ for(const {members,kind,crossing} of new Set(clusters.values())){
   for(const member of members)consumed.add(member);
   const tracks=members.flatMap(member=>kind==='parallel'?directions(member).filter(track=>
    members.some(other=>other!==member&&directions(other).some(otherTrack=>parallelTracks(track,otherTrack)))
   ):directions(member));
-  merged.push(newSymbol({members,kind,tracks}));
+  merged.push(newSymbol({members,kind,tracks,center:crossing?.center}));
  }
- for(const {a,b,center,tracks} of crossing.sort(byDistance)){
-  if(consumed.has(a)||consumed.has(b))continue;
-  consumed.add(a);consumed.add(b);
-  merged.push(newSymbol({members:[a,b],kind:'crossing',center,tracks}));
- }
- return [...candidates.filter(candidate=>!consumed.has(candidate)),...merged];
+ return [...candidates.filter(candidate=>!consumed.has(candidate)),...merged.flat()];
 }
 
 const edges=polygon=>polygon.map((b,i)=>[polygon[(i+polygon.length-1)%polygon.length],b]);
@@ -121,7 +125,7 @@ export function hideCoveredStations(candidates) {
  const kept=[],hidden=[];
  for(const candidate of ranked){
   const {symbol}=candidate;
-  const covered=!symbol.protected&&kept.some(other=>other.area>candidate.area&&contains(other.symbol,symbol));
+  const covered=!symbol.protected&&!symbol.separate&&kept.some(other=>other.area>candidate.area&&contains(other.symbol,symbol));
   (covered?hidden:kept).push(candidate);
  }
  return {visible:kept.map(({symbol})=>symbol),hidden:hidden.map(({symbol})=>symbol)};
@@ -129,28 +133,35 @@ export function hideCoveredStations(candidates) {
 
 export const isJrOperator = operator => /旅客鉄道|^JR/i.test(operator ?? '');
 
+// N02 distinguishes operators and infrastructure types. Trunk names and
+// service families provide the hierarchy where there is no explicit role.
+const trunkName=/本線|新幹線|山手線|京浜東北|中央線|総武線|横須賀線|東海道線|宇都宮線|高崎線|常磐線|埼京線|湘南新宿|上野東京|東横線|田園都市線|小田原線|池袋線|新宿線|京王線|日光線|伊勢崎線|東西線|御堂筋線/;
+
 export function primaryStationTrack(tracks, lines) {
- const jr = track => isJrOperator(lines[track.line]?.operator);
- return tracks.toSorted((a,b)=>Number(jr(b))-Number(jr(a)) ||
+ const priority = track => {
+  const line=lines[track.line];
+  const trunk=line?.role ? line.role==='trunk' : line?.category==='1'||trunkName.test(line?.name??'');
+  return (trunk?2:0)+(isJrOperator(line?.operator)?1:0);
+ };
+ return tracks.toSorted((a,b)=>priority(b)-priority(a) ||
   (a.distance??0)-(b.distance??0) || a.line-b.line)[0];
 }
 
-export function roundedStationBlock(center, axis, span, lineWidth, border, minimum=0) {
- // Dimensions include the outline. The span is the distance between the
- // outermost served lanes and needs half a track width at either end.
- const width=Math.max(lineWidth*1.25, (span+lineWidth*1.25)/2, minimum);
- const length=width*2;
- const ux=axis.x/(magnitude(axis)||1), uy=axis.y/(magnitude(axis)||1);
- const halfLength=(length-border)/2,halfWidth=(width-border)/2;
- const radius=halfWidth*.72,polygon=[];
- const corners=[
-  [halfLength-radius,halfWidth-radius,0],[-halfLength+radius,halfWidth-radius,90],
-  [-halfLength+radius,-halfWidth+radius,180],[halfLength-radius,-halfWidth+radius,270]
- ];
- for(const [x,y,start] of corners)for(let step=0;step<=5;step++){
-  const angle=(start+step*18)*Math.PI/180;
-  const along=x+Math.cos(angle)*radius,across=y+Math.sin(angle)*radius;
-  polygon.push({x:center.x+along*ux-across*uy,y:center.y+along*uy+across*ux});
+export const crossingStationDiameter = (lineWidth, lineCount) => lineWidth*(Math.max(2,lineCount)-.5);
+
+export function capsuleStationBlock(center, axis, span, lineWidth, border, lineCount) {
+ const width=3*lineWidth;
+ // A two-lane bundle can be narrower than the specified thickness. Keep a
+ // minimal straight section so the ends remain semicircles in that case.
+ const length=Math.max(width+border, (span+lineWidth)*(lineCount>=4?1.15:1.05));
+ const angle=Math.atan2(axis.y,axis.x),ux=Math.cos(angle),uy=Math.sin(angle);
+ const radius=(width-border)/2, straight=(length-width)/2,polygon=[];
+ for(const [end,start] of [[1,-Math.PI/2],[-1,Math.PI/2]]){
+  for(let step=0;step<=12;step++){
+   const arc=start+step*Math.PI/12;
+   const along=end*straight+Math.cos(arc)*radius,across=Math.sin(arc)*radius;
+   polygon.push({x:center.x+along*ux-across*uy,y:center.y+along*uy+across*ux});
+  }
  }
  return {polygon,width,length};
 }

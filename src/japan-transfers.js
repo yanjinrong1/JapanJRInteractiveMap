@@ -1,3 +1,4 @@
+import {transferDetailZoom} from './japan-station-visibility.js';
 // These are schematic interchange links. Membership comes from the operators'
 // transfer guides. Distances only choose how to connect confirmed platforms.
 // https://www.tokyometro.jp/lang_en/station/iidabashi/index.html
@@ -151,25 +152,16 @@ function displayAnchor(group, project, diagramStations) {
  return shape?.point || project(group.point);
 }
 
-export function drawJapanTransfers(L, layer, {links, bounds, zoom, weight, project, unproject, diagramStations, renderer, moved=new Map(), skipped=new Set()}) {
- if (zoom < 13) return;
- const paths = [], outdoorPaths=[];
- for (const {from, to, outdoor} of links) {
-  if (skipped.has(from)||skipped.has(to)) continue;
-  if (!bounds.intersects(L.latLngBounds(from.point, to.point))) continue;
-  const a = moved.get(from) ?? displayAnchor(from, project, diagramStations);
-  const b = moved.get(to) ?? displayAnchor(to, project, diagramStations);
-  const dx = b.x - a.x, dy = b.y - a.y;
-  if (Math.hypot(dx, dy) <= weight) continue;
-  const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
-  const bend = {x:a.x + Math.sign(dx)*diagonal, y:a.y + Math.sign(dy)*diagonal};
-  (outdoor ? outdoorPaths : paths).push([a, bend, b].map(unproject));
+export function drawJapanTransfers(L, layer, {links, bounds, zoom, project, unproject, diagramStations, renderer, moved=new Map(), skipped=new Set()}) {
+ if(zoom<transferDetailZoom)return;
+ const paths=[];
+ for(const {from,to} of links){
+  if(skipped.has(from)||skipped.has(to))continue;
+  if(!bounds.intersects(L.latLngBounds(from.point,to.point)))continue;
+  const a=moved.get(from)??displayAnchor(from,project,diagramStations);
+  const b=moved.get(to)??displayAnchor(to,project,diagramStations);
+  if(Math.hypot(a.x-b.x,a.y-b.y)<=.5)continue;
+  paths.push([unproject(a),unproject(b)]);
  }
- if (!paths.length && !outdoorPaths.length) return;
- const core = Math.min(4, Math.max(2, weight * .45));
- const shared = {renderer, interactive:false, lineCap:'round', lineJoin:'round', smoothFactor:0};
- if(outdoorPaths.length)L.polyline(outdoorPaths,{...shared,color:'#8b9298',weight:Math.max(2,weight*.25)}).addTo(layer);
- if(!paths.length)return;
- L.polyline(paths, {...shared, color:'#202933', weight:core + 2.6}).addTo(layer);
- L.polyline(paths, {...shared, color:'#fff', weight:core}).addTo(layer);
+ if(paths.length)L.polyline(paths,{renderer,color:'#8b9298',weight:2,interactive:false,lineCap:'round',smoothFactor:0}).addTo(layer);
 }

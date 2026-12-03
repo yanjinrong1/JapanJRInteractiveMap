@@ -21,13 +21,9 @@ export function mapStroke(base, zoom) {
  return {weight: base * scale, gap: (base + 1.0) * scale};
 }
 
-export function stationSymbolSize(lineWidth, bold, selected) {
- const scale = bold ? 1 : .5;
- const diameter = Math.max(5.1 * scale, lineWidth + .35 * scale,
-  selected ? Math.max(9.8,lineWidth * 1.1) : 0);
+export function stationSymbolSize(lineWidth, bold) {
  return {
-  diameter,
-  border: selected ? 1.8 : 1.1 * scale,
-  blockMinimum: diameter * 1.15
+  diameter: Math.max(5.1,lineWidth+.35),
+  border: bold ? 1.1 : .55
  };
 }

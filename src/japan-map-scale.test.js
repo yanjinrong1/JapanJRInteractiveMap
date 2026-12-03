@@ -35,16 +35,16 @@ test('line width and lane spacing preserve their original zoom scale',()=>{
  }
 });
 
-test('round stations start at 5.1 pixels and grow slightly wider than the line before the block minimum',()=>{
+test('round stations start at 5.1 pixels in either line style and retain a small clearance',()=>{
  assert.equal(stationSymbolSize(2.5,true,false).diameter,5.1);
- assert.equal(stationSymbolSize(1.25,false,false).diameter,2.55);
+ assert.equal(stationSymbolSize(1.25,false).diameter,5.1);
  for(let step=110;step<=180;step++){
   const {weight}=mapStroke(5,step/10);
   const ordinary=stationSymbolSize(weight,true,false);
   const fine=stationSymbolSize(weight/2,false,false);
   assert.ok(ordinary.diameter>weight);
-  assert.ok(ordinary.blockMinimum>ordinary.diameter);
-  assert.equal(fine.diameter,ordinary.diameter/2);
+  assert.ok(fine.diameter>weight/2);
+  assert.equal(fine.diameter,Math.max(5.1,weight/2+.35));
   if(weight>=5.1)assert.ok(Math.abs(ordinary.diameter-weight-.35)<1e-12);
  }
 });

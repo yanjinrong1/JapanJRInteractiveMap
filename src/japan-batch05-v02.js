@@ -228,13 +228,6 @@ export function batch05V02StationGroups(station,groups) {
    sorted[1].lines=new Set([472]);
   }
  }
- if(station.id==='006852'){
-  const primary=groups.find(group=>group.lines.has(157));
-  if(primary){
-   primary.lines.add(155);
-   return groups.filter(group=>group===primary||!group.lines.has(155));
-  }
- }
  if(station.id==='009740'){
   const tram=groups.find(group=>group.lines.has(129));
   const kikuchi=groups.find(group=>group.lines.has(132));

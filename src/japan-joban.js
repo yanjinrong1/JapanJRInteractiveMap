@@ -101,6 +101,7 @@ export function extendJobanThrough(byLine,gap,project,unproject,blocks){
    }
    const dx=below.x-above.x,dy=below.y-above.y,length=Math.hypot(dx,dy)||1;
    const normal={x:-dy/length,y:dx/length};
+   block.platformNormal=normal;
    for(const side of ['a','b']){
     const distance=(block[side].x-station.x)*normal.x+(block[side].y-station.y)*normal.y;
     block[side]={x:station.x+normal.x*distance,y:station.y+normal.y*distance};

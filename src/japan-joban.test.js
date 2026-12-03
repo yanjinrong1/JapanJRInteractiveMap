@@ -48,6 +48,9 @@ test('the five through lanes retain the requested left-to-right order south of T
  const railAxis={x:south.x-north.x,y:south.y-north.y};
  const alignment=Math.abs(stationAxis.x*railAxis.x+stationAxis.y*railAxis.y)/(Math.hypot(stationAxis.x,stationAxis.y)*Math.hypot(railAxis.x,railAxis.y));
  assert.ok(alignment<.05,'the Shinagawa block is perpendicular to the JR bundle');
+ const normal=shinagawa.platformNormal;
+ assert.ok(Math.abs(normal.x*railAxis.x+normal.y*railAxis.y)/Math.hypot(railAxis.x,railAxis.y)<.05,
+  'the capsule uses the same perpendicular direction as the shared platform');
  const terminal=byLine.get(606)[0][0];
  assert.ok(Math.abs(terminal[0]-35.62768)<.001);
  assert.ok(byLine.get(606)[0].some(([lat])=>lat>35.89));

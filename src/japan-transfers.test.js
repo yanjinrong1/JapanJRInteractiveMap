@@ -18,12 +18,13 @@ test('a transfer terminates on the displayed platform bar and stays hidden at hu
  const options = {links:[{from,to}], bounds:{intersects:() => true}, weight:5,
   project:([x,y]) => ({x,y}), unproject:({x,y}) => [x,y],
   diagramStations:(_,lines) => lines.size ? {a:{x:2,y:3}, b:{x:8,y:3}} : undefined};
- drawJapanTransfers(L, {}, {...options, zoom:12});
+ drawJapanTransfers(L, {}, {...options, zoom:15.9});
  assert.equal(paths.length, 0);
- drawJapanTransfers(L, {}, {...options, zoom:13});
- assert.equal(paths.length, 2);
- assert.deepEqual(paths[0].line, [[[5,3],[20,18],[20,35]]]);
- assert.ok(paths[0].style.weight > paths[1].style.weight);
+ drawJapanTransfers(L, {}, {...options, zoom:16});
+ assert.equal(paths.length, 1);
+ assert.deepEqual(paths[0].line, [[[5,3],[20,35]]]);
+ assert.equal(paths[0].style.weight,2);
+ assert.equal(paths[0].style.color,'#8b9298');
 });
 
 test('Tokyo cross-operator groups connect, outdoor aliases are gray, and remote namesakes stay separate',()=>{
