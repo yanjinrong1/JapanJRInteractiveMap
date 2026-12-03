@@ -84,7 +84,45 @@ const wakayama = [
  [34.23861,135.16954], [34.24017,135.17197],
 ];
 
+// Platform positions and approach sides follow the N02 platform index and
+// the corresponding OSM ways. The common platform is a diagram symbol.
+const yoshiwara = [
+ [35.14528,138.6948], [35.14499,138.69635], [35.14470,138.698],
+ [35.14435,138.700], [35.14415,138.701], [35.14399,138.702],
+ [35.14388,138.70264], [35.14367,138.7037],
+];
+const hanyu = [
+ [36.1686,139.53437], [36.1694,139.53407], [36.17045,139.53365],
+ [36.17115,139.53348], [36.17175,139.53332], [36.17255,139.53305],
+];
+const sayama = [
+ [35.77157,139.42044], [35.77205,139.42101], [35.77259,139.42157],
+ [35.7736,139.42243],
+];
+function yamaguchiApproach(points) {
+ const turn=[35.77022,139.42224];
+ const cut=points.findIndex(([lat,lng])=>Math.abs(lat-turn[0])<.00001&&Math.abs(lng-turn[1])<.00002);
+ if(cut<1)return points;
+ const [lat,lng]=points[cut];
+ const corner=[35.77167,139.42155];
+ const curves=[
+  [[lat,lng],[lat+.00079,lng+.00002],[35.77170,139.42208],corner],
+  [corner,[35.77164,139.42102],[35.77164,139.42075],sayama[0]],
+ ];
+ const approach=curves.flatMap(([a,b,c,d],part)=>Array.from({length:22},(_,index)=>{
+  const t=index/22,u=1-t;
+  const at=axis=>u**3*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t**3*d[axis];
+  const progress=(part+t)/2;
+  return [at(0),at(1),-1.02*smooth((progress-.30)/.7)];
+ }));
+ return [...points.slice(0,cut),...approach,[...sayama[0],-1.02]];
+}
+
 const guides = new Map([
+ [42,[yoshiwara,1,[138.695,138.697,138.70264,138.7030],-1.12,'high']],
+ [326,[hanyu,0,[36.17005,36.17045,36.17135,36.1732],-.12,'low']],
+ [454,[hanyu,0,[36.1687,36.16895,36.17142,36.1740],1.48]],
+ [286,[sayama,1,[139.42005,139.42044,139.42137,139.4228],0,'low']],
  [157,[hankyu,0,[34.7053,34.70554,34.7211,34.7236],-1,'low']],
  [159,[hankyu,0,[34.7053,34.70554,34.7211,34.7236],0,'low']],
  [153,[hankyu,0,[34.7053,34.70554,34.7211,34.7242],1,'low']],
@@ -107,6 +145,9 @@ const guides = new Map([
 const platform = (point, axis, primary, lines) => ({point,axis,primary,lines});
 
 export const reviewedCorridorHubs = {
+ '005543':{...platform(yoshiwara[6],[.97,.22],355,[355,42]),terminals:[42]},
+ '003181':{...platform(sayama[0],[.74,-.67],286,[286,288]),terminals:[286,288],terminalLane:{line:288,slot:1.02}},
+ '002565':{...platform(hanyu[2],[-.26,-.97],326,[326,454]),terminals:[326]},
  '007048':platform(hankyu[0],[.16,-.99],157,[157,159,153]),
  '007026':platform(hankyu[5],[-.91,-.41],157,[157,159]),
  '006967':platform(hankyu[11],[-.24,-.97],157,[157,159,153]),
@@ -127,6 +168,11 @@ export function reviewedCorridorRoutes(routes) {
  return routes.map(route => {
   const [line, begin, end, points] = route;
   if ((line === 355 && begin !== 36480) || (line === 438 && begin !== 50424) || (line === 446 && end !== 51676)) return route;
+  if (line === 355 && points.some(([lat,lng])=>lat>35.143&&lat<35.145&&lng>138.700&&lng<138.704)) {
+   const yoshiwaraApproach=blendGuide(points,yoshiwara,1,[138.6948,138.697,138.70305,138.7041],0);
+   return [line,begin,end,blendGuide(yoshiwaraApproach,...guides.get(line))];
+  }
+  if (line === 288 && end === 29897) return [line,begin,end,yamaguchiApproach(points)];
   const spec = guides.get(line);
   if (line === 475) {
    // Match the through-running Nankai main line at its platform endpoint.

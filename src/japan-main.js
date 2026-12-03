@@ -8,7 +8,7 @@ import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanServi
 import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
 import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
-import {hideCoveredStations, mergeTransferStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
+import {hideCoveredStations, isJrOperator, mergeTransferStations, primaryStationTrack, roundedStationBlock, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
 import {alignSouthernCorridors} from './japan-southern.js';
 import {alignWesternCorridor,isWesternPlatform,westernStationName,westernPlatformGroups} from './japan-western.js';
@@ -155,7 +155,7 @@ let labelPaths=new Map(), transfers=[], stationRanks=[];
 let stationGroups=[],display,drawnPaths,drawCache='',activeCache='';
 const transferSettings=transferDisplaySettings(new URLSearchParams(location.search));
 let trackDirections;
-let railSource='diagram', japanDiagram, diagramStations, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
+let railSource='diagram', japanDiagram, diagramStations, activeSharedPlatforms={}, osmDisplay, osmRequest, osmAvailable, osmTileRevision=0;
 let n02Request, sourceRevision=0;
 const osmTiles = new Map();
 const osmInFlight = new Set();
@@ -280,7 +280,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    for(const group of groups)skipped.add(group);
    continue;
   }
-  const sharedHub=showingDiagram()&&sharedPlatforms[station.id];
+  const sharedHub=showingDiagram()&&activeSharedPlatforms[station.id]&&sharedPlatforms[station.id];
   const northHub=showingDiagram()&&(northernHubs[station.id]||tokyoThroughHubs[station.id]||eastHubs.has(station.id));
   if(northHub)for(const group of groups.slice(1))skipped.add(group);
   const westernName=station.name;
@@ -343,9 +343,10 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const direction=Math.hypot(axis.x,axis.y)||1;
   const unit={x:axis.x/direction,y:axis.y/direction};
   const chosen=members.find(member=>track&&member.group.lines.has(track.line));
-  let center=lead.major||lead.protected?lead.center:crossing??chosen?.center??lead.center;
+  const jrPlatform=kind!=='crossing'&&chosen&&isJrOperator(network.lines[track.line]?.operator) ? chosen : null;
+  let center=lead.major?lead.center:jrPlatform?.center??(lead.protected?lead.center:crossing??chosen?.center??lead.center);
   let span=lead.major?lead.span?.distance??0:0;
-  if(kind==='parallel'&&!lead.major){
+  if((kind==='parallel'||kind==='shared'&&jrPlatform)&&!lead.major){
    const extents=members.flatMap(member=>member.span?.a?[member.span.a,member.span.b]:[member.center]);
    const offsets=extents.map(point=>(point.x-center.x)*unit.x+(point.y-center.y)*unit.y);
    const low=Math.min(...offsets),high=Math.max(...offsets);
@@ -489,6 +490,7 @@ function drawMap(){
    if(spacing)westernSpans.大崎=alignSouthernCorridors(byLine,spacing,project,unpack,japanDiagram);
    if(spacing)Object.assign(westernSpans,alignYokohamaCorridors(byLine,spacing,project,unpack,japanDiagram));
    const monorailStop=spacing?offsetHamamatsucho(byLine,spacing,project,unpack):null;
+   activeSharedPlatforms={};
    if(spacing){
     northSpans=alignNorthernCorridor(byLine,spacing,project,unpack,japanDiagram,nipporiSpan);
     for(const [id,hub] of Object.entries(tokyoThroughHubs)){
@@ -497,9 +499,10 @@ function drawMap(){
     }
     Object.assign(northSpans,alignEastCorridor(byLine,spacing,project,unpack,japanDiagram));
     const sobuSpans=alignSobuCorridor(byLine,spacing,project,unpack,japanDiagram);
-    Object.assign(northSpans,sobuSpans,alignSharedCorridors(byLine,spacing,project,unpack,bounds));
+    activeSharedPlatforms={...sobuSpans,...alignSharedCorridors(byLine,spacing,project,unpack,bounds)};
+    Object.assign(northSpans,activeSharedPlatforms);
     const custom=['都庁前','新宿西口','南千住','北千住','綾瀬','取手',...Object.values(tokyoThroughHubs).map(hub=>hub.name),...Object.values(northernHubs).map(hub=>hub.name),...Object.keys(westernSpans),'東京','品川','日暮里','上野','汐留','新橋','浜松町'];
-    const junctions=new Map([...railJunctions].filter(([id])=>!sharedPlatforms[network.stations[id].id]&&!custom.includes(network.stations[id].name)));
+    const junctions=new Map([...railJunctions].filter(([id])=>!activeSharedPlatforms[network.stations[id].id]&&!custom.includes(network.stations[id].name)));
     junctionAnchors=alignRailJunctions(byLine,junctions,project,unpack,spacing,bounds);
    }
    const stationShapes=spacing?diagramStationShapes(byLine,weight,project):null;

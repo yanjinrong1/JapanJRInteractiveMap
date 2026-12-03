@@ -1,3 +1,4 @@
+import {batch05SharedPlatformHubs} from './japan-batch05-platforms.js';
 import {reviewedCorridorHubs,reviewedCorridorRoutes} from './japan-reviewed-corridors.js';
 import {regionalSurveyRoutes} from './japan-regional-survey.js';
 import {mappedStationTracks,surveyedInterchangePaths} from './japan-shared-corridor-shapes.js';
@@ -25,7 +26,7 @@ export const sharedCorridorHubs={
  '009471':{point:[33.23924,132.569715],primary:192,lines:[193,192],axis:[.028,1],core:185,reach:505,terminates:193,branchSide:-1},
 };
 
-export const allSharedCorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs};
+export const allSharedCorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs,...batch05SharedPlatformHubs};
 
 // Separate the line strokes through the physical platform corridor only.
 const mappedLaneWindows={
@@ -332,37 +333,73 @@ function spanFromMappedTracks(byLine,hub,frame,gap,unproject){
  return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
 }
 
-function joinReviewedTerminals(byLine,lines,{flatten,world,metre},gap,unproject){
- const terminals=lines.map(line=>byLine.get(line).flatMap(path=>[
-  {path,index:0,step:1,point:flatten(path[0])},
-  {path,index:path.length-1,step:-1,point:flatten(path.at(-1))},
- ]).sort((a,b)=>Math.hypot(a.point.s,a.point.v)-Math.hypot(b.point.s,b.point.v))[0]);
- if(terminals.some(end=>!end||Math.abs(end.point.s)>Math.max(60,gap/metre)))return;
- const v=(terminals[0].point.v+terminals[1].point.v)/2;
- const taper=Math.max(85,2*gap/metre);
- for(const {path,index,step,point} of terminals){
-  for(let i=index;path[i];i+=step){
-   const sample=flatten(path[i]);
-   const distance=Math.hypot(sample.s-point.s,sample.v-point.v);
-   if(distance>=taper)break;
-   const amount=1-smooth(distance/taper);
-   path[i]=unproject(world({s:sample.s-point.s*amount,v:sample.v+(v-point.v)*amount}));
+function platformTerminal(byLine,line,flatten){
+ let nearest;
+ for(const path of byLine.get(line)??[]){
+  for(const [index,step] of [[0,1],[path.length-1,-1]]){
+   const point=flatten(path[index]);
+   const distance=Math.hypot(point.s,point.v);
+   if(!nearest||distance<nearest.distance)nearest={path,index,step,point,distance};
   }
  }
+ return nearest;
+}
+
+function movePlatformTerminal({path,index,step,point},target,frame,gap,unproject){
+ const {flatten,world,metre}=frame;
+ const taper=Math.max(90,2*gap/metre);
+ for(let i=index;path[i];i+=step){
+  const sample=flatten(path[i]);
+  const distance=Math.hypot(sample.s-point.s,sample.v-point.v);
+  if(distance>=taper)break;
+  const amount=1-smooth(distance/taper);
+  path[i]=unproject(world({s:sample.s+(target.s-point.s)*amount,v:sample.v+(target.v-point.v)*amount}));
+ }
+}
+
+function joinReviewedTerminals(byLine,lines,frame,gap,unproject){
+ const {flatten,metre}=frame;
+ const terminals=lines.map(line=>platformTerminal(byLine,line,flatten));
+ if(terminals.some(end=>!end||Math.abs(end.point.s)>Math.max(60,gap/metre)))return;
+ const v=(terminals[0].point.v+terminals[1].point.v)/2;
+ for(const end of terminals)movePlatformTerminal(end,{s:0,v},frame,gap,unproject);
 }
 
 function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
  const {flatten,world,metre}=frame;
  if(hub.joined)joinReviewedTerminals(byLine,hub.joined,frame,gap,unproject);
+ if(hub.terminalLane){
+  const {line,slot}=hub.terminalLane;
+  const end=platformTerminal(byLine,line,flatten);
+  const primary=platformTerminal(byLine,hub.primary,flatten);
+  if(end&&primary&&primary.distance<70&&end.distance<Math.max(100,2*gap/metre)){
+   movePlatformTerminal(end,{s:0,v:primary.point.v+slot*gap/metre},frame,gap,unproject);
+  }
+ }
+ const ends=new Map();
+ for(const line of hub.platformEnds??[]){
+  const end=platformTerminal(byLine,line,flatten);
+  if(end&&Math.abs(end.point.s)<=Math.max(48,.6*gap/metre)){
+   ends.set(line,end);
+  }
+ }
  const anchors=hub.lines.map(line=>{
+  const end=ends.get(line);
+  if(end)return {s:0,v:end.point.v};
   let best;
   const consider=(s,v)=>{
-   if(Math.abs(s)>Math.max(45,1.5*gap/metre))return;
+   if(hub.batch05 ? Math.abs(s)>1e-5||Math.abs(v)>62+1.8*gap/metre :
+    Math.abs(s)>Math.max(45,1.5*gap/metre))return;
    if(!best||Math.hypot(s,v)<Math.hypot(best.s,best.v))best={s,v};
   };
   for(const path of byLine.get(line)){
    let a=flatten(path[0]);
    consider(a.s,a.v);
+   if(hub.terminals?.includes(line)){
+    const end=flatten(path.at(-1));
+    consider(end.s,end.v);
+    continue;
+   }
    for(let i=1;i<path.length;i++){
     const b=flatten(path[i]);
     const t=-a.s/(b.s-a.s);
@@ -376,7 +413,11 @@ function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
  if(anchors.some(anchor=>!anchor))return null;
  anchors.sort((a,b)=>a.v-b.v);
  const a=world({s:0,v:anchors[0].v}),b=world({s:0,v:anchors.at(-1).v});
- return {a,b,distance:Math.hypot(b.x-a.x,b.y-a.y)};
+ const distance=Math.hypot(b.x-a.x,b.y-a.y);
+ if(hub.batch05 && distance>Math.max(gap*3.1,66*metre))return null;
+ for(const end of ends.values())movePlatformTerminal(end,{s:0,v:end.point.v},frame,gap,unproject);
+ const center=world({s:0,v:0}),normal=world({s:0,v:1});
+ return {a,b,distance,axis:{x:normal.x-center.x,y:normal.y-center.y}};
 }
 
 export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
@@ -385,7 +426,7 @@ export function alignSharedCorridors(byLine,gap,project,unproject,bounds){
   const visible=hub.joined?regionalPlatformIntersects(hub,bounds):bounds.contains(hub.point);
   if(!visible||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=reviewedCorridorHubs[id]?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+  const span=(reviewedCorridorHubs[id]||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }

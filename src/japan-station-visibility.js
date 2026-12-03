@@ -127,8 +127,10 @@ export function hideCoveredStations(candidates) {
  return {visible:kept.map(({symbol})=>symbol),hidden:hidden.map(({symbol})=>symbol)};
 }
 
+export const isJrOperator = operator => /旅客鉄道|^JR/i.test(operator ?? '');
+
 export function primaryStationTrack(tracks, lines) {
- const jr = track => /旅客鉄道|^JR/i.test(lines[track.line]?.operator ?? '');
+ const jr = track => isJrOperator(lines[track.line]?.operator);
  return tracks.toSorted((a,b)=>Number(jr(b))-Number(jr(a)) ||
   (a.distance??0)-(b.distance??0) || a.line-b.line)[0];
 }
