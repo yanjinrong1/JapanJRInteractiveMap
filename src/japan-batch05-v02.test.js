@@ -7,7 +7,7 @@ import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-d
 import {eastServiceRoutes} from './japan-east-corridor.js';
 import {mapStroke} from './japan-map-scale.js';
 import {northernRoutes} from './japan-northern.js';
-import {reviewedCorridorHubs} from './japan-reviewed-corridors.js';
+import {reviewedCorridorHubs,reviewedStationAliases} from './japan-reviewed-corridors.js';
 import {alignSharedCorridors,sharedCorridorRoutes} from './japan-shared-corridors.js';
 import {sobuServiceRoutes} from './japan-sobu-corridor.js';
 import {tokyoServiceRoutes} from './japan-tokyo-service.js';
@@ -17,7 +17,8 @@ const rad=Math.PI/180;
 const mercator=lat=>Math.asinh(Math.tan(lat*rad))/rad;
 const raw=read('diagram').routes;
 const services=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(raw))));
-const routes=batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(services),read('batch05-approaches')));
+const original=batch05ApproachRoutes(sharedCorridorRoutes(services),read('batch05-approaches'));
+const routes=batch05V02Routes(original);
 
 test('Batch 05 v02 keeps station blocks local across the rail display range',()=>{
  const indexed=indexJapanDiagram(routes);
@@ -66,4 +67,27 @@ test('Asakura keeps JR and tram stops selectable independently',()=>{
  assert.equal(network.stations[tram].id,'009168-tram');
  assert.deepEqual(network.stations[tram].lines,[340]);
  assert.equal(network.edges.filter(edge=>edge.line===340&&(edge.a===tram||edge.b===tram)).length,2);
+});
+
+test('Oji joins the two Kintetsu approaches on its northern slot',()=>{
+ const network=read('network');
+ applyBatch05V02Network(network);
+ const hub=batch05V02Hubs['007616'];
+ assert.equal(reviewedStationAliases.get('007615'),'007616');
+ const station=network.stations.findIndex(item=>item.id==='007616');
+ assert.deepEqual(network.stations[station].lines.toSorted((a,b)=>a-b),[85,91,241,285]);
+ assert.ok(network.edges.some(edge=>edge.line===91&&(edge.a===station||edge.b===station)));
+ assert.deepEqual(hub.terminalLanes,[[85,-1.06],[91,-1.06],[285,1.06]]);
+ const ikoma=routes.find(([line,,end])=>line===85&&end===6373)[3];
+ const tawaramoto=routes.find(([line,begin])=>line===91&&begin===6858)[3];
+ assert.deepEqual(ikoma.at(-1).slice(0,2),hub.point);
+ assert.deepEqual(tawaramoto[0].slice(0,2),hub.point);
+ assert.ok(ikoma.length>100);
+ assert.equal(routes.filter(([line,begin,end])=>line===241&&begin===22096&&end===22121).length,1);
+});
+
+test('Ogaki changes only the Yoro lead into the station',()=>{
+ const yoro=routes.filter(([line])=>line===584);
+ assert.equal(yoro.filter(([,begin,,points])=>begin===63902&&points[0][1]===136.61826).length,1);
+ for(const route of yoro.filter(([,begin])=>begin!==63902))assert.ok(original.includes(route));
 });

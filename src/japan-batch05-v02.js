@@ -20,19 +20,58 @@ const nagamachi = [[38.2215,140.88417],[38.2236,140.88469],[38.2256,140.88520],
 const nagamachiMetro = [[38.2249,140.8789],[38.22565,140.8819],[38.22630,140.88421],
  [38.22716,140.88478],[38.22847,140.88483],[38.230,140.88516],[38.2318,140.88614],
  [38.2338,140.88728]];
-const oji = [[34.59718,135.69984],[34.59741,135.7014],[34.59746,135.70378],
- [34.59751,135.7048],[34.59750,135.706],[34.597086,135.707481]];
+const ojiStation=[34.59746,135.70378];
+const oji = [[34.59707,135.69984],[34.59720,135.70008],[34.59734,135.70045],[34.59749,135.70113],
+ [34.59751,135.70215],ojiStation,[34.59740,135.70536],[34.59731,135.70649],
+ [34.597086,135.707481]];
+const ojiWest = [oji[0],[34.59692,135.69960],[34.59661,135.69917],
+ [34.59629,135.69880],[34.59585,135.69829],[34.59524,135.69765],[34.59450,135.69689]];
+const ikoma = [[34.59833,135.69719],[34.59810,135.69762],[34.59789,135.69824],
+ [34.59776,135.69901],[34.59765,135.69993],[34.59752,135.70085],
+ [34.59751,135.70215],ojiStation];
+const tawaramoto = [ojiStation,[34.59740,135.70536],[34.59748,135.70647],
+ [34.59729,135.70730],[34.59693,135.70836],[34.59654,135.70921],
+ [34.59599,135.70984],[34.59528,135.70995]];
+const wakayamaAtOji = [ojiStation,[34.59740,135.70536],[34.59716,135.70655],
+ [34.59694,135.70750],[34.59648,135.70834],[34.59583,135.70917],
+ [34.59506,135.70975],[34.59427,135.70990]];
 const fukuchiyama = [[35.29838,135.1122],[35.29791,135.1137],[35.29744,135.1151],
  [35.29699,135.11683],[35.29657,135.11856],[35.29623,135.11996],[35.29586,135.12150]];
 const hashimoto = [[35.59734,139.3404],[35.59636,139.3422],[35.59528,139.34423],
  [35.59484,139.34509],[35.59421,139.34631],[35.59355,139.34769],[35.59283,139.34896]];
-const ogaki = [[35.36767,136.6111],[35.36736,136.6133],[35.36717,136.6154],
- [35.36709,136.61826],[35.36705,136.6200],[35.3670,136.6226],[35.36707,136.625]];
+const ogakiStation=[35.36709,136.61826];
+const ogaki = [[35.36934,136.6074],[35.36854,136.60860],[35.36791,136.60995],
+ [35.36756,136.6111],[35.36734,136.61236],[35.36722,136.6141],
+ [35.36715,136.61656],ogakiStation,[35.36705,136.6200],
+ [35.3670,136.6226],[35.36707,136.625]];
+const yoroAtOgaki = [[35.36717,136.6091],[35.36710,136.6111],[35.36700,136.61346],
+ [35.36686,136.61453],[35.36684,136.61568],[35.36697,136.61691],ogakiStation];
 const haijima = [[35.71810,139.34657],[35.7192,139.34548],[35.7202,139.34451],
- [35.72119,139.34352],[35.7228,139.34223],[35.72412,139.34128],[35.7254,139.3404]];
+ [35.72119,139.34352],[35.72203,139.34288],[35.72289,139.34226],
+ [35.72363,139.34168],[35.72427,139.34124],[35.72531,139.34048],
+ [35.72606,139.33993],[35.72790,139.33855],[35.72955,139.33734]];
+const haijimaHachiko = [[35.71723,139.35081],[35.71802,139.34963],[35.71828,139.34892],
+ [35.71862,139.34775],[35.71919,139.34615],[35.71966,139.34541],[35.72020,139.34465],
+ ...haijima.slice(3,6),[35.72289,139.34240],
+ [35.72372,139.34198],[35.72469,139.34133],[35.72572,139.34080],
+ [35.72669,139.34041],[35.72833,139.33989],[35.72956,139.33951]];
+const haijimaItsukaichi = [...haijima.slice(0,7),[35.72361,139.34159],
+ [35.72403,139.34122],[35.72444,139.34075],[35.72540,139.33961],
+ [35.72621,139.33864],[35.72711,139.33757],[35.72785,139.33667]];
+const haijimaSeibu = [haijima[3],[35.72043,139.34467],[35.71997,139.34533],
+ [35.71948,139.34597],[35.71902,139.34686],[35.71879,139.34757],
+ [35.71866,139.34855],[35.71873,139.34940],[35.71916,139.35058]];
+const haijimaSpacing = lat=>-1+0.55*smooth((lat-35.723)/.0032);
 const takarazuka = [[34.81049,135.34089],[34.81043,135.34155],[34.81026,135.3423],[34.80998,135.3432]];
-const kumamoto = [[32.81599,130.69903],[32.81702,130.69932],[32.81802,130.69953],
- [32.81910,130.69969],[32.82047,130.69962],[32.8220,130.70062]];
+// Use the JR conventional alignment as the reference through the station.
+const kumamoto = [[32.81264,130.69718],[32.81424,130.69782],[32.81538,130.69831],
+ [32.81735,130.69907],[32.81802,130.69933],[32.81904,130.69959],
+ [32.82032,130.69972],[32.82148,130.69959],[32.82255,130.69919],
+ [32.82410,130.69839],[32.82560,130.69760]];
+const kumamotoTram = [[32.81354,130.69837],[32.81461,130.69884],[32.81538,130.69905],
+ [32.81620,130.69906],[32.81735,130.69915],...kumamoto.slice(4,6)];
+const kumamotoKikuchi = [...kumamoto.slice(4,7),[32.82115,130.70015],
+ [32.82225,130.70077],[32.82383,130.70170]];
 
 const guides = new Map([
  [239,[[kabe,1,[132.4468,132.4484,132.45075,132.4514],-.80,'high']]],
@@ -45,26 +84,24 @@ const guides = new Map([
  [612,[[nagamachi,0,[38.2212,38.2245,38.232,38.235],.80]]],
  [435,[[nagamachi,0,[38.2212,38.2245,38.232,38.235],-.62]]],
  [300,[[nagamachiMetro,0,[38.2246,38.2268,38.2313,38.2348],-.60]]],
- [85,[[oji,1,[135.699,135.7005,135.70378,135.7042],-1.06,'high']]],
- [241,[[oji,1,[135.69984,135.70122,135.7069,135.707481],0]]],
- [285,[[oji,1,[135.70336,135.70378,135.7073,135.7096],1.01,'low']]],
  [253,[[fukuchiyama,1,[135.1121,135.114,135.12005,135.1217],0]]],
  [276,[[fukuchiyama,1,[135.1181,135.11856,135.12005,135.12175],0,'low']]],
  [524,[[fukuchiyama,1,[135.1121,135.114,135.11856,135.119],-1.07,'high']]],
  [391,[[hashimoto,1,[139.3400,139.3425,139.3472,139.3495],0]]],
  [422,[[hashimoto,1,[139.3446,139.34509,139.3470,139.3495],1.05,'low']]],
  [51,[[hashimoto,1,[139.3446,139.34509,139.34715,139.3510],-1.05,'low']]],
- [355,[[ogaki,1,[136.6110,136.614,136.6227,136.626],-.55]]],
+ [355,[[ogaki,1,[136.6070,136.6091,136.6227,136.626],lng=>-.55*smooth((lng-136.611)/.0063)]]],
  [321,[[ogaki,1,[136.6178,136.61826,136.6227,136.626],.55,'low']]],
- [584,[[ogaki,1,[136.6110,136.614,136.61826,136.6187],.55,'high']]],
- [416,[[haijima,0,[35.7179,35.7200,35.72418,35.7256],-1]]],
- [397,[[haijima,0,[35.7208,35.72119,35.72418,35.7256],-1,'low']]],
- [442,[[haijima,0,[35.7181,35.7198,35.72418,35.7264],0]]],
- [296,[[haijima,0,[35.7183,35.71970,35.72119,35.72155],1,'high']]],
+ [584,[[yoroAtOgaki,1,[136.6089,136.6104,136.61826,136.6187],lng=>.55*smooth((lng-136.6159)/.00236),'high']]],
+ [416,[[haijima,0,[35.7179,35.7200,35.72870,35.73040],haijimaSpacing]]],
+ [397,[[haijimaItsukaichi,0,[35.7208,35.72119,35.7263,35.7281],lat=>-1+smooth((lat-35.723)/.0028),'low']]],
+ [442,[[haijimaHachiko,0,[35.7171,35.7180,35.7288,35.7303],0]]],
  [155,[[takarazuka,1,[135.3404,135.34089,135.34223,135.3437],.56,'low']]],
  [159,[[takarazuka,1,[135.3404,135.34089,135.34223,135.3437],-.56,'low']]],
- [129,[[kumamoto,0,[32.8160,32.81714,32.81802,32.81855],0,'high']]],
- [132,[[kumamoto,0,[32.8176,32.81802,32.81994,32.822],0,'low']]],
+ [115,[[kumamoto,0,[32.8122,32.81538,32.8239,32.8258],0]]],
+ [108,[[kumamoto,0,[32.8122,32.81538,32.8239,32.8258],-1.45]]],
+ [129,[[kumamotoTram,0,[32.8135,32.81538,32.81802,32.81855],1.1,'high']]],
+ [132,[[kumamotoKikuchi,0,[32.8176,32.81802,32.82225,32.824],lat=>1.1*(1-smooth((lat-32.8204)/.0024)),'low']]],
 ]);
 
 const platform=(point,axis,primary,lines,extra={})=>({point,axis,primary,lines,...extra});
@@ -78,11 +115,11 @@ export const batch05V02Hubs={
  '001200':platform([38.22696,140.88562],[.20,-.98],612,[612,410]),
  '004842':platform([35.39654,139.46647],[.34,.94],203,[203,36,303],{terminalLanes:[[36,-.95],[303,-1.95]]}),
  '006852':platform([34.74591,135.35645],[.985,-.17],157,[157,155],{crossing:true}),
- '007616':platform([34.59746,135.70378],[.998,-.06],241,[241,285,85],{terminals:[85,285]}),
+ '007616':platform(ojiStation,[.999,.025],241,[85,91,241,285],{terminalLanes:[[85,-1.06],[91,-1.06],[285,1.06]]}),
  '005124':platform([35.29657,135.11856],[.96,.28],253,[253,276,524],{terminals:[276,524]}),
  '004253':platform([35.59484,139.34509],[.84,.542],391,[422,391,51],{terminals:[422,51]}),
  '004923':platform([35.36709,136.61826],[1,.02],355,[355,321,584],{joined:[321,584],terminals:[321,584]}),
- '009740':platform([32.81802,130.69953],[.36,-.93],129,[129,132],{joined:[129,132],terminals:[129,132]}),
+ '009740':platform(kumamoto[4],[.27,-.96],129,[129,132],{terminalLanes:[[129,1.1],[132,1.1]]}),
  '003462':platform([35.72119,139.34352],[-.613,-.790],416,[296,442,416,397],{terminals:[296,397]}),
  '006585':platform([34.81049,135.34089],[.97,.24],159,[155,159],{terminals:[155,159]}),
 };
@@ -142,9 +179,17 @@ export function applyBatch05V02Network(network,platforms) {
  for(const station of network.stations){
   if(shiomibashiStops.has(station.id))station.lines=station.lines.map(line=>line===472?SHIOMIBASHI:line);
   if(station.id==='007517')station.lines.push(SHIOMIBASHI);
+  if(station.id==='007616')station.lines.push(91);
   if(station.id==='008030')station.lines.push(140);
   if(koyaOnlyStops.has(station.id))station.lines=station.lines.filter(line=>line!==474);
   if(koyaStops.has(station.id))station.lines.push(472);
+ }
+ const ojiIndex=network.stations.findIndex(station=>station.id==='007616');
+ const shinOjiIndex=network.stations.findIndex(station=>station.id==='007615');
+ for(const edge of network.edges){
+  if(edge.line!==91)continue;
+  if(edge.a===shinOjiIndex)edge.a=ojiIndex;
+  if(edge.b===shinOjiIndex)edge.b=ojiIndex;
  }
  // The original N02 graph used one line ID on both sides of the split.
  network.edges=network.edges.map(edge=>edge.line===472&&
@@ -239,6 +284,19 @@ function hiroshimaTram(route){
 batch05V02Hubs['008030'].joined=[137,140];
 batch05V02Hubs['008030'].terminals=[137,140];
 
+// These terminal leads follow their own alignment beyond the shared platform.
+function replaceLead(points,knots,slot,atEnd=false){
+ const source=atEnd?points.toReversed():points;
+ const boundary=nearest(source,knots.at(-1));
+ const control=[...knots.slice(0,-1),source[boundary].slice(0,2)];
+ const stationSlot=atEnd?-slot:slot;
+ const outerSlot=source[boundary][2];
+ const lead=curve(control,(i,t)=>stationSlot+(outerSlot-stationSlot)*
+  smooth((i+t)/(control.length-1)));
+ const revised=[...lead,...source.slice(boundary+1)];
+ return atEnd?revised.reverse():revised;
+}
+
 export function batch05V02Routes(routes) {
  const amended=[];
  let ojiMain=false;
@@ -249,6 +307,28 @@ export function batch05V02Routes(routes) {
    // line through the station rather than painting the old duplicate.
    if(ojiMain)continue;
    ojiMain=true;
+   amended.push([line,begin,end,curve(oji.toReversed())]);
+   continue;
+  }
+  if(line===241&&begin===22121&&end===22302){
+   amended.push([line,begin,end,replaceLead(points,ojiWest,0)]);
+   continue;
+  }
+  if(line===85&&end===6373){
+   amended.push([line,begin,end,replaceLead(points,ikoma.toReversed(),1.06,true)]);
+   continue;
+  }
+  if(line===91&&begin===6858){
+   amended.push([line,begin,end,replaceLead(points,tawaramoto,-1.06)]);
+   continue;
+  }
+  if(line===285&&begin===29716){
+   amended.push([line,begin,end,replaceLead(points,wakayamaAtOji,1.06)]);
+   continue;
+  }
+  if(line===296&&end===30470){
+   amended.push([line,begin,end,replaceLead(points,haijimaSeibu,-1,true)]);
+   continue;
   }
   if(line===472&&begin===54077){
    const split=nearest(points,[34.62973,135.495]);
@@ -272,7 +352,7 @@ export function batch05V02Routes(routes) {
   let revised=points;
   for(const spec of guides.get(line)??[]){
    // Guides can share the same route but only the named geographic window is edited.
-   if(line===241&&!(begin===22096&&end===22121))continue;
+   if(line===584&&begin!==63902)continue;
    if(line===155&&spec[0]===takarazuka&&begin!==13750)continue;
    revised=blendGuide(revised,...spec);
   }

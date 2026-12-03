@@ -159,7 +159,7 @@ export const reviewedCorridorHubs = {
  '008358':{...platform(wakayama[0],[.71,-.70],474,[474,243,475]),joined:[474,475]},
 };
 
-export const reviewedStationAliases = new Map([['006144','006143']]);
+export const reviewedStationAliases = new Map([['006144','006143'], ['007615','007616']]);
 export const reviewedAddedLines = new Map([
  ['007048',[153]], ['006143',[95]],
 ]);
