@@ -25,7 +25,7 @@ import {mapStroke, routePriority, stationRank, stationSymbolSize} from './japan-
 import {installContinuousWheelZoom} from './japan-continuous-zoom.js';
 import {drawJapanRouteLabels} from './japan-route-labels.js';
 import './japan-route-labels.css';
-import {drawJapanTransfers, indexJapanTransfers} from './japan-transfers.js';
+import {drawJapanTransfers, indexJapanTransfers, isAkihabaraTxPlatform} from './japan-transfers.js';
 import {diagramColor, indexJapanDiagram, selectJapanDiagram, diagramStationShapes, layoutJapanDiagram} from './japan-diagram.js';
 import {fetchOsmDisplay, osmTileKeys, decodeOsmTracks, osmStationPoint} from './japan-osm-display.js';
 import L from 'leaflet';
@@ -312,7 +312,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const confirmedCrossing=sharedHub?.crossing&&[...group.lines].some(line=>sharedHub.lines.includes(line));
    const crossingCenter=confirmedCrossing?project(sharedHub.point):undefined;
    const lineCount=serving.size??serving.length;
-   const crossing=confirmedCrossing?{center:crossingCenter}:lineCount>1
+   const crossing=confirmedCrossing?{center:crossingCenter}:lineCount>1&&!span?.platformNormal
     ? crossingOf(directions(),directions(),center,center,1.2*Math.max(lineWidth,ordinarySize.diameter))
     : undefined;
    candidates.push({id,group,serving,priority,center,actual,span,style,major,protected:selected,selected,
@@ -320,7 +320,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   }
  }
  const circle=(symbol,center=symbol.center,diameter=ordinarySize.diameter,transfer=false,separate=false)=>({
-  ...symbol,center,diameter,radius:diameter/2,separate,
+  ...symbol,center,diameter,radius:diameter/2,separate:separate||Boolean(symbol.group.separateLabel),
   style:{...symbol.style,weight:ordinarySize.border*(transfer?2:1)}
  });
  const capsule=(symbol,members,tracks,bundle)=>{
@@ -376,7 +376,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
  // limits the number of symbols shown per station.
  const represented=new Set();
  const overview=isOverview ? merged.toSorted((a,b)=>Number(Boolean(b.members))-Number(Boolean(a.members))).filter(symbol=>{
-  const ids=(symbol.members??[symbol]).map(member=>member.id);
+  const ids=(symbol.members??[symbol]).map(member=>member.group.separateLabel?member.group:member.id);
   if(ids.some(id=>represented.has(id)))return false;
   for(const id of ids)represented.add(id);
   return true;
@@ -417,7 +417,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    point.x+Math.max(...polygon.map(p=>p.x-center.x))+pad,
    point.y+Math.max(...polygon.map(p=>p.y-center.y))+pad
   ] : [point.x-diameter/2,point.y-diameter/2,point.x+diameter/2,point.y+diameter/2];
-  visibleGroups.push({id,anchor,point,bounds});
+  visibleGroups.push({id,anchor,point,bounds,separateLabel:group.separateLabel});
  }
  stationLayer.eachLayer(layer=>{if(!keep.has(layer)) stationLayer.removeLayer(layer);});
  return {visibleGroups,moved,skipped,denseLabels};
@@ -427,19 +427,20 @@ function drawStationLabels(groups,occupied) {
  const ranked=groups.filter(({point})=>point.x>=0&&point.y>=0&&point.x<=size.x&&point.y<=size.y)
   .sort((a,b)=>Number(isOverviewHub(b.id))-Number(isOverviewHub(a.id)) || stationRanks[b.id].score-stationRanks[a.id].score);
  const labeled=new Set();
- for(const {id,anchor,point,bounds} of ranked){
+ for(const {id,anchor,point,bounds,separateLabel} of ranked){
   const station=network.stations[id];
-  if(labeled.has(id))continue;
-  const width=Math.max(26,station.name.length*13+7);
+  const label=separateLabel??station.name,key=separateLabel??id;
+  if(labeled.has(key))continue;
+  const width=Math.max(26,label.length*13+7);
   const choices=[[bounds[2]-point.x+4,0],[bounds[0]-point.x-width-4,0],
    [8,bounds[1]-point.y-11],[-width-8,bounds[3]-point.y+11]];
   for(const [dx,dy] of choices){
    const rect=[point.x+dx,point.y+dy-8,point.x+dx+width,point.y+dy+8];
    if(rect[0]<4||rect[1]<2||rect[3]>size.y-2||rect[2]>size.x-4||occupied.some(r=>rect[0]<r[2]&&rect[2]>r[0]&&rect[1]<r[3]&&rect[3]>r[1]))continue;
    occupied.push(rect);
-   labeled.add(id);
+   labeled.add(key);
    const className=isMajorOverviewHub(id)?'jp-diagram-label jp-major-station-label':'jp-diagram-label';
-   const icon=L.divIcon({className,html:escape(station.name),iconSize:[width,16],iconAnchor:[-dx,8-dy]});
+   const icon=L.divIcon({className,html:escape(label),iconSize:[width,16],iconAnchor:[-dx,8-dy]});
    L.marker(anchor,{icon,keyboard:false,interactive:false}).addTo(stationLabels);
    break;
   }
@@ -934,6 +935,7 @@ async function loadNetwork(){
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
+    if(isAkihabaraTxPlatform(station.name,group))rendered.separateLabel=station.name+' (TX)';
     if(station.id===TORIDE_ID)rendered.diagramPoint=TORIDE_JR;
     if(group===primarySharedGroup){
      rendered.sharedPlatform=true;

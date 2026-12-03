@@ -27,6 +27,30 @@ export function scene(zoom,bounds){
  Object.assign(spans,alignYokohamaCorridors(paths,gap,project,unproject,source));
  return {paths,spans,project,gap};
 }
+test('the Osaki capsule crosses all four lanes and the three outbound tracks run in order',()=>{
+ for(const zoom of [14,16,18]){
+  const {paths,spans,project,gap}=scene(zoom);
+  const {a,b,platformNormal}=spans.大崎;
+  const sides=(p)=>((p.x-a.x)*platformNormal.y-(p.y-a.y)*platformNormal.x);
+  const atStation=id=>paths.get(id).flatMap(path=>path.map(project)).some(point=>
+   Math.abs(sides(point))<.02&&
+   (point.x-a.x)*platformNormal.x+(point.y-a.y)*platformNormal.y>=-.02&&
+   (point.x-b.x)*platformNormal.x+(point.y-b.y)*platformNormal.y<=.02);
+  for(const line of [600,609,607,384,595])assert.ok(atStation(line),`Osaki lane ${line} at zoom ${zoom}`);
+  for(const lat of [35.62145,35.6226,35.623]){
+   const crossing=line=>paths.get(line).flatMap(path=>path.slice(1).flatMap(([endLat,endLng],index)=>{
+    const [startLat,startLng]=path[index];
+    const t=(lat-startLat)/(endLat-startLat);
+    return t>=0&&t<=1?[startLng+t*(endLng-startLng)]:[];
+   })).filter(lng=>lng>139.72&&lng<139.73);
+   const tracks=[600,607,595].map(crossing);
+   assert.ok(tracks.every(hits=>hits.length===1),`Osaki northbound tracks at ${lat}, zoom ${zoom}`);
+   const [left,middle,right]=tracks.map(([lng])=>project([lat,lng]).x);
+   assert.ok(middle-left>=gap&&right-middle>=gap);
+   assert.ok(Math.abs((middle-left)-(right-middle))<gap*.3);
+  }
+ }
+});
 for(let zoom=11;zoom<=18;zoom++)test(`western lanes and shared station attachments at zoom ${zoom}`,()=>{
  const {paths,spans,project,gap}=scene(zoom);
  for(const [name,definition]of Object.entries({...westernStations,...southernHubs})){

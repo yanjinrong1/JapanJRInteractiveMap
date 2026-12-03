@@ -44,6 +44,15 @@ test('Tokyo cross-operator groups connect, outdoor aliases are gray, and remote 
  assert.ok(!links.some(link=>[link.from,link.to].some(g=>g===groups[3][0]||g===groups[4][0])));
 });
 
+test('Akihabara keeps the TX platform separate while retaining its transfer',()=>{
+ const jr={operator:'東日本旅客鉄道',point:[35.69832,139.77321]};
+ const tx={operator:'首都圏新都市鉄道',point:[35.69904,139.77438]};
+ const metro={operator:'東京地下鉄',point:[35.69796,139.77553]};
+ const links=indexJapanTransfers({stations:[{name:'秋葉原'}]},[[jr,tx,metro]]);
+ assert.ok(links.some(({from,to})=>from===tx||to===tx));
+ assert.ok(links.every(({from,to,outdoor})=>outdoor===(from===tx||to===tx)));
+});
+
 test('N02 station groups generate transfer links throughout Japan without linking nearby namesakes',()=>{
  const coordinates=[[43.06,141.35],[35.17,136.88],[34.70,135.49],[33.59,130.42]];
  const grouped=coordinates.map(([lat,lng])=>[

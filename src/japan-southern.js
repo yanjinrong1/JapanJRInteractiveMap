@@ -52,7 +52,7 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
   return Array.from({length:41},(_,i)=>{const t=i/40,s=1-t;return {x:s*s*s*a.x+3*s*s*t*c.x+3*s*t*t*d.x+t*t*t*b.x,y:s*s*s*a.y+3*s*s*t*c.y+3*s*t*t*d.y+t*t*t*b.y};});
  };
  const delta=(a,b)=>({x:b.x-a.x,y:b.y-a.y});
- const rewrite=(id,north,south,curve)=>{
+ const rewrite=(id,north,south,curve,terminal)=>{
   for(const path of byLine.get(id)||[]){
    let ps=path.map(project);const n=project(north),s=project(south);
    const nearest=p=>ps.reduce((a,b,i)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(ps[a].x-p.x,ps[a].y-p.y)?i:a,0);
@@ -60,6 +60,8 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
    if(a===b||Math.hypot(ps[a].x-n.x,ps[a].y-n.y)>reach||Math.hypot(ps[b].x-s.x,ps[b].y-s.y)>reach)continue;
    const reverse=a>b;if(reverse){ps.reverse();a=ps.length-1-a;b=ps.length-1-b;}
    if(id===384&&Math.hypot(ps[0].x-n.x,ps[0].y-n.y)<reach)a=0;
+   if(terminal==='north')a=0;
+   if(terminal==='south')b=ps.length-1;
    const points=curve(ps[a],ps[b],delta(ps[Math.max(0,a-1)],ps[a]),delta(ps[b],ps[Math.min(ps.length-1,b+1)]));
    const next=[...ps.slice(0,a),...points,...ps.slice(b+1)];if(reverse)next.reverse();path.splice(0,path.length,...next.map(unproject));
   }
@@ -91,14 +93,32 @@ export function alignSouthernCorridors(byLine,gap,project,unproject,routes){
  rewrite(601,[35.62768,139.737982],[35.497,139.666],(a,b,from,to)=>{
   const ps=samples(35.610,35.501,601,center);return [...bezier(a,ps[0],{x:0,y:1},delta(ps[0],ps[1])),...ps,...bezier(ps.at(-1),b,delta(ps.at(-2),ps.at(-1)),to)];
  });
- const a=at(freight,35.61975,-1),b=at(freight,35.61975,2);
- // Pin the five service records to the four visible Osaki lanes.
- for(const [id,slot]of [[600,-1],[609,-1],[607,0],[384,1],[595,2]]){
-  const target=at(freight,35.61975,slot);let best;
-  for(const path of byLine.get(id)||[])for(let i=0;i<path.length;i++){
-   const p=project(path[i]),d=Math.hypot(p.x-target.x,p.y-target.y);if(!best||d<best.d)best={path,i,d};
+ const station=35.61975;
+ const north=35.6228,south=35.61865;
+ // Rebuild the approaches together. The Rinkai terminal lane opens out of
+ // the three-track spacing on the north side and shares the station tangent.
+ for(const [id,slot,terminal]of [[600,-1,'south'],[609,-1,'north'],[607,0],[384,1,'north'],[595,2]]){
+  const first=terminal==='north'?station:north;
+  const last=terminal==='south'?station:south;
+  const lane=lat=>at(freight,lat,slot-(id===595?blend(station+.00008,35.62115,lat):0));
+  const section=[first,station,last];
+  const points=[];
+  for(let i=0;i<section.length-1;i++){
+   const from=section[i],to=section[i+1];
+   if(from===to)continue;
+   const steps=Math.ceil((from-to)/.00006);
+   for(let j=0;j<steps;j++)points.push(lane(from+(to-from)*j/steps));
   }
-  if(best&&best.d<gap*8+Math.abs(project([35.62,139.73]).x-project([35.62,139.725]).x))best.path[best.i]=unproject(target);
+  points.push(lane(last));
+  const approachNorth=terminal==='north'?station:north+.0006;
+  const approachSouth=terminal==='south'?station:south-.00065;
+  rewrite(id,freight(approachNorth),freight(approachSouth),(a,b,from,to)=>[
+   ...(terminal==='north'?[]:bezier(a,points[0],from,delta(points[0],points[1])).slice(0,-1)),
+   ...points,
+   ...(terminal==='south'?[]:bezier(points.at(-1),b,delta(points.at(-2),points.at(-1)),to).slice(1))
+  ],terminal);
  }
- return {a,b,distance:3*gap};
+ const a=at(freight,station,-1),b=at(freight,station,2);
+ const platformNormal={x:(b.x-a.x)/(3*gap),y:(b.y-a.y)/(3*gap)};
+ return {a,b,distance:3*gap,platformNormal};
 }

@@ -71,6 +71,8 @@ const outdoorPairs = [
  ['八王子','京王八王子'], ['豪徳寺','山下']
 ];
 const inTokyo = ([lat,lng]) => lat>=35.48 && lat<=35.9 && lng>=138.9 && lng<=139.93;
+export const isAkihabaraTxPlatform = (name,group) =>
+ name==='秋葉原'&&group.operator==='首都圏新都市鉄道';
 
 export function indexJapanTransfers(network, stationGroups, junctions=new Map()) {
  const links=[], seen=new Set();
@@ -106,7 +108,8 @@ export function indexJapanTransfers(network, stationGroups, junctions=new Map())
     const key=[ids.get(a.group),ids.get(b.group)].sort((x,y)=>x-y).join(':');
     if(!seen.has(key) && root(a.group)!==root(b.group)){
      parents.set(root(b.group),root(a.group));
-     const outdoor=outdoorPairs.some(pair=>pair.includes(a.name)&&pair.includes(b.name)&&a.name!==b.name)
+     const outdoor=isAkihabaraTxPlatform(a.name,a.group)||isAkihabaraTxPlatform(b.name,b.group)
+      || outdoorPairs.some(pair=>pair.includes(a.name)&&pair.includes(b.name)&&a.name!==b.name)
       || (a.name===b.name && ['蔵前','浅草'].includes(a.name) && a.station===b.station && shortest>150);
      links.push({from:a.group,to:b.group,outdoor});
      seen.add(key);
