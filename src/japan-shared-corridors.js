@@ -1,3 +1,4 @@
+import {batch00Hubs} from './japan-batch00-corridors.js';
 import {batch05V02Hubs} from './japan-batch05-v02.js';
 import {batch05SharedPlatformHubs} from './japan-batch05-platforms.js';
 import {reviewedCorridorHubs,reviewedCorridorRoutes} from './japan-reviewed-corridors.js';
@@ -28,7 +29,7 @@ export const sharedCorridorHubs={
 };
 
 export const originalBatch05CorridorHubs={...sharedCorridorHubs,...reviewedCorridorHubs,...batch05SharedPlatformHubs};
-export const allSharedCorridorHubs={...originalBatch05CorridorHubs,...batch05V02Hubs};
+export const allSharedCorridorHubs={...originalBatch05CorridorHubs,...batch05V02Hubs,...batch00Hubs};
 
 // Separate the line strokes through the physical platform corridor only.
 const mappedLaneWindows={
@@ -436,7 +437,7 @@ export function alignSharedCorridors(byLine,gap,project,unproject,bounds,hubs=al
   const visible=hub.joined?regionalPlatformIntersects(hub,bounds):bounds.contains(hub.point);
   if(!visible||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
-  const span=(reviewedCorridorHubs[id]||batch05V02Hubs[id]===hub||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
+  const span=(reviewedCorridorHubs[id]||batch05V02Hubs[id]===hub||batch00Hubs[id]===hub||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }

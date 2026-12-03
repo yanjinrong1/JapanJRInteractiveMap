@@ -1,3 +1,4 @@
+import {batch00Routes,removeDuplicateSotetsuLink} from './japan-batch00-corridors.js';
 import {applyBatch05V02Network,batch05NoTransfer,batch05V02Routes,batch05V02StationGroups} from './japan-batch05-v02.js';
 import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
 import {reviewedStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
@@ -847,7 +848,7 @@ async function loadNetwork(){
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
   if(payload?.version===2){
    const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
-   japanDiagram=indexJapanDiagram(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)));
+   japanDiagram=indexJapanDiagram(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits))));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -858,6 +859,7 @@ async function loadNetwork(){
   if(!japanDiagram||!platforms)await loadN02Display();
   if(japanDiagram){
    applyBatch05V02Network(network,platforms);
+   removeDuplicateSotetsuLink(network);
    addHokurikuExtensionStation(network);
   }
   $('#station-count').textContent=network.stations.length.toLocaleString();
@@ -878,6 +880,7 @@ async function loadNetwork(){
    if(japanDiagram){
     unifySangiPlatforms(station,groups);
     groups=batch05V02StationGroups(station,groups);
+    if(station.id==='004501')groups=groups.filter(group=>!group.lines.delete(593)||group.lines.size);
    }
    if(japanDiagram&&reviewedAddedLines.has(station.id)){
     station.lines=[...new Set([...station.lines,...reviewedAddedLines.get(station.id)])];

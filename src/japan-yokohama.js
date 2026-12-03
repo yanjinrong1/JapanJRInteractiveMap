@@ -1,12 +1,11 @@
 import {alignOfunaGeography} from './japan-ofuna.js';
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 export const southernHubs={
- 大船:{point:[35.354107,139.53123],lines:[607,601,597,596,391],slots:[-1,0,1,2,3]},
+ 大船:{point:[35.354107,139.53123],lines:[607,601,597,596,209,391],slots:[-1,0,1,2,2,3]},
  横浜:{point:[35.466435,139.62235],lines:[304,607,601,597,596,391,72,365,35],slots:[-3.5,-2.5,-1.5,-.5,.5,1.5,2.5,3.5,3.5]},
  東神奈川:{point:[35.477875,139.633165],lines:[596,391],slots:[.5,1.5]},
  鶴見:{point:[35.50794,139.67579],lines:[596,431],slots:[1.5,2.5]},
- 川崎:{point:[35.531365,139.69681],lines:[438,597,596],slots:[-1.5,-.5,.5]},
- 羽沢横浜国大:{point:[35.481229,139.586135],lines:[609,610,593],slots:[-1,0,1]}
+ 川崎:{point:[35.531365,139.69681],lines:[438,597,596],slots:[-1.5,-.5,.5]}
 };
 // A shared monotone cubic guide gives every lane the same tangent. Independent
 // source vertices otherwise introduce little elbows when the map is zoomed out.
@@ -102,10 +101,7 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
  const localAt=(name,index)=>{
   const hub=southernHubs[name],slot=hub.slots[index];
   if(name==='大船')return ofunaPlatform(slot);
-  if(name!=='羽沢横浜国大')return at(jk,hub.point[0],slot);
-  const c=project(hub.point),a=project([35.4808,139.5845]),b=project([35.4816,139.5878]);
-  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
-  return {x:c.x-dy/d*slot*gap,y:c.y+dx/d*slot*gap};
+  return at(jk,hub.point[0],slot);
  };
  for(const [name,hub]of Object.entries(southernHubs)){
   if(!hub.lines.some(id=>byLine.has(id)))continue;
@@ -113,7 +109,7 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
   for(let k=0;k<hub.lines.length;k++){
    const id=hub.lines[k],target=localAt(name,k),center=project(hub.point);let best;
    if(name==='川崎'&&id===438)continue;
-   const terminal=name==='大船'&&[596,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='鶴見'&&id===431||name==='羽沢横浜国大'&&[609,610].includes(id);
+   const terminal=name==='大船'&&[596,209,391].includes(id)||name==='横浜'&&[304,365,35].includes(id)||name==='鶴見'&&id===431;
    for(const path of byLine.get(id)||[]){
     const indices=terminal?[0,path.length-1]:path.map((_,i)=>i);
     for(const i of indices){const p=project(path[i]),d=distance(p,terminal?center:target);if(!best||d<best.d)best={path,i,d};}
@@ -130,7 +126,8 @@ export function alignYokohamaCorridors(byLine,gap,project,unproject,routes){
     }else{
      let length=0;while(hook>0&&length<radius){length+=distance(ps[hook],ps[hook-1]);hook--;}
     }
-    const axis=name==='羽沢横浜国大'?{x:-1,y:.3}:(()=>{const a=project(jk(hub.point[0]+.0002)),b=project(jk(hub.point[0]-.0002));return {x:b.x-a.x,y:b.y-a.y};})();
+    const a=project(jk(hub.point[0]+.0002)),b=project(jk(hub.point[0]-.0002));
+    const axis={x:b.x-a.x,y:b.y-a.y};
     const direction=(target.x-ps[hook].x)*axis.x+(target.y-ps[hook].y)*axis.y>=0?1:-1;
     const from=hook?{x:ps[hook].x-ps[hook-1].x,y:ps[hook].y-ps[hook-1].y}:{x:target.x-ps[hook].x,y:target.y-ps[hook].y};
     const next=[...ps.slice(0,hook),...approach(ps[hook],target,from,{x:axis.x*direction,y:axis.y*direction},gap)];
