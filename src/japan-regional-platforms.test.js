@@ -5,12 +5,13 @@ import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-d
 import {mapStroke} from './japan-map-scale.js';
 import {regionalPlatformHubs} from './japan-regional-platforms.js';
 import {regionalPlatformData} from './japan-regional-platforms-data.js';
-import {regionalSurveyRoutes} from './japan-regional-survey.js';
+import {regionalSurveyRoutes,unifySangiPlatforms} from './japan-regional-survey.js';
 import {alignSharedCorridors} from './japan-shared-corridors.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../public-japan/japan/'+name+'.json',import.meta.url)));
 const diagram=indexJapanDiagram(regionalSurveyRoutes(read('diagram').routes));
 const stations=new Map(read('network').stations.map(station=>[station.id,station]));
+for(const station of stations.values())unifySangiPlatforms(station,[]);
 const radians=Math.PI/180;
 const mercator=lat=>Math.asinh(Math.tan(lat*radians))/radians;
 

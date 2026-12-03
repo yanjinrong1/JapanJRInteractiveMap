@@ -36,7 +36,7 @@
 | [弥富](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005655&zoom=16.8) | 関西線 · 尾西線 | [OSM way 24459267](https://www.openstreetmap.org/way/24459267) · [OSM way 870342185](https://www.openstreetmap.org/way/870342185) |
 | [多治見](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005009&zoom=16.8) | 中央線 · 太多線 | [OSM way 642824228](https://www.openstreetmap.org/way/642824228) · [OSM way 885810406](https://www.openstreetmap.org/way/885810406) |
 | [金谷](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006547&zoom=16.8) | 東海道線 · 大井川本線 | [OSM way 41703836](https://www.openstreetmap.org/way/41703836) · [OSM way 68422927](https://www.openstreetmap.org/way/68422927) |
-| [近鉄富田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005982&zoom=16.8) | 名古屋線 · 近鉄連絡線 | [OSM way 240488621](https://www.openstreetmap.org/way/240488621) · [OSM way 181522311](https://www.openstreetmap.org/way/181522311) |
+| [近鉄富田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005982&zoom=16.8) | 名古屋線 · 三岐線 | [OSM way 240488621](https://www.openstreetmap.org/way/240488621) · [OSM way 181522311](https://www.openstreetmap.org/way/181522311) |
 | [沼津](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005689&zoom=16.8) | 東海道線 · 御殿場線 | [OSM way 478534910](https://www.openstreetmap.org/way/478534910) · [OSM way 856809211](https://www.openstreetmap.org/way/856809211) |
 | [敦賀](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004003&zoom=16.8) | 北陸線 · 小浜線 | [OSM way 523799981](https://www.openstreetmap.org/way/523799981) · [OSM way 24588460](https://www.openstreetmap.org/way/24588460) |
 | [枇杷島](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005349&zoom=16.8) | 東海道線 · 城北線 | [OSM way 241409356](https://www.openstreetmap.org/way/241409356) · [OSM way 241409367](https://www.openstreetmap.org/way/241409367) |
@@ -87,6 +87,6 @@
 ## 返修
 
 - [弥富](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005655&zoom=16.8) 至桑名的关西线用 OSM 的 JR 轨道替换旧示意路径，局部平滑接回两端。
-- [近鉄富田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005982&zoom=16.8) 的旅客线经三岐朝明信号场接回大矢知。JR 富田是货运接点，快照缺失的进路用虚线示意。[三岐铁道营运资料](https://sangirail.co.jp/kouhou/benri/route/s-business/)
+- [近鉄富田](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005982&zoom=16.8) 的旅客线经三岐朝明信号场接回大矢知。近鉄富田与 JR 富田两个方向统一显示为三岐線。JR 富田是货运接点，快照缺失的进路按示意线位绘制，并在站区与关西本线平行。[三岐铁道营运资料](https://sangirail.co.jp/kouhou/benri/route/s-business/)
 - [敦賀](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004003&zoom=16.8) 接入金沢至敦賀的北陆新干线实轨和沿途各站。新干线和在来线按各自站台位置显示。[JR 西日本工程资料](https://www.westjr.co.jp/railroad/project/project1/)
-- [枇杷島](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005349&zoom=16.8) 用 OSM 的城北线和东海道本线进路重画站区，平滑展开同站的两条线位。
+- [枇杷島](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005349&zoom=16.8) 用 OSM 的城北线和东海道本线进路重画站区，按东海道新干线、东海道线、城北线从左到右排列。站块只跨东海道线与城北线。新干线按实轨通过。

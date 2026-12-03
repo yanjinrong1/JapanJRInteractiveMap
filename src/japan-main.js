@@ -1,4 +1,4 @@
-import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,tomidaFreightLink} from './japan-regional-survey.js';
+import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
 import {alignSharedCorridors,sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
 import {regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
 import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
@@ -516,13 +516,6 @@ function drawMap(){
    const overviewWidth=Math.max(1,weight*.55);
    const lineWidth=overviewWidth+(weight-overviewWidth)*fadeStep(zoom,10);
    labelPaths=byLine;
-   if(zoom>=11&&bounds.intersects(L.latLngBounds(tomidaFreightLink))){
-    const freight=L.polyline(tomidaFreightLink,{renderer:routeRenderer,
-     color:diagramColor(network.lines[176]),weight:lineWidth*.65, dashArray:'5 4',
-     opacity:highlightedLines.size&&!highlightedLines.has(176)?.24:.94,
-     smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
-    freight.bindTooltip('三岐鉄道三岐線 · 貨物線（JR富田）');
-   }
    const overpasses=[];
    const paint=(id,paths)=>L.polyline(paths,{renderer:routeRenderer,color:diagramColor(network.lines[id]),weight:lineWidth,
     opacity:highlightedLines.size ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
@@ -865,6 +858,7 @@ async function loadNetwork(){
     for(const group of groups)group.lines.delete(SOBU_MAIN);
     groups=groups.filter(group=>group.lines.size);
    }
+   if(japanDiagram) unifySangiPlatforms(station,groups);
    const sharedHub=sharedPlatforms[station.id];
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
    if(japanDiagram&&station.id===makuhariJrId)station.lines=[...new Set([...station.lines,...sharedHub.lines])];

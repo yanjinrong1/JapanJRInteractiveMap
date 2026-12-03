@@ -4,7 +4,7 @@ const HOKURIKU = 588;
 
 // Freight trains use the original main line to JR Tomida. The source
 // snapshot omits the freight-only link, so this is a schematic connection.
-export const tomidaFreightLink = [
+const tomidaFreightLink = [
  survey.kintetsuLink[0].slice(0,2),
  [35.01544,136.64931], [35.01529,136.64962],
  [35.01507,136.64991], [35.01479,136.65016],
@@ -38,15 +38,25 @@ function splice(points, {start, end, points: surveyed}) {
  return [...points.slice(0, start), ...blend, ...points.slice(end)];
 }
 
+function biwajimaTaper(lng) {
+ const t = Math.max(0, Math.min(1, (.009 - Math.abs(lng - 136.861)) / .007));
+ return t * t * (3 - 2 * t);
+}
+
 export function regionalSurveyRoutes(routes) {
- return routes.map(route => {
+ const revisedRoutes = routes.map(route => {
   const [line, begin, end, points] = route;
   let revised;
   if (line === 346 && begin === 34897) revised = splice(points, survey.kansai);
-  if (line === 355 && begin === 36480) revised = splice(points, survey.tokaido);
+  if (line === 354 && begin === 36336) revised = splice(points, survey.tokaidoShinkansen);
+  if (line === 355 && begin === 36480) revised = splice(points, survey.tokaido).map(point => {
+   const [lat, lng, slot] = point;
+   const t = biwajimaTaper(lng);
+   return t ? [lat, lng, slot + .28 * t] : point;
+  });
   if (line === 345) revised = survey.johoku.map(([lat, lng]) => {
-   const t = Math.max(0, Math.min(1, (136.868 - lng) / .006));
-   return [lat, lng, .5 * t * t * (3 - 2 * t)];
+   const t = biwajimaTaper(lng);
+   return [lat + .00025 * t, lng + .0002 * t, -.78 * t];
   });
   if (line === 176) revised = [...survey.sangi, ...points.slice(1)];
   if (line === 175) revised = survey.kintetsuLink.map(([lat, lng], index, path) => {
@@ -56,8 +66,13 @@ export function regionalSurveyRoutes(routes) {
   if (line === HOKURIKU && begin === 64095) {
    revised = [...survey.hokuriku.slice().reverse(), ...points.slice(1)];
   }
-  return revised ? [line, begin, end, revised] : route;
+  return revised ? [line === 175 ? 176 : line, begin, end, revised] : route;
  });
+ const branch = tomidaFreightLink.map(([lat, lng], index) => {
+  const t = Math.min(1, Math.max(0, (index - 4) / 5));
+  return [lat, lng, .5 * t * t * (3 - 2 * t)];
+ });
+ return [...revisedRoutes, [176, null, null, branch]];
 }
 
 export function addHokurikuExtensionStation(network) {
@@ -78,4 +93,16 @@ export function hokurikuExtensionPlatforms(station, groups, line) {
 
 function distanceSquared([lat, lng], [targetLat, targetLng]) {
  return (lat - targetLat) ** 2 + ((lng - targetLng) * .81) ** 2;
+}
+
+export function unifySangiPlatforms(station, groups) {
+ if (station.id === '005982') {
+  station.lines = station.lines.map(line => line === 175 ? 176 : line);
+  for (const group of groups) if (group.lines.delete(175)) group.lines.add(176);
+ }
+ if (station.id === '005977') {
+  station.lines = [...station.lines, 176];
+  const platform = groups.find(group => group.lines.has(346));
+  platform?.lines.add(176);
+ }
 }
