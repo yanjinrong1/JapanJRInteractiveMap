@@ -5,9 +5,9 @@ export const westernStations={
  代々木:{point:[35.68378,139.701525],lines:[595,599],slots:[-1.4,-.4]},
  大崎:{point:[35.61975,139.727895],lines:[600,609,607,384,595],slots:[-1,-1,0,1,2]},
  目黒:{point:[35.632485,139.71566],lines:[367,373,379],slots:[-3,-3,-3]},
- 新宿:{point:[35.689985,139.69921],lines:[48,204,595,599,598,600,607],slots:[-4,-3,-2,-1,0,1,2]},
+ 新宿:{point:[35.689985,139.69921],lines:[48,204,595,599,598,600,607],slots:[-4,-3,-2,-1,0,1,2],fixedPlatform:true},
  渋谷:{point:[35.658534,139.699749],lines:[595,600,607],slots:[-1,0,1]},
- 池袋:{point:[35.72766,139.71083],lines:[463,595,600,607,295],slots:[-2,-1,0,1,2]}
+ 池袋:{point:[35.72766,139.71083],lines:[463,595,600,607,295],slots:[-2,-1,0,1,2],fixedPlatform:true}
 };
 const step=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
 const band=(a,b,c,d,x)=>step(a,b,x)*(1-step(c,d,x));
@@ -112,6 +112,10 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   const index=nearest(spine,project(station.point)),a=at(index,station.slots[0]),b=at(index,station.slots.at(-1));
   if(!station.lines.some(id=>byLine.has(id)))continue;
   spans[name]=distance(a,b)>0?{a,b,distance:distance(a,b)}:{a:at(index,station.slots[0]-.5),b:at(index,station.slots[0]+.5),distance:gap};
+  if(station.fixedPlatform){
+   spans[name].laneCount=new Set(station.slots).size;
+   spans[name].platformNormal=vector(a,b);
+  }
   for(let j=0;j<station.lines.length;j++){
    const line=station.lines[j];if(['新宿地下','代々木','目黒','大崎'].includes(name))continue;if([595,598,599,600,607,384].includes(line))continue;
    const target=at(index,station.slots[j]);

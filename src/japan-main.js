@@ -51,7 +51,8 @@ const minMajorStationLabelZoom=11.5, minStationLabelZoom=12.6, allStationLabelZo
 const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18,zoomSnap:0,zoomAnimation:!reducedMotion.matches,
  scrollWheelZoom:false,bounceAtZoomLimits:false,preferCanvas:true}).setView([37,137.2],5);
 const finishWheelZoom=installContinuousWheelZoom(map,reducedMotion);
-let basemapLayer,vectorLayer,dark=false,basemapGeneration=0,basemapStyle='dark',basemapTimer,vectorPromise;
+const defaultBasemapStyle='positron';
+let basemapLayer,vectorLayer,dark=false,basemapGeneration=0,basemapStyle=defaultBasemapStyle,basemapTimer,vectorPromise;
 let lineWeight='bold';try{lineWeight=localStorage.getItem('japan-rail-line-weight')==='fine'?'fine':'bold';}catch{}
 const attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 map.createPane('baseTiles');map.getPane('baseTiles').style.zIndex=200;
@@ -62,13 +63,13 @@ function ensureRaster(){
  basemapLayer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'baseTiles',maxZoom:19,attribution,keepBuffer:1,updateWhenIdle:true}).addTo(map);
  basemapLayer.on('tileerror',()=>{if(!vectorLayer){document.querySelector('#basemap-status').textContent='OSM 备用瓦片也无法加载，请检查网络后重试。';document.querySelector('#basemap-retry').hidden=false;}});
 }
-async function setBasemap(style){
- if(!['positron','dark','liberty','osm'].includes(style))style='dark';
+async function setBasemap(style,remember=false){
+ if(!['positron','dark','liberty','osm'].includes(style))style=defaultBasemapStyle;
  basemapStyle=style;const generation=++basemapGeneration;clearTimeout(basemapTimer);
  if(vectorLayer){map.removeLayer(vectorLayer);vectorLayer=null;}
  dark=style==='dark';document.body.classList.toggle('dark-map',dark);setRasterStyle(style);ensureRaster();
  document.querySelectorAll('[name="basemap"]').forEach(r=>r.checked=r.value===style);
- try{localStorage.setItem('japan-rail-basemap',style);}catch{}
+ if(remember)try{localStorage.setItem('japan-rail-basemap',style);}catch{}
  const name={dark:'OpenFreeMap Dark',positron:'OpenFreeMap Positron',liberty:'OpenFreeMap Liberty'}[style];
  const status=document.querySelector('#basemap-status'),retry=document.querySelector('#basemap-retry');retry.hidden=true;
  drawMap();
@@ -343,7 +344,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const laneOffsets=tracks.map(p=>(p.x-center.x)*unit.x+(p.y-center.y)*unit.y).sort((a,b)=>a-b);
   const count=laneOffsets.filter((v,i)=>i===0||v-laneOffsets[i-1]>=lineWidth*.45).length;
   const servedCount=new Set(members.flatMap(member=>[...member.serving])).size;
-  const lineCount=bundle?count:Math.max(2,count,Math.min(servedCount,Math.round(span/(lineWidth*1.2))+1));
+  const lineCount=fallback?.laneCount??(bundle?count:Math.max(2,count,Math.min(servedCount,Math.round(span/(lineWidth*1.2))+1)));
   const style={...symbol.style,weight:capsuleStationBorder(zoom,lineCount,ordinarySize.border)};
   const {polygon,width}=capsuleStationBlock(center,unit,span,lineWidth,style.weight,lineCount);
   return {...symbol,center,polygon,diameter:width,style};
@@ -354,6 +355,14 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const lead=members.toSorted((a,b)=>Number(b.protected)-Number(a.protected)||Number(b.major)-Number(a.major)||b.priority-a.priority)[0];
   const symbol=component.members?{...lead,members}:lead;
   const crossing=component.center&&component.kind==='crossing'?component.center:members.find(member=>member.crossing)?.crossing.center;
+  const fixed=members.find(member=>member.span?.laneCount);
+  if(fixed){
+   const separateCrossing=splitCrossings&&crossing;
+   const platform=component.members&&!separateCrossing?{...fixed,members}:fixed;
+   const shape=capsule(platform,[fixed],[]);
+   return separateCrossing?[shape,...members.filter(member=>member!==fixed)
+    .map(member=>circle(member,member.actual,ordinarySize.diameter,false,true))]:shape;
+  }
   const tracks=component.tracks??((lead.span?.a||lead.lineCount>1)?lead.directions():[]);
   if(crossing){
    const bundle=parallelStationTracks(tracks,network.lines,lineWidth);
@@ -794,7 +803,7 @@ $('#legend-close').onclick=()=>showPanel('#legend-panel','#legend-toggle',false,
 $('#zoom-in').onclick=()=>{finishWheelZoom();map.zoomIn();};
 $('#zoom-out').onclick=()=>{finishWheelZoom();map.zoomOut();};
 $('#reset-view').onclick=()=>{finishWheelZoom();resetView();};
-for(const radio of document.querySelectorAll('[name="basemap"]'))radio.onchange=()=>{if(radio.checked)setBasemap(radio.value);};
+for(const radio of document.querySelectorAll('[name="basemap"]'))radio.onchange=()=>{if(radio.checked)setBasemap(radio.value,true);};
 for(const radio of document.querySelectorAll('[name="line-weight"]')){radio.checked=radio.value===lineWeight;radio.onchange=()=>{lineWeight=radio.value;try{localStorage.setItem('japan-rail-line-weight',lineWeight);}catch{}invalidateDraw();};}
 $('#basemap-retry').onclick=()=>{vectorPromise=null;setBasemap(basemapStyle);};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(timetableVisible()){closeTimetable(true);return;}for(const [p,b] of [['#source-panel','#about'],['#layer-panel','#layers-toggle'],['#legend-panel','#legend-toggle']])if(!$(p).hidden)showPanel(p,b,false,true);$('#jp-options')?.replaceChildren();}});
@@ -836,7 +845,7 @@ $('#snapshot-select').onchange=async event=>{
  renderRailSource();
  invalidateDraw();
 };
-let initialBasemap='dark';try{initialBasemap=localStorage.getItem('japan-rail-basemap')||'dark';}catch{}
+let initialBasemap=defaultBasemapStyle;try{initialBasemap=localStorage.getItem('japan-rail-basemap')||defaultBasemapStyle;}catch{}
 setBasemap(initialBasemap);refreshIcons();
 async function loadNetwork(){
  $('#panel').innerHTML='<p class="jp-empty" role="status">正在加载日本全国铁路与车站…</p>';

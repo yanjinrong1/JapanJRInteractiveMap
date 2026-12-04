@@ -27,6 +27,17 @@ export function scene(zoom,bounds){
  Object.assign(spans,alignYokohamaCorridors(paths,gap,project,unproject,source));
  return {paths,spans,project,gap};
 }
+test('Ikebukuro and Shinjuku use their drawn platform lane counts',()=>{
+ for(const zoom of [14,16,18]){
+  const {spans,gap}=scene(zoom);
+  for(const [name,count] of [['池袋',5],['新宿',7]]){
+   const {a,b,laneCount,platformNormal,distance}=spans[name];
+   assert.equal(laneCount,count);
+   assert.deepEqual(platformNormal,{x:b.x-a.x,y:b.y-a.y});
+   assert.ok(Math.abs(distance-(count-1)*gap)<1e-6);
+  }
+ }
+});
 test('the Osaki capsule crosses all four lanes and the three outbound tracks run in order',()=>{
  for(const zoom of [14,16,18]){
   const {paths,spans,project,gap}=scene(zoom);
