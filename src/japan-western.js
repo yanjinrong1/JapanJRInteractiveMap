@@ -1,7 +1,6 @@
 import {southernHubs} from './japan-yokohama.js';
 // One geographic centreline and fixed service lanes, independent of the viewport.
 export const westernStations={
- 新宿地下:{point:[35.68843,139.69862],lines:[608,380,381],slots:[-5,-4,-3]},
  代々木:{point:[35.68378,139.701525],lines:[595,599],slots:[-1.4,-.4]},
  大崎:{point:[35.61975,139.727895],lines:[600,609,607,384,595],slots:[-1,-1,0,1,2]},
  目黒:{point:[35.632485,139.71566],lines:[367,373,379],slots:[-3,-3,-3]},
@@ -68,6 +67,45 @@ function transition(a,b,from,to){
  });
 }
 const vector=(a,b)=>({x:b.x-a.x,y:b.y-a.y});
+
+const shinsenShinjuku=[35.68843,139.69862];
+function alignShinjukuKeio(byLine,mainPlatform,throughPlatform,project,unproject){
+ const eastNortheast={x:1,y:-.38};
+ const north={x:0,y:-1};
+ // Orient each section from the retained route towards its Shinjuku terminal.
+ function approach(id,stop,join,controls,inward){
+  const station=project(stop),entry=project(join);
+  const reach=distance(station,project([stop[0],stop[1]+.0015]));
+  for(const path of byLine.get(id)||[]){
+   let points=path.map(project);
+   if(points.length<3)continue;
+   const reversed=distance(points[0],station)<distance(points.at(-1),station);
+   if(reversed)points=points.toReversed();
+   if(distance(points.at(-1),station)>reach)continue;
+   const index=nearest(points,entry);
+   if(index<1||index>=points.length-1||distance(points[index],entry)>reach*.55)continue;
+   const pins=[points[index],...controls];
+   const tangents=pins.map((p,i)=>i===0?vector(points[index-1],p):
+    i===pins.length-1?inward:vector(pins[i-1],pins[i+1]));
+   const drawn=pins.slice(1).flatMap((p,i)=>transition(pins[i],p,tangents[i],tangents[i+1]).slice(1));
+   const next=[...points.slice(0,index+1),...drawn];
+   if(reversed)next.reverse();
+   path.splice(0,path.length,...next.map(unproject));
+  }
+ }
+ // Follow the southern approach, then turn into the west side of the
+ // surface station. The last tangent is parallel to the station tracks.
+ approach(48,westernStations.新宿.point,[35.68391,139.69191],[
+  ...[[35.68555,139.69357],[35.68665,139.69563],[35.68755,139.69739]].map(project),
+  {x:mainPlatform.x,y:project([35.68863,139.69921]).y},mainPlatform
+ ],north);
+ approach(608,shinsenShinjuku,[35.68502,139.6921],[
+  ...[[35.68608,139.69356],[35.68725,139.69562]].map(project),throughPlatform
+ ],eastNortheast);
+ // Both sides of the operator change share the same point and tangent.
+ approach(380,shinsenShinjuku,[35.6893,139.70163],[throughPlatform],{x:-eastNortheast.x,y:-eastNortheast.y});
+}
+
 export function alignWesternCorridor(byLine,gap,project,unproject,routes){
  const raw=reference(routes);if(!gap||!raw||!byLine.has(595))return {};
  const spine=raw.map(project),ike=nearest(spine,project(westernStations.池袋.point));
@@ -117,7 +155,7 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
    spans[name].platformNormal=vector(a,b);
   }
   for(let j=0;j<station.lines.length;j++){
-   const line=station.lines[j];if(['新宿地下','代々木','目黒','大崎'].includes(name))continue;if([595,598,599,600,607,384].includes(line))continue;
+   const line=station.lines[j];if(['代々木','目黒','大崎'].includes(name))continue;if([48,595,598,599,600,607,384].includes(line))continue;
    const target=at(index,station.slots[j]);
    for(const path of byLine.get(line)||[]){
     let ps=path.map(project);if(ps.length<2)continue;
@@ -134,11 +172,10 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   }
  }
  applyWesternClearance(byLine,gap,project,unproject,raw);
- for(const name of ['新宿地下','代々木','目黒','大崎']){
+ for(const name of ['代々木','目黒','大崎']){
   const station=westernStations[name],index=nearest(spine,project(station.point));
   for(let k=0;k<station.lines.length;k++){
    const line=station.lines[k];
-   if(line===381&&name==='新宿地下')continue;
    const target=at(index,station.slots[k]);
    for(const path of byLine.get(line)||[]){
     const points=path.map(project),j=nearest(points,project(station.point)),origin=points[j];
@@ -156,7 +193,7 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
   if(!spans[name])continue;
   const index=nearest(spine,project(station.point));
   for(let k=0;k<station.lines.length;k++){
-   if(station.lines[k]===381&&name==='新宿地下')continue;
+   if(name==='新宿'&&station.lines[k]===48)continue;
    const target=at(index,station.slots[k]);let best;
    for(const path of byLine.get(station.lines[k])||[]){
     const points=path.map(project),j=nearest(points,target),d=distance(points[j],target);
@@ -171,10 +208,16 @@ export function alignWesternCorridor(byLine,gap,project,unproject,routes){
    }
   }
  }
+ const throughPlatform=at(nearest(spine,project(shinsenShinjuku)),-5);
+ alignShinjukuKeio(byLine,spans.新宿?.a??at(shinjuku,-4),throughPlatform,project,unproject);
+ if(byLine.has(608)||byLine.has(380))spans.新宿地下={point:throughPlatform,sharedStop:true};
  return spans;
 }
-export const westernStationName=(name,lines)=>name==='新線新宿'||name==='新宿'&&[380,381].some(id=>lines.has(id))?'新宿地下':name;
-export const isWesternPlatform=(name,lines)=>(westernStations[westernStationName(name,lines)]||southernHubs[westernStationName(name,lines)])?.lines.some(id=>lines.has(id))||false;
+export const westernStationName=(name,lines)=>name==='新線新宿'||name==='新宿'&&lines.has(380)?'新宿地下':name;
+export const isWesternPlatform=(name,lines)=>{
+ const platform=westernStationName(name,lines);
+ return platform==='新宿地下'||(westernStations[platform]||southernHubs[platform])?.lines.some(id=>lines.has(id))||false;
+};
 
 // Clearance is applied after every other local corridor edit. Otherwise the
 // Shinagawa and Ueno corrections can overwrite the western half of the ring.

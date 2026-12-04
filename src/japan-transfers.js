@@ -111,7 +111,10 @@ export function indexJapanTransfers(network, stationGroups, junctions=new Map())
      const outdoor=isAkihabaraTxPlatform(a.name,a.group)||isAkihabaraTxPlatform(b.name,b.group)
       || outdoorPairs.some(pair=>pair.includes(a.name)&&pair.includes(b.name)&&a.name!==b.name)
       || (a.name===b.name && ['蔵前','浅草'].includes(a.name) && a.station===b.station && shortest>150);
-     links.push({from:a.group,to:b.group,outdoor});
+     const shinjukuThrough=(keio,toei)=>keio.name==='新線新宿'&&keio.group.lines?.has(608)
+      &&toei.name==='新宿'&&toei.group.lines?.has(380);
+     const sharedStation=shinjukuThrough(a,b)||shinjukuThrough(b,a);
+     links.push({from:a.group,to:b.group,outdoor,...(sharedStation?{sharedStation}: {})});
      seen.add(key);
     }
     remaining.delete(b);connected.push(b);

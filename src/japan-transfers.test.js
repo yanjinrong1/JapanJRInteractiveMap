@@ -53,6 +53,16 @@ test('Akihabara keeps the TX platform separate while retaining its transfer',()=
  assert.ok(links.every(({from,to,outdoor})=>outdoor===(from===tx||to===tx)));
 });
 
+test('Shinjuku marks the Toei and Keio New Line platform as a shared stop',()=>{
+ const toei={point:[35.68843,139.69862],lines:new Set([380])};
+ const keio={point:[35.68843,139.69862],lines:new Set([608])};
+ const oedo={point:[35.68762,139.69935],lines:new Set([381])};
+ const stations=[{name:'新宿'},{name:'新線新宿'}];
+ const links=indexJapanTransfers({stations},[[toei,oedo],[keio]]);
+ assert.deepEqual(links.find(link=>link.sharedStation),{from:toei,to:keio,outdoor:false,sharedStation:true});
+ assert.ok(links.some(link=>link.to===oedo&&!link.sharedStation));
+});
+
 test('N02 station groups generate transfer links throughout Japan without linking nearby namesakes',()=>{
  const coordinates=[[43.06,141.35],[35.17,136.88],[34.70,135.49],[33.59,130.42]];
  const grouped=coordinates.map(([lat,lng])=>[

@@ -16,7 +16,9 @@ export function scene(zoom,bounds){
  const size=256*2**zoom;
  const project=([lat,lng])=>({x:(lng+180)/360*size,y:(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*size});
  const unproject=({x,y})=>[Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,x/size*360-180];
- const {gap}=mapStroke(5,zoom),filtered=source.filter(r=>[35,304,365,391,431,438,433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line));
+ const stationLines=Object.values({...westernStations,...southernHubs}).flatMap(station=>station.lines);
+ const {gap}=mapStroke(5,zoom),filtered=source.filter(r=>stationLines.includes(r.line)||
+  [35,304,365,391,431,438,433,593,610,367,373,379,380,381,608,609,48,204,289,295,463,595,596,597,598,599,600,601,607,606,354,435,65,72,602,384].includes(r.line));
  const paths=layoutJapanDiagram(bounds?selectJapanDiagram(filtered,bounds):filtered,gap,project,unproject);
  const nippori=alignUenoCorridor(paths,gap,project,unproject);
  const shinagawa=alignShinagawa(paths,gap,project,unproject);
@@ -199,6 +201,35 @@ test('Keio main and New Line have distinct endpoints and stop memberships',()=>{
  assert.ok(named('幡ヶ谷').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
  assert.ok(named('新線新宿').some(s=>s.lines.includes(id)&&!s.lines.includes(48)));
  assert.ok(network.edges.some(e=>e.line===48&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('新宿')&&new Set([network.stations[e.a].name,network.stations[e.b].name]).has('笹塚')));
+});
+test('the Keio New Line and Toei meet on one tangent while the main line approaches from the south',()=>{
+ for(const zoom of [14,16,18]){
+  const {paths,spans,project}=scene(zoom);
+  const through=spans.新宿地下.point;
+  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<.01;
+  const approach=(line,target)=>{
+   const path=paths.get(line).map(path=>path.map(project))
+    .find(path=>near(path[0],target)||near(path.at(-1),target));
+   assert.ok(path,`Missing line ${line} at Shinjuku at zoom ${zoom}`);
+   const neighbor=near(path[0],target)?path[1]:path.at(-2);
+   return {x:neighbor.x-target.x,y:neighbor.y-target.y};
+  };
+  const west=approach(608,through),east=approach(380,through);
+  assert.ok(west.x<0&&east.x>0);
+  const alignment=(west.x*east.x+west.y*east.y)/(Math.hypot(west.x,west.y)*Math.hypot(east.x,east.y));
+  assert.ok(alignment<-.99,`Through tracks kink at Shinjuku at zoom ${zoom}`);
+  assert.ok(approach(48,spans.新宿.a).y>0);
+  for(const lng of [139.694,139.6956,139.697]){
+   const latitudes=line=>paths.get(line).flatMap(path=>path.slice(1).flatMap(([lat,lon],i)=>{
+    const [startLat,startLon]=path[i],t=(lng-startLon)/(lon-startLon);
+    return t>=0&&t<=1?[startLat+t*(lat-startLat)]:[];
+   })).filter(lat=>lat>35.68&&lat<35.69);
+   const main=latitudes(48),newLine=latitudes(608);
+   assert.equal(main.length,1);
+   assert.equal(newLine.length,1);
+   assert.ok(main[0]<newLine[0],`Keio approaches cross west of Shinjuku at zoom ${zoom}`);
+  }
+ }
 });
 test('JR Sotetsu through geography joins the freight branch and retains JA identity',()=>{
  const route=network.lines.find(l=>l.name==='JR相鉄線直通');assert.equal(route.code,'JA');assert.equal(route.color,'#14a676');

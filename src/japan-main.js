@@ -304,7 +304,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const span=showingDiagram()&&station.name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm()&&sharedStationSpan(display,drawnPaths,id,project,weight,group.stops);
-   const actual=project(group.point);
+   const actual=span?.sharedStop?span.point:project(group.point);
    const center=span?.a?{x:(span.a.x+span.b.x)/2,y:(span.a.y+span.b.y)/2}
     :span?.point||project(platformPoint(group));
    const major=Boolean((northHub||sharedHub&&group.sharedPlatform||isWesternPlatform(station.name,group.lines))&&span?.a);
@@ -324,6 +324,22 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   ...symbol,center,diameter,radius:diameter/2,separate:separate||Boolean(symbol.group.separateLabel),
   style:{...symbol.style,weight:ordinarySize.border*(transfer?2:1)}
  });
+ const detailCircles=members=>{
+  const shared=new Map(),circles=[];
+  for(const member of members){
+   if(!member.span?.sharedStop){
+    circles.push(circle(member,member.actual,ordinarySize.diameter,false,true));
+    continue;
+   }
+   if(!shared.has(member.span))shared.set(member.span,[]);
+   shared.get(member.span).push(member);
+  }
+  for(const group of shared.values()){
+   const named=group.find(member=>[...member.serving].includes(608))??group[0];
+   circles.push(circle({...named,members:group},named.actual,ordinarySize.diameter,false,true));
+  }
+  return circles;
+ };
  const capsule=(symbol,members,tracks,bundle)=>{
   const primary=bundle?.primary??primaryStationTrack(tracks,network.lines);
   const fallback=bundle?undefined:members.find(member=>member.span?.a)?.span;
@@ -360,8 +376,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
    const separateCrossing=splitCrossings&&crossing;
    const platform=component.members&&!separateCrossing?{...fixed,members}:fixed;
    const shape=capsule(platform,[fixed],[]);
-   return separateCrossing?[shape,...members.filter(member=>member!==fixed)
-    .map(member=>circle(member,member.actual,ordinarySize.diameter,false,true))]:shape;
+   return separateCrossing?[shape,...detailCircles(members.filter(member=>member!==fixed))]:shape;
   }
   const tracks=component.tracks??((lead.span?.a||lead.lineCount>1)?lead.directions():[]);
   if(crossing){
@@ -372,10 +387,9 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
     const platform=aligned.find(member=>member.selected)??aligned.find(member=>[...member.serving].includes(bundle.primary.line));
     const capsuleLead=splitCrossings?platform:lead;
     const shape=capsule({...capsuleLead,center:bundle.primary,members:splitCrossings?aligned:members},aligned,bundle.tracks,bundle);
-    return splitCrossings?[shape,...members.filter(member=>!aligned.includes(member))
-     .map(member=>circle(member,member.actual,ordinarySize.diameter,false,true))]:shape;
+    return splitCrossings?[shape,...detailCircles(members.filter(member=>!aligned.includes(member)))]:shape;
    }
-   if(splitCrossings)return members.map(member=>circle(member,member.actual,ordinarySize.diameter,false,true));
+   if(splitCrossings)return detailCircles(members);
    const lineCount=new Set(members.flatMap(member=>[...member.serving])).size;
    return circle(symbol,crossing,crossingStationDiameter(lineWidth,lineCount),true);
   }
@@ -941,7 +955,7 @@ async function loadNetwork(){
    return groups.map((group,index)=>{
     stationNamesByPoint.set(group.point,station.name);
     stationIdsByPoint.set(group.point,id);
-    const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線・大江戸線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
+    const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
     if(isAkihabaraTxPlatform(station.name,group))rendered.separateLabel=station.name+' (TX)';
