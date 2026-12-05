@@ -37,7 +37,7 @@ const crossing={
  '001406':{point:[37.6491548,138.9392916],lines:[408,450]}, // 燕三条
  '003045':{point:[35.8255928,139.9209101],lines:[446,613],positions:{"446":[35.8255501,139.9209796],"613":[35.8254899,139.9211802]}}, // 新松戸
  '003354':{point:[35.7331871,139.7387787],lines:[379,595]}, // 巣鴨
- '003580':{point:[35.7019253,139.7555657],lines:[379,599]}, // 水道橋
+ '003580':{point:[35.7019253,139.7555657],lines:[379,599],positions:{599:[35.702045,139.753738]}}, // 水道橋
  '003612':{point:[35.6979194,139.7074752],lines:[375,381]}, // 東新宿
  '003636':{point:[35.6972444,139.7862289],lines:[378,599]}, // 浅草橋
 };
@@ -46,7 +46,6 @@ const crossing={
 // would intersect even though the stopping tracks don't cross there.
 const separateTerminals={
  '002085':[494,566], // 立山
- '003635':[458,599], // 亀戸
 };
 
 export function batch06SeparateTerminals(id,from,to){
@@ -92,7 +91,7 @@ export function splitBatch06Platforms(id,groups){
  });
 }
 
-function platformFrame(hub,project){
+export function platformFrame(hub,project){
  const origin=project(hub.point);
  const metre=Math.abs(project([hub.point[0]+.001,hub.point[1]]).y-origin.y)/111.32;
  const [dx,dy]=hub.axis;
@@ -159,10 +158,10 @@ export function batch06PlatformIntersects({point:[lat,lng]},bounds){
   lng+.004>=bounds.getWest()&&lng-.004<=bounds.getEast();
 }
 
-export function alignBatch06Platforms(byLine,gap,project,unproject,bounds){
+export function alignBatch06Platforms(byLine,gap,project,unproject,bounds,excluded){
  const spans={};
  for(const [id,hub]of Object.entries(batch06Hubs)){
-  if(!batch06PlatformIntersects(hub,bounds)||!hub.lines.every(line=>byLine.has(line)))continue;
+  if(excluded?.[id]||!batch06PlatformIntersects(hub,bounds)||!hub.lines.every(line=>byLine.has(line)))continue;
   if(hub.crossing){spans[id]={point:project(hub.point)};continue;}
   const frame=platformFrame(hub,project),{flatten,world,metre}=frame;
   const [primary,joining]=hub.lines;

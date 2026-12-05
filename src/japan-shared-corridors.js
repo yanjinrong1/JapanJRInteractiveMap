@@ -431,18 +431,18 @@ function reviewedPlatformSpan(byLine,hub,frame,gap,unproject){
  return {a,b,distance,axis};
 }
 
-export function alignSharedCorridors(byLine,gap,project,unproject,bounds,hubs=allSharedCorridorHubs){
+export function alignSharedCorridors(byLine,gap,project,unproject,bounds,hubs=allSharedCorridorHubs,excluded){
  const spans={};
  for(const [id,hub] of Object.entries(hubs)){
   const visible=hub.joined?regionalPlatformIntersects(hub,bounds):bounds.contains(hub.point);
-  if(!visible||!hub.lines.every(line=>byLine.has(line)))continue;
+  if(excluded?.[id]||!visible||!hub.lines.every(line=>byLine.has(line)))continue;
   const frame=frameFor(hub,project);
   const span=(reviewedCorridorHubs[id]||batch05V02Hubs[id]===hub||batch00Hubs[id]===hub||hub.batch05)?reviewedPlatformSpan(byLine,hub,frame,gap,unproject):hub.mapped?spanFromMappedTracks(byLine,hub,frame,gap,unproject):
    id==='002785'?alignKasukabe(byLine,gap,frame,unproject):alignSampledHub(byLine,hub,gap,frame,unproject);
   if(span)spans[id]=span;
  }
  for(const [id,hub] of Object.entries(regionalPlatformHubs)){
-  if(!regionalPlatformIntersects(hub,bounds)||!hub.lines.every(line=>byLine.has(line)))continue;
+  if(excluded?.[id]||!regionalPlatformIntersects(hub,bounds)||!hub.lines.every(line=>byLine.has(line)))continue;
   const span=alignRegionalPlatform(byLine,hub,gap,frameFor(hub,project),unproject);
   if(span)spans[id]=span;
  }
