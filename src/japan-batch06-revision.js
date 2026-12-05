@@ -59,27 +59,44 @@ function trackAt(path,flatten,reach){
 // Keep the surveyed side on approaches with known parallel track. End the
 // constraint before each corridor's physical divergence.
 const parallelApproaches={
- '001489':1350, '001603':1250, '001717':560, '001629':560,
- '002392':520, '002984':580, '004086':520, '004116':530,
+ '000102':[-850,0],
+ '000364':[-2800,1650],
+ '000733':[-3700,380],
+ '000783':[-1180,120],
+ '001067':[-190,730],
+ '001489':[-1120,4900],
+ '001600':[-1330,100],
+ '001603':[-3200,2200],
+ '001717':[-900,1060],
+ '001629':[-660,950],
+ '002188':[-220,670],
+ '002301':[-160,680],
+ '002392':[-1800,1840],
+ '002923':[-240,1250],
+ '002258':[-720,1150],
+ '002984':[-620,580],
+ '004086':[-670,640],
+ '004116':[-580,580],
 };
 
-function constrainParallel(track,reference,frame,separation,unproject,reach){
- const base=reference.path.map(frame.flatten);
+function constrainParallel(track,references,frame,separation,unproject,[start,end],searchWidth=155,alignment=.7){
+ const bases=references.map(path=>path.map(frame.flatten));
+
  const side=Math.sign(separation);
  track.path.forEach((point,index)=>{
   const {s,v}=frame.flatten(point);
-  if(Math.abs(s)>=reach)return;
+  if(s<start||s>end)return;
   let delta;
-  for(let i=1;i<base.length;i++){
+  for(const base of bases)for(let i=1;i<base.length;i++){
    const a=base[i-1],b=base[i],d=b.s-a.s;
-   if(Math.abs(d)<.7*Math.hypot(d,b.v-a.v)||!d)continue;
+   if(Math.abs(d)<alignment*Math.hypot(d,b.v-a.v)||!d)continue;
    const t=(s-a.s)/d;
    if(t<0||t>1)continue;
    const lateral=v-(a.v+t*(b.v-a.v));
-   if(delta===undefined||Math.abs(lateral)<Math.abs(delta))delta=lateral;
+   if(Math.abs(lateral)<searchWidth&&(delta===undefined||side*lateral<side*delta))delta=lateral;
   }
-  if(delta===undefined||Math.abs(delta)>155)return;
-  const fade=Math.min(1,(reach-Math.abs(s))/180);
+  if(delta===undefined)return;
+  const fade=Math.min(1,(s-start)/175,(end-s)/175);
   const minimum=Math.abs(separation)*.72;
   const shortfall=minimum-side*delta;
   // Smooth maximum keeps the curves on their surveyed sides without placing
@@ -118,10 +135,35 @@ function alignTrack(track,frame,target,unproject,reach){
  path.splice(0,path.length,...next);
 }
 
+function approachBounds(hub,id){
+ const [lat,lng]=hub.point,[dx,dy]=hub.axis;
+ const [start,end]=parallelApproaches[id]??[0,0];
+ const reach=hub.reach??235;
+ const from=Math.min(start,-reach,...(hub.passing??[]).map(([, ,start])=>start));
+ const to=Math.max(end,reach,...(hub.passing??[]).map(([, , ,end])=>end));
+ // Keep the station anchor available while panning along its corridor.
+ // A small transverse allowance also accommodates curved approaches.
+ const margin=to-from>2500?640:300;
+ const scale=111320*Math.cos(lat*Math.PI/180);
+ return [
+  lat+(-Math.max(dy*from,dy*to)-margin)/111320,
+  lng+(Math.min(dx*from,dx*to)-margin)/scale,
+  lat+(-Math.min(dy*from,dy*to)+margin)/111320,
+  lng+(Math.max(dx*from,dx*to)+margin)/scale
+ ];
+}
+
+export function batch06RevisionIntersects(id,hub,bounds){
+ if(batch06PlatformIntersects(hub,bounds))return true;
+ if(!parallelApproaches[id]&&!hub.passing)return false;
+ const [south,west,north,east]=approachBounds(hub,id);
+ return north>=bounds.getSouth()&&south<=bounds.getNorth()&&east>=bounds.getWest()&&west<=bounds.getEast();
+}
+
 export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bounds){
  const spans={};
  for(const [id,hub] of Object.entries(batch06RevisionHubs)){
-  if(!batch06PlatformIntersects(hub,bounds))continue;
+  if(!batch06RevisionIntersects(id,hub,bounds))continue;
   const reach=hub.reach??235;
   const frame=platformFrame(hub,project);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
@@ -131,7 +173,12 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   if(!primary||hub.lanes.some(lane=>!lane.some(line=>candidates.get(line).length)))continue;
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
   const pitch=gap/frame.metre;
-  const targets=hub.lanes.map((_,slot)=>primary.station.v+(slot-primarySlot)*pitch);
+  const targets=hub.lanes.map((lines,slot)=>{
+   const base=primary.station.v+(slot-primarySlot)*pitch;
+   if(!hub.retainSpacing||slot===primarySlot)return base;
+   const observed=candidates.get(lines[0])[0]?.station.v??base;
+   return slot<primarySlot?Math.min(observed,base):Math.max(observed,base);
+  });
   for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
    const [selected,...other]=candidates.get(line);
    if(!selected)continue;
@@ -143,12 +190,25 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    }
   }
   if(parallelApproaches[id]){
+   // At Naoetsu the eastbound trunk ends at the station. Use the
+   // Haneuma approach as the reference for the westbound pair.
+   const reference=id==='001600'?(candidates.get(279)[0]??primary):primary;
+   const references=id==='001717'?byLine.get(hub.primary):[reference.path];
    for(const [slot,lines] of hub.lanes.entries())if(slot!==primarySlot)for(const line of lines){
-    const track=candidates.get(line)[0];
-    if(track)constrainParallel(track,primary,frame,(slot-primarySlot)*pitch,unproject,parallelApproaches[id]);
+    const [track,...other]=candidates.get(line);
+    if(!track)continue;
+    const tracks=id==='000364'?[track,...other]:[track];
+    for(const approach of tracks)constrainParallel(approach,references,frame,(slot-primarySlot)*pitch,unproject,parallelApproaches[id]);
    }
   }
-  const a=frame.world(0,targets[0]),b=frame.world(0,targets.at(-1));
+  // Non-stopping lines are checked against the station corridor too.
+  for(const [line,side,start,end] of hub.passing??[]){
+   for(const path of byLine.get(line)??[]){
+    constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],320,.24);
+   }
+  }
+  const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;
+  const a=frame.world(0,targets[0]-padding),b=frame.world(0,targets.at(-1)+padding);
   spans[id]=targets.length===1?{point:a,sharedStop:true}:{
    a,b,distance:Math.hypot(b.x-a.x,b.y-a.y),laneCount:targets.length,
    platformNormal:{x:-hub.axis[1],y:hub.axis[0]},

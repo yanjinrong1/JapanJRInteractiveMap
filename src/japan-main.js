@@ -2,7 +2,7 @@ import {batch00Routes,removeDuplicateSotetsuLink} from './japan-batch00-corridor
 import {applyBatch05V02Network,batch05NoTransfer,batch05V02Routes,batch05V02StationGroups} from './japan-batch05-v02.js';
 import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
 import {alignBatch06Platforms,batch06ApproachRoutes,batch06Hubs,batch06PlatformIntersects,batch06SeparateTerminals,splitBatch06Platforms} from './japan-batch06-platforms.js';
-import {alignBatch06RevisionPlatforms,applyBatch06RevisionStation,batch06RevisionAliases,batch06RevisionHubs,batch06RevisionLabels} from './japan-batch06-revision.js';
+import {alignBatch06RevisionPlatforms,applyBatch06RevisionStation,batch06RevisionAliases,batch06RevisionHubs,batch06RevisionIntersects,batch06RevisionLabels} from './japan-batch06-revision.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
@@ -505,9 +505,13 @@ function drawMap(){
     const [lat,lng]=hub.point;
     sceneBounds.extend([lat-.007,lng-.009]).extend([lat+.007,lng+.009]);
    }
-   for(const hub of Object.values({...batch06Hubs,...batch06RevisionHubs}))if(batch06PlatformIntersects(hub,bounds)){
+   for(const hub of Object.values(batch06Hubs))if(batch06PlatformIntersects(hub,bounds)){
     const [lat,lng]=hub.point;
     sceneBounds.extend([lat-.004,lng-.005]).extend([lat+.004,lng+.005]);
+   }
+   for(const [id,hub] of Object.entries(batch06RevisionHubs))if(batch06RevisionIntersects(id,hub,bounds)){
+    const [lat,lng]=hub.point;
+    sceneBounds.extend([lat-.005,lng-.006]).extend([lat+.005,lng+.006]);
    }
    const scene=selectJapanDiagram(japanDiagram,sceneBounds);
    const spacing=gap*Math.max(0,Math.min(1,(zoom-8)/3));

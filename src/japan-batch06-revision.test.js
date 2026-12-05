@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {alignBatch06RevisionPlatforms,batch06RevisionHubs} from './japan-batch06-revision.js';
+import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
+import {mapStroke} from './japan-map-scale.js';
+
+const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
+const revised=batch06RevisionRoutes(routes);
 
 test('display extensions join the intended rail services at their graph nodes',()=>{
- const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
- const revised=batch06RevisionRoutes(routes);
  for(const [line,begin,end] of [[517,57859,58287],[518,58521,58413]]){
   const extension=revised.find(route=>route[0]===line&&route[1]===begin&&route[2]===end);
   const onward=revised.find(route=>route[0]===line&&route[1]===end);
@@ -36,5 +39,51 @@ test('Asahikawa keeps its two through services in one of three physical lanes',(
  for(const [slot,lines] of lanes.entries())for(const line of lines){
   const points=paths.get(line)[0].map(project);
   assert.ok(points.some(({x,y})=>Math.abs(x*dx+y*dy)<.01&&Math.abs(-x*dy+y*dx-8*slot)<.01));
+ }
+});
+
+function cross([a,b],[c,d]){
+ const rx=b[0]-a[0],ry=b[1]-a[1],sx=d[0]-c[0],sy=d[1]-c[1];
+ const det=rx*sy-ry*sx;
+ if(Math.abs(det)<.075*Math.abs(rx*sx+ry*sy)||!det)return;
+ const qx=c[0]-a[0],qy=c[1]-a[1];
+ const t=(qx*sy-qy*sx)/det,u=(qx*ry-qy*rx)/det;
+ if(t>0&&t<1&&u>0&&u<1)return [a[0]+t*rx,a[1]+t*ry];
+}
+
+test('the repaired approaches keep one lane order across the five-kilometre view',()=>{
+ for(const [id,pairs] of [
+  ['000090',[[515,517]]],['000095',[[515,517],[515,521],[517,521]]],
+  ['000102',[[520,522]]],['000668',[[435,1]]],
+ ]){
+  const {point:[lat,lng]}=batch06RevisionHubs[id];
+  const mPerLng=111320*Math.cos(lat*Math.PI/180);
+  const local=([a,b])=>[(b-lng)*mPerLng,(lat-a)*111320];
+  const extent={
+   getSouth:()=>lat-.046,getNorth:()=>lat+.046,
+   getWest:()=>lng-5050/mPerLng,getEast:()=>lng+5050/mPerLng
+  };
+  const selected=selectJapanDiagram(indexJapanDiagram(revised.filter(([line])=>pairs.flat().includes(line)||line===520)),extent);
+  for(const [level,width] of [[13,5],[16,5],[18,2.5]]){
+   const scale=256*2**level/(40075016.686*Math.cos(lat*Math.PI/180));
+   const project=p=>{const [x,y]=local(p);return {x:x*scale,y:y*scale};};
+   const unproject=({x,y})=>[lat-y/(111320*scale),lng+x/(mPerLng*scale)];
+   const {gap}=mapStroke(width,level);
+   const paths=layoutJapanDiagram(selected,gap,project,unproject);
+   const spans=alignBatch06RevisionPlatforms(paths,gap,project,unproject,extent);
+   assert.ok(spans[id],id);
+   const segments=line=>paths.get(line).flatMap(points=>{
+    const xy=points.map(local);
+    return xy.slice(1).map((point,i)=>[xy[i],point])
+     .filter(([a,b])=>Math.min(Math.hypot(...a),Math.hypot(...b))<5050);
+   });
+   for(const [a,b] of pairs){
+    const first=segments(a),second=segments(b);
+    for(const p of first)for(const q of second){
+     const hit=cross(p,q);
+     assert.ok(!hit||Math.hypot(...hit)>5000,`${id} z${level}: ${a}/${b} at ${hit}`);
+    }
+   }
+  }
  }
 });
