@@ -35,6 +35,15 @@
 
 [日高線勇払—苫小牧中段 16 级走廊图](assets/batch_06_v04/hidaka-mid-z16-5km.jpg)也覆盖两站各自 5 公里之外的中间区段。本轮的 16 级中心线检查在这段未检出日高線与室蘭線、千歳線的额外交会。
 
+### OSM 线位复核补记
+
+| 站点 | 16 级复核及调整 | 截图 |
+| --- | --- | --- |
+| [京王永山／小田急永山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004086&zoom=16) | 沿用连续实轨线形，撤掉两侧重复加宽。站台横截面的两线中心距由约 81 米恢复到约 38 米，与 OSM 相符。只在实轨贴近处留出辨识两线所需的偏移。 | [站区](assets/batch_06_osm_followup/004086.jpg) · [走廊](assets/batch_06_osm_followup/004086-z16-5km.jpg) |
+| [幸谷](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003043&zoom=16) | 以 OSM 站台位置为基准定位。流山线从馬橋北端与常磐线分开后，平顺回到实轨走势。 | [站区](assets/batch_06_osm_followup/003043.jpg) · [馬橋北侧走廊](assets/batch_06_osm_followup/003064-z16-5km.jpg) |
+| [小金城趾](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003029&zoom=16) | 以 OSM 站台位置为基准定位，沿实轨转弯。 | [站区](assets/batch_06_osm_followup/003029.jpg) |
+| [鰭ヶ崎](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=003019&zoom=16) | 以 OSM 站台位置为基准定位，核对站台前后与流山线对齐。 | [站区](assets/batch_06_osm_followup/003019.jpg) |
+
 ## 二次修改 · 5 公里复核
 
 第二轮复核覆盖 **49 个站区**，包括补入的车站。逐站检查以站点为中心半径 5 公里内的完整进出站走廊。按 [换乘站改图工作流](regional-platform-workflow.md) 核对支线在哪一侧、是否在实际道岔分开以及站块是否覆盖停靠线。

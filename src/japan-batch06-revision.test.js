@@ -56,7 +56,7 @@ function cross([a,b],[c,d]){
 test('the repaired approaches keep one lane order across the five-kilometre view',()=>{
  for(const [id,pairs] of [
   ['000090',[[515,517]]],['000095',[[515,517],[515,521],[517,521]]],
-  ['000102',[[520,522]]],['000668',[[435,1]]],
+  ['000102',[[520,522]]],['000668',[[435,1]]],['004086',[[51,205]]],
  ]){
   const {point:[lat,lng]}=batch06RevisionHubs[id];
   const mPerLng=111320*Math.cos(lat*Math.PI/180);
@@ -74,6 +74,10 @@ test('the repaired approaches keep one lane order across the five-kilometre view
    const paths=layoutJapanDiagram(selected,gap,project,unproject);
    const spans=alignBatch06RevisionPlatforms(paths,gap,project,unproject,extent);
    assert.ok(spans[id],id);
+   if(id==='004086'&&level===16){
+    const spanMetres=spans[id].distance/scale;
+    assert.ok(spanMetres>30&&spanMetres<45,`Nagayama station spacing: ${spanMetres} m`);
+   }
    const segments=line=>paths.get(line).flatMap(points=>{
     const xy=points.map(local);
     return xy.slice(1).map((point,i)=>[xy[i],point])

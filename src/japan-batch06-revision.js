@@ -77,24 +77,30 @@ const parallelApproaches={
  '002258':[-720,1150],
  '002984':[-565,165],
 
+ '004086':[-1880,1520],
  '004116':[-580,580],
 };
 
-function constrainParallel(track,references,frame,separation,unproject,[start,end],searchWidth=155,alignment=.7){
+function constrainParallel(track,references,frame,separation,unproject,[start,end],{searchWidth=155,alignment=.7,localNormal=false}={}){
  const bases=references.map(path=>path.map(frame.flatten));
 
  const side=Math.sign(separation);
  track.path.forEach((point,index)=>{
   const {s,v}=frame.flatten(point);
   if(s<start||s>end)return;
-  let delta;
+  let delta,sectionScale=1;
   for(const base of bases)for(let i=1;i<base.length;i++){
    const a=base[i-1],b=base[i],d=b.s-a.s;
    if(Math.abs(d)<alignment*Math.hypot(d,b.v-a.v)||!d)continue;
    const t=(s-a.s)/d;
    if(t<0||t>1)continue;
    const lateral=v-(a.v+t*(b.v-a.v));
-   if(Math.abs(lateral)<searchWidth&&(delta===undefined||side*lateral<side*delta))delta=lateral;
+   const scale=localNormal?Math.hypot(d,b.v-a.v)/Math.abs(d):1;
+   const normal=lateral/scale;
+   if(Math.abs(lateral)<searchWidth&&(delta===undefined||side*normal<side*delta)){
+    delta=normal;
+    sectionScale=scale;
+   }
   }
   if(delta===undefined)return;
   const fade=Math.min(1,(s-start)/175,(end-s)/175);
@@ -103,7 +109,7 @@ function constrainParallel(track,references,frame,separation,unproject,[start,en
   // Smooth maximum keeps the curves on their surveyed sides without placing
   // a kink where the available geographic spacing reaches the diagram gap.
   const correction=.5*(shortfall+Math.hypot(shortfall,4));
-  if(correction>.1)track.path[index]=unproject(frame.world(s,v+side*correction*fade*fade*(3-2*fade)));
+  if(correction>.1)track.path[index]=unproject(frame.world(s,v+side*correction*sectionScale*fade*fade*(3-2*fade)));
  });
 }
 
@@ -172,6 +178,10 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    .sort((a,b)=>Math.hypot(a.station.s,a.station.v)-Math.hypot(b.station.s,b.station.v))]));
   const primary=candidates.get(hub.primary)?.[0];
   if(!primary||hub.lanes.some(lane=>!lane.some(line=>candidates.get(line).length)))continue;
+  if(hub.stopOnly){
+   spans[id]={point:frame.world(primary.station.s,primary.station.v),sharedStop:true};
+   continue;
+  }
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
   const pitch=gap/frame.metre*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
@@ -199,13 +209,15 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     const [track,...other]=candidates.get(line);
     if(!track)continue;
     const tracks=id==='000364'?[track,...other]:[track];
-    for(const approach of tracks)constrainParallel(approach,references,frame,(slot-primarySlot)*pitch,unproject,parallelApproaches[id]);
+    const clearance=(slot-primarySlot)*pitch*(hub.parallelClearance??1);
+    for(const approach of tracks)constrainParallel(approach,references,frame,clearance,unproject,parallelApproaches[id],
+     {localNormal:hub.parallelClearance!==undefined});
    }
   }
   // Non-stopping lines are checked against the station corridor too.
   for(const [line,side,start,end] of hub.passing??[]){
    for(const path of byLine.get(line)??[]){
-    constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],320,.24);
+    constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
    }
   }
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;
