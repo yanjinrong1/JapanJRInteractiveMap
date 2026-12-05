@@ -1,3 +1,4 @@
+import {batch06ThirdRoundSurveys} from './japan-batch06-third-round-data.js';
 import {batch06SurveySplices} from './japan-batch06-survey-data.js';
 
 const asahikawa=[43.76344,142.35792],shinAsahikawa=[43.78021,142.38475];
@@ -6,6 +7,12 @@ const wakura=[37.07469,136.92585],nanao=[37.04178,136.96422];
 const gala=[36.95017,138.79949];
 const iwanuma=[38.11186,140.86365],sendai=[38.259541,140.881913];
 const iwate=[39.96062,141.21742];
+const shinHakodate=[41.90463,140.64865];
+const akita=[39.7173,140.12950],ogawa=[35.73757,139.46350];
+const karuizawa=[36.34269,138.63498],shibukawa=[36.49123,139.00879];
+const nagayama=[35.63024,139.44821],mabashi=[35.81178,139.91702];
+const kotakeMukaihara=[35.74339,139.67952],senkawa=[35.73817,139.6894];
+const minobuJunction=[35.66489,138.5754],natori=[38.1731,140.88275];
 const kitaFujioka=[36.28214,139.08146];
 const kuraganoApproach=[36.295,139.061];
 const samePoint=(a,b)=>a[0]===b[0]&&a[1]===b[1];
@@ -59,14 +66,28 @@ function applySurveys(route){
  return points===source?route:[line,begin,end,points];
 }
 
+function applyThirdRoundSurveys(route){
+ const [line,begin,end,source]=route;
+ let points=source;
+ for(const [service,head,tail,from,to,guide] of batch06ThirdRoundSurveys){
+  if(line!==service||begin!==head&&end!==tail)continue;
+  const first=nearest(points,from),last=nearest(points,to);
+  if(first>=last||distance(points[first],from)>95||distance(points[last],to)>95)continue;
+  points=[...points.slice(0,first),...guide,...points.slice(last+1)];
+ }
+ return points===source?route:[line,begin,end,points];
+}
+
 function rerouteKameido(route){
  const [line,begin,end,points]=route;
  if(line!==458||begin!==52898)return route;
- const join=nearest(points,[35.69879,139.8326]);
+ const join=nearest(points,[35.69960,139.83325]);
  const approach=[
-  [35.69728,139.82661,0],[35.69726,139.82748,0],[35.69727,139.82839,0],
-  [35.69725,139.82933,0],[35.69727,139.83016,0],[35.69731,139.83084,0],
-  [35.69748,139.83154,0],[35.69792,139.83210,0],
+  [35.69708,139.82661,0],[35.69711,139.82730,0],[35.69716,139.82805,0],
+  [35.69722,139.82882,0],[35.69727,139.82952,0],[35.69732,139.83019,0],
+  [35.69737,139.83078,0],[35.69746,139.83131,0],[35.69762,139.83180,0],
+  [35.69789,139.83225,0],[35.69827,139.83261,0],[35.69867,139.83287,0],
+  [35.69911,139.83308,0],
  ];
  return [line,begin,end,[...approach,...points.slice(join)]];
 }
@@ -96,12 +117,47 @@ function repositionFurano(route){
 function rerouteMinobu(route){
  const [line,begin,end,points]=route;
  if(line!==351||begin!==35722)return route;
- const join=nearest(points,[35.66540,138.57398]);
+ const join=nearest(points,[35.6645359,138.5761399]);
  const approach=[
-  [35.66700,138.56876,0],[35.66696,138.56943,0],[35.66686,138.57015,0],
-  [35.66667,138.57094,0],[35.66634,138.57182,0],[35.66594,138.57271,0],
+  [35.66682,138.56872,.45],[35.66671,138.56939,.45],[35.66662,138.57007,.45],
+  [35.66651,138.57074,.5],[35.66636,138.57143,.55],[35.66620,138.57210,.62],
+  [35.66601,138.57278,.75],[35.665805,138.57340,.75],[35.66555,138.57405,.65],
+  [35.66525,138.57475,.48],[35.66492,138.57550,.24],
  ];
  return [line,begin,end,[...approach,...points.slice(join)]];
+}
+
+function rerouteKashiwa(route){
+ const [line,begin,end,points]=route;
+ if(line!==465)return route;
+ // Both services join at the actual throat. The southern arm reaches the
+ // Joban overpass from the west and crosses only where that bridge does.
+ const throat=[35.85920,139.96810,0];
+ if(begin===53638&&end===53645){
+  return [line,begin,end,[
+   [35.86199,139.97044,0],[35.86160,139.97012,0],
+   [35.86118,139.96980,0],[35.86073,139.96948,0],
+   [35.86030,139.96913,0],[35.85991,139.96878,0],[35.85953,139.96837,0],throat,
+  ]];
+ }
+ if(end===53645){
+  const at=nearest(points,[35.85991,139.96113]);
+  return [line,begin,end,[...points.slice(0,at+1),
+   [35.85945,139.96296,0],[35.85910,139.96443,0],[35.85891,139.96536,0],
+   [35.85882,139.96607,0],[35.85883,139.96666,0],[35.85893,139.96723,0],
+   [35.859055,139.96769,0],throat,
+  ]];
+ }
+ if(begin===53645){
+  const at=nearest(points,[35.85333,139.96642]);
+  return [line,begin,end,[throat,
+   [35.85891,139.96760,0],[35.85855,139.96714,0],[35.85812,139.96676,0],
+   [35.85763,139.96649,0],[35.85699,139.96635,0],[35.85637,139.96634,0],
+   [35.85572,139.96643,0],[35.85506,139.96652,0],[35.85440,139.96653,0],
+   [35.85378,139.96647,0],...points.slice(at),
+  ]];
+ }
+ return route;
 }
 
 function blendSlots(route,center,reach,target,flat=0){
@@ -118,13 +174,13 @@ function preserveCorridorSides(route){
  const [line,begin,,points]=route;
  if(line===435||line===1){
   if(distance(points[nearest(points,iwate)],iwate)<150){
-   return blendSlots(route,iwate,1200,line===435?.45:.35);
+   return blendSlots(route,iwate,1250,line===435?.33:.33,700);
   }
  }
  if((line===400||line===607)&&begin===43296){
   return blendSlots(route,kuraganoApproach,6950,line===400?1:0,4800);
  }
- if(line===519&&begin===58521)return blendSlots(route,tomakomai,2340,2);
+ if(line===519&&begin===58521)return blendSlots(route,tomakomai,7500,2,5900);
  if(line===518&&begin===58413)return blendSlots(route,numanohata,2860,1,1480);
  if(line===442&&begin===50839){
   return blendSlots(route,kitaFujioka,4050,1,3000);
@@ -132,7 +188,29 @@ function preserveCorridorSides(route){
  return route;
 }
 
-function shareIwanumaCorridor(routes){
+function preserveThirdRoundSlots(route){
+ const [line,begin]=route;
+ if(line===592&&begin===64231||line===520&&begin===59098)return blendSlots(route,shinHakodate,1230,-.6,510);
+ if(line===387&&begin===40648)return blendSlots(route,akita,1750,.72,710);
+ if(line===389&&begin===41315)return blendSlots(route,akita,1800,.6,700);
+ if(line===287&&begin===29857)return blendSlots(route,ogawa,1200,0,800);
+ if(line===296&&begin===30440)return blendSlots(route,ogawa,1450,-.7,800);
+ if(line===305&&begin===31157)return blendSlots(route,mabashi,4550,1.1,2400);
+ if(line===351&&begin===35722)return blendSlots(route,minobuJunction,1250,.75,500);
+ if(line===399&&begin===43128)return blendSlots(route,shibukawa,1200,-.72,570);
+ if(line===409&&begin===44372)return blendSlots(route,shibukawa,1200,.43,560);
+ if(line===51&&begin===3853)return blendSlots(route,nagayama,5200,.75,3900);
+ if(line===205&&begin===19031)return blendSlots(route,nagayama,5100,.75,3900);
+ if(line===6&&begin===715)return blendSlots(route,karuizawa,2450,-.45,900);
+ if(line===449&&begin===51928)return blendSlots(route,karuizawa,2450,-.45,900);
+ if(line===374&&begin===39257)return blendSlots(blendSlots(route,senkawa,1750,0,900),kotakeMukaihara,870,0,470);
+ if(line===375&&begin===39381)return blendSlots(blendSlots(route,senkawa,2050,1,880),kotakeMukaihara,900,1,490);
+ if(line===292&&begin===30137)return blendSlots(route,kotakeMukaihara,1100,-1,540);
+ if(line===574&&begin===63303)return blendSlots(route,natori,2100,2.15,1550);
+ return route;
+}
+
+function parallelIwanumaCorridor(routes){
  const connector=routes.find(route=>route[0]===410&&route[2]===null&&
   samePoint(route[3][0],iwanuma)&&route[3].at(-1)[0]>38.24);
  const main=routes.find(([line,,,points])=>line===612&&points[0][0]<iwanuma[0]&&points.at(-1)[0]>sendai[0]);
@@ -140,8 +218,7 @@ function shareIwanumaCorridor(routes){
  const start=nearest(main[3],iwanuma),end=nearest(main[3],sendai);
  if(start>=end)return;
  connector[3]=main[3].slice(start,end+1).map(([lat,lng,slot])=>{
-  const t=Math.min(1,distance([lat,lng],iwanuma)/250);
-  return [lat,lng,slot+(1-t*t)**2*.5];
+  return [lat,lng,slot+1.15];
  });
 }
 
@@ -183,8 +260,8 @@ function offsetRoute(points,offset){
 }
 
 export function batch06RevisionRoutes(raw){
- const routes=raw.map(applySurveys).map(rerouteKameido).map(rerouteMinobu)
-  .map(repositionFurano).map(preserveCorridorSides).map(route=>[...route]);
+ const routes=raw.map(applySurveys).map(applyThirdRoundSurveys).map(rerouteKameido).map(rerouteMinobu)
+  .map(repositionFurano).map(rerouteKashiwa).map(preserveCorridorSides).map(preserveThirdRoundSlots).map(route=>[...route]);
  const soya=routes.find(([line,begin])=>line===515&&begin===57859);
  const muroran=routes.find(([line,begin])=>line===514&&begin===57485);
  const noto=routes.find(([line,,end])=>line===8&&end===879);
@@ -229,7 +306,7 @@ export function batch06RevisionRoutes(raw){
    jr[3]=[...offsetRoute(section,()=>.5),...jr[3].slice(end+1)];
   }
  }
- shareIwanumaCorridor(routes);
+ parallelIwanumaCorridor(routes);
  joinGala(routes);
  return connectYuzawaMainLine(routes);
 }

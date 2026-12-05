@@ -321,7 +321,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
     ? crossingOf(directions(),directions(),center,center,1.2*Math.max(lineWidth,ordinarySize.diameter))
     : undefined;
    candidates.push({id,group,serving,priority,center,actual,span,style,major,protected:selected,selected,
-    diameter:ordinarySize.diameter,lineCount,directions,crossing,crossingCenter,crossingKey:confirmedCrossing&&station.id});
+    diameter:ordinarySize.diameter,lineCount,directions,crossing,crossingCenter,keepCrossing:sharedHub?.keepCrossing,crossingKey:confirmedCrossing&&station.id});
   }
  }
  const circle=(symbol,center=symbol.center,diameter=ordinarySize.diameter,transfer=false,separate=false)=>({
@@ -384,6 +384,10 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   }
   const tracks=component.tracks??((lead.span?.a||lead.lineCount>1)?lead.directions():[]);
   if(crossing){
+   if(members.some(member=>member.keepCrossing)){
+    const lineCount=new Set(members.flatMap(member=>[...member.serving])).size;
+    return circle(symbol,crossing,crossingStationDiameter(lineWidth,lineCount),true);
+   }
    const bundle=parallelStationTracks(tracks,network.lines,lineWidth);
    if(bundle){
     const lines=new Set(bundle.tracks.map(track=>track.line));

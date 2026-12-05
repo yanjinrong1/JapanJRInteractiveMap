@@ -5,6 +5,8 @@ import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {alignBatch06RevisionPlatforms,batch06RevisionHubs} from './japan-batch06-revision.js';
 import {indexJapanDiagram,layoutJapanDiagram,selectJapanDiagram} from './japan-diagram.js';
 import {mapStroke} from './japan-map-scale.js';
+import {northernRoutes} from './japan-northern.js';
+import {eastServiceRoutes} from './japan-east-corridor.js';
 
 const {routes}=JSON.parse(readFileSync(new URL('../public-japan/japan/diagram.json',import.meta.url)));
 const revised=batch06RevisionRoutes(routes);
@@ -86,4 +88,20 @@ test('the repaired approaches keep one lane order across the five-kilometre view
    }
   }
  }
+});
+
+
+test('the Iwanuma corridor displays a continuous separate Joban lane',()=>{
+ const diagram=batch06RevisionRoutes(eastServiceRoutes(northernRoutes(routes)));
+ const connector=diagram.find(([line,,,points])=>line===410&&points[0][0]>38.10&&points.at(-1)[0]>38.24);
+ const trunk=diagram.find(([line,,,points])=>line===612&&points[0][0]<38.11&&points.at(-1)[0]>38.25);
+ assert.ok(connector&&trunk);
+ const slots=new Map(trunk[3].map(([lat,lng,slot])=>[lat+':'+lng,slot]));
+ for(const [lat,lng,slot] of connector[3]){
+  assert.ok(Math.abs(slot-slots.get(lat+':'+lng)-1.15)<1e-8);
+ }
+ for(const id of ['001207','001221','001228'])assert.deepEqual(batch06RevisionHubs[id].lanes,[[612],[410]]);
+ assert.equal(batch06RevisionHubs['003324'].lanes.length,2);
+ assert.equal(batch06RevisionHubs['003294'].lanes.length,3);
+ assert.equal(batch06RevisionHubs['003090'].lanes.length,2);
 });

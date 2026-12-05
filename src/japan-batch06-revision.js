@@ -61,21 +61,22 @@ function trackAt(path,flatten,reach){
 const parallelApproaches={
  '000102':[-850,0],
  '000364':[-2800,1650],
- '000733':[-3700,380],
- '000783':[-1180,120],
+ '000429':[-1500,185],
+ '000733':[-1250,285],
+ '000783':[-520,120],
  '001067':[-190,730],
  '001489':[-1120,4900],
  '001600':[-1330,100],
- '001603':[-3200,2200],
- '001717':[-900,1060],
+
+ '001717':[-520,500],
  '001629':[-660,950],
- '002188':[-220,670],
+ '002188':[-160,500],
  '002301':[-160,680],
  '002392':[-1800,1840],
  '002923':[-240,1250],
  '002258':[-720,1150],
- '002984':[-620,580],
- '004086':[-670,640],
+ '002984':[-565,165],
+
  '004116':[-580,580],
 };
 
@@ -172,7 +173,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   const primary=candidates.get(hub.primary)?.[0];
   if(!primary||hub.lanes.some(lane=>!lane.some(line=>candidates.get(line).length)))continue;
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
-  const pitch=gap/frame.metre;
+  const pitch=gap/frame.metre*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
    const base=primary.station.v+(slot-primarySlot)*pitch;
    if(!hub.retainSpacing||slot===primarySlot)return base;
