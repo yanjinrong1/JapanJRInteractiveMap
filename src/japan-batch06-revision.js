@@ -31,7 +31,7 @@ export function applyBatch06RevisionStation(station,groups){
  }
 }
 
-function trackAt(path,flatten,reach){
+function trackAt(path,flatten,reach,screenReach=0){
  let intersection,terminal,nearest;
  const coordinates=path.map(flatten);
  for(let i=1;i<coordinates.length;i++){
@@ -45,15 +45,15 @@ function trackAt(path,flatten,reach){
   const t=-a.s/ds;
   if(t<0||t>1)continue;
   const v=a.v+t*dv;
-  if(Math.abs(v)<185&&(!intersection||Math.abs(v)<Math.abs(intersection.v)))intersection={s:0,v};
+  if(Math.abs(v)<Math.max(185,screenReach)&&(!intersection||Math.abs(v)<Math.abs(intersection.v)))intersection={s:0,v};
  }
  for(const end of [coordinates[0],coordinates.at(-1)]){
   const distance=Math.hypot(end.s,end.v);
-  if(Math.abs(end.s)>Math.min(205,reach*.56)||distance>240)continue;
+  if(Math.abs(end.s)>Math.max(Math.min(205,reach*.56),screenReach)||distance>Math.max(240,screenReach))continue;
   if(!terminal||distance<Math.hypot(terminal.s,terminal.v))terminal=end;
  }
- const station=intersection??terminal??(nearest?.distance<Math.min(210,reach*.64)?nearest:null);
- return station&&Math.abs(station.v)<245?{path,coordinates,station}:null;
+ const station=intersection??terminal??(nearest?.distance<Math.max(Math.min(210,reach*.64),screenReach)?nearest:null);
+ return station&&Math.abs(station.v)<Math.max(245,screenReach)?{path,coordinates,station}:null;
 }
 
 // Keep the surveyed side on approaches with known parallel track. End the
@@ -144,7 +144,7 @@ function alignTrack(track,frame,target,unproject,reach){
 
 function approachBounds(hub,id){
  const [lat,lng]=hub.point,[dx,dy]=hub.axis;
- const [start,end]=parallelApproaches[id]??[0,0];
+ const [start,end]=hub.parallel??parallelApproaches[id]??[0,0];
  const reach=hub.reach??235;
  const from=Math.min(start,-reach,...(hub.passing??[]).map(([, ,start])=>start));
  const to=Math.max(end,reach,...(hub.passing??[]).map(([, , ,end])=>end));
@@ -162,19 +162,20 @@ function approachBounds(hub,id){
 
 export function batch06RevisionIntersects(id,hub,bounds){
  if(batch06PlatformIntersects(hub,bounds))return true;
- if(!parallelApproaches[id]&&!hub.passing)return false;
+ if(!hub.parallel&&!parallelApproaches[id]&&!hub.passing)return false;
  const [south,west,north,east]=approachBounds(hub,id);
  return north>=bounds.getSouth()&&south<=bounds.getNorth()&&east>=bounds.getWest()&&west<=bounds.getEast();
 }
 
-export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bounds){
+export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bounds,hubs=batch06RevisionHubs){
  const spans={};
- for(const [id,hub] of Object.entries(batch06RevisionHubs)){
+ for(const [id,hub] of Object.entries(hubs)){
   if(!batch06RevisionIntersects(id,hub,bounds))continue;
-  const reach=hub.reach??235;
   const frame=platformFrame(hub,project);
+  const screenReach=hub.zoomReach&&gap/frame.metre>135?1.8*gap/frame.metre:0;
+  const reach=Math.max(hub.reach??235,screenReach);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
-   .map(path=>trackAt(path,frame.flatten,reach)).filter(Boolean)
+   .map(path=>trackAt(path,frame.flatten,reach,screenReach)).filter(Boolean)
    .sort((a,b)=>Math.hypot(a.station.s,a.station.v)-Math.hypot(b.station.s,b.station.v))]));
   const primary=candidates.get(hub.primary)?.[0];
   if(!primary||hub.lanes.some(lane=>!lane.some(line=>candidates.get(line).length)))continue;
@@ -185,12 +186,13 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
   const pitch=gap/frame.metre*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
+   if(hub.measured)return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
    const base=primary.station.v+(slot-primarySlot)*pitch;
    if(!hub.retainSpacing||slot===primarySlot)return base;
    const observed=candidates.get(lines[0])[0]?.station.v??base;
    return slot<primarySlot?Math.min(observed,base):Math.max(observed,base);
   });
-  for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
+  if(!hub.measured)for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
    const [selected,...other]=candidates.get(line);
    if(!selected)continue;
    alignTrack(selected,frame,targets[slot],unproject,reach);
@@ -200,7 +202,8 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     alignTrack(track,frame,targets[slot],unproject,reach);
    }
   }
-  if(parallelApproaches[id]){
+  const parallel=hub.parallel??parallelApproaches[id];
+  if(parallel){
    // At Naoetsu the eastbound trunk ends at the station. Use the
    // Haneuma approach as the reference for the westbound pair.
    const reference=id==='001600'?(candidates.get(279)[0]??primary):primary;
@@ -210,7 +213,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     if(!track)continue;
     const tracks=id==='000364'?[track,...other]:[track];
     const clearance=(slot-primarySlot)*pitch*(hub.parallelClearance??1);
-    for(const approach of tracks)constrainParallel(approach,references,frame,clearance,unproject,parallelApproaches[id],
+    for(const approach of tracks)constrainParallel(approach,references,frame,clearance,unproject,parallel,
      {localNormal:hub.parallelClearance!==undefined});
    }
   }
@@ -220,6 +223,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
    }
   }
+  if(hub.measured)targets.sort((a,b)=>a-b);
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;
   const a=frame.world(0,targets[0]-padding),b=frame.world(0,targets.at(-1)+padding);
   spans[id]=targets.length===1?{point:a,sharedStop:true}:{

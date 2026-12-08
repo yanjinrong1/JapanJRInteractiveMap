@@ -54,14 +54,14 @@ export function mergeTransferStations(candidates, links, settings, newSymbol) {
  const parallel=(a,b)=>directions(a).some(u=>directions(b).some(v=>parallelTracks(u,v)));
  const shared=[],aligned=[],crossing=[];
  const outdoorPairs=new Map();
- for(const {from,to,outdoor} of links)if(outdoor){
+ for(const {from,to,outdoor,linkOnly} of links)if(outdoor||linkOnly){
   if(!outdoorPairs.has(from))outdoorPairs.set(from,new Set());
   outdoorPairs.get(from).add(to);
  }
  const outside=(a,b)=>outdoorPairs.get(a.group)?.has(b.group)||outdoorPairs.get(b.group)?.has(a.group);
- for (const {from,to,outdoor,sharedStation} of links) {
+ for (const {from,to,outdoor,sharedStation,linkOnly} of links) {
   const a=byGroup.get(from),b=byGroup.get(to);
-  if(outdoor||!a||!b)continue;
+  if(outdoor||linkOnly||!a||!b)continue;
   const separation=metresBetween(from.point,to.point);
   if(a.crossingKey===b.crossingKey&&a.crossingKey){
    crossing.push({a,b,separation,center:a.crossingCenter,tracks:[]});
