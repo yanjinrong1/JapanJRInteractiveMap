@@ -4,6 +4,9 @@ import {tokaidoSurveys as survey} from './japan-batch07-round4-tracks.js';
 const MINO_AKASAKA=615;
 const MOTO=[34.68957,135.18718];
 const ATAMI=[35.10394,139.07812];
+// The JR platform runs alongside the eastern end of the Gakunan tracks.
+const YOSHIWARA=[35.144035,138.7014];
+const atamiItoApproach=[...survey.atamiIto,[35.10384,139.07834]];
 const akasakaJunction=[35.37260,136.58535];
 const kakegawa=[34.76937,138.01422];
 const ease=(from,to,value)=>{
@@ -15,14 +18,13 @@ const ease=(from,to,value)=>{
 // run alongside another route, with no offset at the outer joins.
 const trackSlot=(point)=>point[2]??0;
 const caSections=['obu','mikawa','toyohashi','hamanako','hamamatsu','kanaya','yaizu','fuji','numazu'];
-const shinkansenSections=['toyohashiShinkansen','hamanakoShinkansen','hamamatsuShinkansen','yaizuShinkansen','atamiShinkansen'];
+const shinkansenSections=['toyohashiShinkansen','hamanakoShinkansen','hamamatsuShinkansen','yaizuShinkansen'];
 const approaches=new Map([
  [357,['taketoyo',{from:[35.0087,136.9618],moveStart:true,slot:([lat])=>.68*ease(34.997,35.005,lat)}]],
  [351,['minobu',{to:[35.15163,138.65211],moveEnd:true,slot:([lat])=>-.55*ease(35.157,35.152,lat)}]],
- [42,['gakunan',{from:[35.14444,138.70123],moveStart:true,slot:([lat])=>-.4*ease(35.151,35.144,lat)}]],
  [348,['gotemba',{from:[35.10303,138.86056],moveStart:true,slot:([lat])=>-.68*ease(35.111,35.104,lat)}]],
  [336,['kakegawaTenhama',{to:[34.76941,138.01456],moveEnd:true,slot:([,lng])=>-.62*ease(138.004,138.013,lng)}]],
- [385,['atamiIto',{to:[35.10356,139.07783],moveEnd:true,slot:([lat])=>.60*ease(35.102,35.1037,lat)}]],
+ [385,['atamiIto',{to:[35.10356,139.07783],moveEnd:true,slot:([,lng])=>.80*ease(139.0702,139.075,lng)}]],
 ]);
 
 export function batch07Round4Routes(routes){
@@ -50,13 +52,25 @@ export function batch07Round4Routes(routes){
   if(line===433&&end===48829){
    points=spliceSurveyedTrack(points,[ATAMI,...survey.yugawara.slice(1)],{from:source.at(-1),moveStart:true,maxDistance:420});
   }
-  if(line===354)for(const section of shinkansenSections){
-   points=spliceSurveyedTrack(points,survey[section],{slot:trackSlot,maxDistance:430});
+  if(line===354){
+   for(const section of shinkansenSections){
+    points=spliceSurveyedTrack(points,survey[section],{slot:trackSlot,maxDistance:430});
+   }
+   points=spliceSurveyedTrack(points,survey.atamiShinkansen,{
+    slot:([,lng])=>-.40*ease(139.071,139.075,lng)*ease(139.084,139.080,lng),maxDistance:430,
+   });
+  }
+  if(line===42&&begin===3147){
+   points=spliceSurveyedTrack(points,survey.gakunan,{
+    from:source[0],moveStart:true,maxDistance:440,
+    slot:([lat,lng])=>.84*ease(138.6905,138.6954,lng)*ease(35.150,35.146,lat),
+   });
   }
   const approach=approaches.get(line);
   if(approach&&(line!==351||end===35906)){
    const [section,options]=approach;
-   points=spliceSurveyedTrack(points,survey[section],{...options,maxDistance:440});
+   const guide=line===385?atamiItoApproach:survey[section];
+   points=spliceSurveyedTrack(points,guide,{...options,maxDistance:440});
   }
   if(line===164||line===166){
    points=points.map(([lat,lng,slot])=>{
@@ -75,9 +89,9 @@ const platforms={
  '007059':[[34.70401,137.73481],143,355,[[354],[355]],false],
  '006746':[kakegawa,173,355,[[354],[355],[336]],false],
  '005522':[[35.15137,138.65092],4,355,[[351],[355]],true],
- '005543':[[35.143905,138.702337],175,355,[[355],[42]],false],
+ '005543':[YOSHIWARA,12,355,[[42],[355]],true],
  '005689':[[35.10312,138.85934],0,355,[[348],[355]],false],
- '005685':[ATAMI,28,355,[[354],[355,433],[385]],false],
+ '005685':[ATAMI,-43,355,[[354],[355,433],[385]],true],
 };
 export const batch07Round4Hubs=Object.fromEntries(Object.entries(platforms).map(([id,[point,angle,primary,lanes,measured]])=>{
  const radians=angle*Math.PI/180;
