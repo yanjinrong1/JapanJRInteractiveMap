@@ -4,6 +4,32 @@
 
 站区图为以车站为中心的约 1 公里见方截图。走廊图由 16 级下的九格地图平移截图拼接，覆盖站点周围约 5 公里，点击可查看原始分辨率。图中灰色底线为 OSM 实轨。修改前图引用《待修正目录》在提交 `2298f32` 的 16 级存档。站点名称可点击打开分支地图。[待修正目录](pending_modification.md) · [换乘站改图工作流](regional-platform-workflow.md) · [站点规格需求](站点规格需求.md) · [OpenStreetMap 数据许可](https://www.openstreetmap.org/copyright)
 
+## 四次修改
+
+本轮只附走廊图。每张图用九张 16 级截图拼接，覆盖距中心约 5 公里。灰线为 OSM 实轨，长区间附多张图。
+
+| 序号 | 走廊 | 修改内容 | 16 级走廊截图 |
+| ---: | --- | --- | --- |
+| 1 | [元町](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007160&zoom=16) | 用实轨定 JR 和阪神的走向，拉开站区可见间距，胶囊覆盖 JR 与阪神两线位。 | [元町](assets/batch_07_round4/motomachi-z16-5km.jpg) |
+| 2 | [神戸](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007224&zoom=16) · [大阪](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007068&zoom=16) · [米原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005075&zoom=16) | 神戸—大阪的站点与站台去重，显示 JR神戸線 A。大阪—米原显示 JR京都線・琵琶湖線 A。大阪保留两段服务，米原保留东侧 JR 东海的东海道线。 | [元町](assets/batch_07_round4/motomachi-z16-5km.jpg) |
+| 3 | [関ヶ原—垂井—大垣](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004914&zoom=16) · [美濃赤坂—大垣](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004873&zoom=16) | 保留经垂井的东海道本线，删除绕过垂井的重复画线。沿实轨重画関ヶ原、大垣两端的接续。 | [関ヶ原—垂井—大垣](assets/batch_07_round4/tarui-z16-5km.jpg) · [美濃赤坂—大垣](assets/batch_07_round4/akasaka-z16-5km.jpg) |
+| 4 | [美濃赤坂—大垣](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004873&zoom=16) | 支线显示为「美濃赤坂線」，荒尾与美濃赤坂的站点线路信息同步更名。大垣列出支线服务，共轨处仍用同一线位。 | [美濃赤坂—大垣](assets/batch_07_round4/akasaka-z16-5km.jpg) |
+| 5 | [大府](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005974&zoom=16) | 重画东海道本线与武丰线的进出站、并行段和分岔。 | [大府](assets/batch_07_round4/obu-z16-5km.jpg) |
+| 6 | [三河三谷—三河大塚](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006549&zoom=16) | 沿东海道本线实轨重画并校正两站。 | [三河三谷—三河大塚](assets/batch_07_round4/mikawa-z16-5km.jpg) |
+| 7 | [西小坂井—豊橋](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006649&zoom=16) · [豊橋—新所原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006960&zoom=16) · [鷲津—舞阪](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006993&zoom=16) | 分别对照实轨重画在来线和新干线，校正并行间距，保留实际跨线关系。 | [西小坂井—豊橋](assets/batch_07_round4/toyohashi-west-z16-5km.jpg) · [豊橋—新所原](assets/batch_07_round4/toyohashi-east-z16-5km.jpg) · [鷲津—舞阪](assets/batch_07_round4/hamanako-z16-5km.jpg) |
+| 8 | [浜松](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=007059&zoom=16) | 以在来线与新干线的实际位置定站区，使用两线位胶囊。 | [浜松](assets/batch_07_round4/hamamatsu-z16-5km.jpg) |
+| 9 | [御厨](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006979&zoom=16) | 沿 OSM 重画御厨一带东海道本线，站点跟随实轨站台。 | [御厨](assets/batch_07_round4/mikuriya-z16-5km.jpg) |
+| 10 | [袋井](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006867&zoom=16) · [掛川](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006746&zoom=16) | 重画东海道本线和新干线。掛川用三线位胶囊覆盖新干线、在来线和天竜浜名湖线。袋井显示停靠的东海道本线。 | [袋井](assets/batch_07_round4/fukuroi-z16-5km.jpg) · [掛川](assets/batch_07_round4/kakegawa-z16-5km.jpg) |
+| 11 | [金谷西側](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006547&zoom=16) | 按实轨校正金谷西侧至菊川方向的曲线和隧道口。 | [金谷西側](assets/batch_07_round4/kanaya-z16-5km.jpg) |
+| 12 | [焼津—用宗](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006382&zoom=16) · [用宗—静岡](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006259&zoom=16) | 按 OSM 重画东海道本线进出隧道的曲线，校正相邻新干线。 | [焼津—用宗](assets/batch_07_round4/yaizu-z16-5km.jpg) · [用宗—静岡](assets/batch_07_round4/mochimune-z16-5km.jpg) |
+| 13 | [富士](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005522&zoom=16) | 以东海道本线为基准，重画身延线终到富士的并行进路。 | [富士](assets/batch_07_round4/fuji-z16-5km.jpg) |
+| 14 | [吉原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005543&zoom=16) | 校正东海道本线和岳南线的实际站区与进路。 | [吉原](assets/batch_07_round4/yoshiwara-z16-5km.jpg) |
+| 15 | [沼津](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005689&zoom=16) | 重画御殿场线进站和转弯，按北侧线位接入沼津。 | [沼津](assets/batch_07_round4/numazu-z16-5km.jpg) |
+| 16 | [函南—熱海](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005668&zoom=16) · [熱海](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005685&zoom=16) | 重画函南到熱海的东海道本线与相邻新干线。熱海用三线位胶囊，从北到南为新干线、CA／JT 东海道线、伊东线，CA／JT 在同一线位接续。 | [函南—熱海](assets/batch_07_round4/kannami-z16-5km.jpg) · [熱海](assets/batch_07_round4/atami-z16-5km.jpg) |
+| 17 | [湯河原](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005541&zoom=16) | 按实轨重画湯河原前后的曲线，向西接到熱海。 | [湯河原](assets/batch_07_round4/yugawara-z16-5km.jpg) |
+
+原示意图以国土交通省的 N02-22 铁道区间和站点资料为底。示意图生成器会将最多相距 78 米、方向相近的线段归到共同参考线，再以屏幕线位偏移显示。站点起初取 N02 站线的中点。并行的新干线、在来线、支线和不同方向的运行进路靠得很近时，这些处理会把曲线、分岔和站位推离 OSM 实轨。本轮按 OSM 的连续运营正线重画，近距离并行处再留可读的线距。[N02 数据说明](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-v3_1.html) · [OSM 数据许可](https://www.openstreetmap.org/copyright)
+
 ## 三次修改
 
 沿用《待修正目录》序号。站区图为 16 级的约 1 公里见方截图，走廊图由九张 16 级截图拼接，覆盖站点周围约 5 公里。修改前图取自二次修改后的地图，灰线为 OSM 实轨。
