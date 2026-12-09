@@ -172,7 +172,9 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
  for(const [id,hub] of Object.entries(hubs)){
   if(!batch06RevisionIntersects(id,hub,bounds))continue;
   const frame=platformFrame(hub,project);
-  const screenReach=hub.zoomReach&&gap/frame.metre>135?1.8*gap/frame.metre:0;
+  const gapInMetres=gap/frame.metre;
+  const screenReach=hub.screenReachScale ? hub.screenReachScale*gapInMetres
+   : hub.zoomReach&&gapInMetres>135 ? 1.8*gapInMetres : 0;
   const reach=Math.max(hub.reach??235,screenReach);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
    .map(path=>trackAt(path,frame.flatten,reach,screenReach)).filter(Boolean)
@@ -184,7 +186,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    continue;
   }
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
-  const pitch=gap/frame.metre*(hub.lanePitch??1);
+  const pitch=gapInMetres*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
    if(hub.measured)return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
    const base=primary.station.v+(slot-primarySlot)*pitch;

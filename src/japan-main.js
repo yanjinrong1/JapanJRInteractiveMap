@@ -4,6 +4,7 @@ import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
 import {alignBatch06Platforms,batch06ApproachRoutes,batch06Hubs,batch06PlatformIntersects,batch06SeparateTerminals,splitBatch06Platforms} from './japan-batch06-platforms.js';
 import {alignBatch06RevisionPlatforms,applyBatch06RevisionStation,batch06RevisionAliases,batch06RevisionHubs,batch06RevisionIntersects,batch06RevisionLabels} from './japan-batch06-revision.js';
 import {applyBatch07Station,batch07Hubs,batch07Routes,batch07Transfers} from './japan-batch07.js';
+import {addBatch07Round2Lines,applyBatch07Round2Station,batch07Round2Aliases,batch07Round2Hubs,batch07Round2Label,batch07Round2Routes} from './japan-batch07-round2.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
@@ -154,9 +155,9 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const surveyHubs={...batch06RevisionHubs,...batch07Hubs};
+const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs};
 const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs,...regionalPlatformHubs,...batch06Hubs,...surveyHubs};
-const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases]);
+const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases]);
 const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sharedPlatformPoints=new WeakSet();
 let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
@@ -896,7 +897,8 @@ async function loadNetwork(){
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
   if(payload?.version===2){
    const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
-   japanDiagram=indexJapanDiagram(batch07Routes(batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)))))));
+   addBatch07Round2Lines(network.lines);
+   japanDiagram=indexJapanDiagram(batch07Round2Routes(batch07Routes(batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits))))))));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -973,6 +975,7 @@ async function loadNetwork(){
    if(japanDiagram){
     applyBatch06RevisionStation(station,groups);
     applyBatch07Station(station,groups);
+    applyBatch07Round2Station(station,groups);
     groups=splitBatch06Platforms(station.id,groups);
    }
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
@@ -983,6 +986,7 @@ async function loadNetwork(){
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
+    if(japanDiagram)rendered.separateLabel=batch07Round2Label(station.id,group.lines);
     if(isAkihabaraTxPlatform(station.name,group))rendered.separateLabel=station.name+' (TX)';
     if(station.id===TORIDE_ID)rendered.diagramPoint=TORIDE_JR;
     if(group===primarySharedGroup){
@@ -1000,7 +1004,11 @@ async function loadNetwork(){
   const separateGroups=new Set(stationGroups.flatMap((groups,id)=>batch05NoTransfer.has(network.stations[id].id)?groups:[]));
   transfers=indexJapanTransfers(network,stationGroups,railJunctions)
    .filter(({from,to})=>!separateGroups.has(from)&&!separateGroups.has(to));
-  if(japanDiagram)transfers=batch07Transfers(transfers,network.stations,stationGroups);
+  if(japanDiagram){
+   const kusanagi=network.stations.findIndex(station=>station.id==='006002');
+   transfers=batch07Transfers(transfers,network.stations,stationGroups)
+    .filter(({from,to})=>!stationGroups[kusanagi]?.includes(from)||!stationGroups[kusanagi]?.includes(to));
+  }
   for(const link of transfers){
    const {from,to}=link;
    const fromId=stationIdsByPoint.get(from.point),toId=stationIdsByPoint.get(to.point);
