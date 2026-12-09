@@ -1,7 +1,6 @@
 import {surveyedTracks as tracks} from './japan-batch07-round2-tracks.js';
 
 export const WADAMISAKI=614;
-const KOBE_LOCAL=615;
 const zushi=[35.29748,139.57845];
 const hankyuSannomiya=[34.69316,135.192865];
 const hanshinSannomiya=[34.693657,135.195429];
@@ -18,7 +17,7 @@ function nearest(path,anchor){
  return best;
 }
 
-function splice(points,guide,{from=guide[0],to=guide.at(-1),moveStart=false,moveEnd=false,slot=0}={}){
+export function spliceSurveyedTrack(points,guide,{from=guide[0],to=guide.at(-1),moveStart=false,moveEnd=false,slot=0}={}){
  const first=nearest(points,from),last=nearest(points,to);
  if(first===last||distance(points[first],from)>180||distance(points[last],to)>180)return points;
  const reversed=first>last;
@@ -32,10 +31,11 @@ function splice(points,guide,{from=guide[0],to=guide.at(-1),moveStart=false,move
  const adjust=(point,i)=>{
   const start=startMoves?0:influence(arc[i]);
   const end=endMoves?0:influence(length-arc[i]);
+  const lane=typeof slot==='function' ? slot(point) : slot;
   return [
    point[0]+start*(points[a][0]-ordered[0][0])+end*(points[b][0]-ordered.at(-1)[0]),
    point[1]+start*(points[a][1]-ordered[0][1])+end*(points[b][1]-ordered.at(-1)[1]),
-   (reversed?-slot:slot)*(1-start-end)+start*points[a][2]+end*points[b][2],
+   (reversed?-lane:lane)*(1-start-end)+start*points[a][2]+end*points[b][2],
   ];
  };
  return [...points.slice(0,a),...ordered.map(adjust),...points.slice(b+1)];
@@ -65,61 +65,47 @@ const surveys=new Map([
 ]);
 
 export function batch07Round2Routes(routes){
- const updated=routes.flatMap(route=>{
+ return routes.flatMap(route=>{
   const [line,begin,end,points]=route;
   if(line===256&&begin===25272&&end===25320)return [[WADAMISAKI,begin,end,points]];
   if(line===549&&begin===61293){
    if(end===61363)return [];
    if(end===61385){
-    const chiryu=splice(points,tracks.chiryuMikawa,{from:points[0],moveStart:true});
-    return [[line,begin,end,splice(chiryu,tracks.kariyaMikawa)]];
+    const chiryu=spliceSurveyedTrack(points,tracks.chiryuMikawa,{from:points[0],moveStart:true});
+    return [[line,begin,end,spliceSurveyedTrack(chiryu,tracks.kariyaMikawa)]];
    }
-   if(end===61349)return [[line,begin,end,splice(points,tracks.chiryuNorth,{from:points[0],moveStart:true})]];
+   if(end===61349)return [[line,begin,end,spliceSurveyedTrack(points,tracks.chiryuNorth,{from:points[0],moveStart:true})]];
   }
   if(line===157&&end===13903){
    const guide=[...tracks.hankyuKobe.slice(0,-1),hankyuSannomiya];
-   return [[line,begin,end,splice(points,guide,{moveEnd:true,slot:.35})]];
+   return [[line,begin,end,spliceSurveyedTrack(points,guide,{moveEnd:true,slot:.35})]];
   }
   if(line===156&&begin===13818){
    const guide=[hankyuSannomiya,...tracks.hankyuKobeKosoku];
-   return [[line,begin,end,splice(points,guide,{moveStart:true,slot:.35})]];
+   return [[line,begin,end,spliceSurveyedTrack(points,guide,{moveStart:true,slot:.35})]];
   }
   if(line===166&&end===14641){
    const guide=[...tracks.hanshinKobe.slice(0,-1),hanshinMotomachi];
-   return [[line,begin,end,splice(points,guide,{to:points.at(-1),moveEnd:true})]];
+   return [[line,begin,end,spliceSurveyedTrack(points,guide,{to:points.at(-1),moveEnd:true})]];
   }
   if(line===164&&begin===14432){
    const guide=[hanshinMotomachi,...tracks.hanshinKobeKosoku];
-   return [[line,begin,end,splice(points,guide,{from:points[0],moveStart:true})]];
+   return [[line,begin,end,spliceSurveyedTrack(points,guide,{from:points[0],moveStart:true})]];
   }
   if(line===607&&begin===42064){
    const guide=tracks.zushiYokosuka.slice(0,nearest(tracks.zushiYokosuka,zushi)+1);
-   return [[line,begin,end,splice(points,guide,{to:points[0],moveEnd:true,slot:.85})]];
+   return [[line,begin,end,spliceSurveyedTrack(points,guide,{to:points[0],moveEnd:true,slot:.85})]];
   }
   if(line===247&&end===23303){
-   const yamashina=splice(points,tracks.yamashinaKosei,{to:points.at(-1),moveEnd:true,slot:.55});
+   const yamashina=spliceSurveyedTrack(points,tracks.yamashinaKosei,{to:points.at(-1),moveEnd:true,slot:.55});
    return [[line,begin,end,yamashina]];
   }
   const survey=surveys.get(line);
-  const adjusted=survey?splice(points,...survey):points;
-  const surveyed=line===355?splice(adjusted,tracks.kariyaTokaido):adjusted;
+  const adjusted=survey?spliceSurveyedTrack(points,...survey):points;
+  const surveyed=line===355?spliceSurveyedTrack(adjusted,tracks.kariyaTokaido):adjusted;
   return [surveyed===points?route:[line,begin,end,surveyed]];
  });
- // Motomachi has two JR island platforms. The second JR lane follows its
- // own track through the station and rejoins the JR diagram route outside it.
- const trunk=updated.find(([line,begin,end])=>line===604&&begin===27310&&end===25313)?.[3];
- if(trunk){
-  // OSM 24604158 / 24604172 / 24604196. Offset the two JR track
-  // pairs from the same running axis so their paths remain parallel.
-  const limits=[[34.693,135.192],[34.685,135.181]].map(point=>nearest(trunk,point));
-  const local=trunk.slice(limits[0],limits[1]+1);
-  const branch=local.map(([lat,lng,slot],i)=>{
-   const offset=1.06*ease(distance(local[i],local[0])/370)*ease(distance(local[i],local.at(-1))/370);
-   return [lat,lng,slot+offset];
-  });
-  if(branch.length>1)updated.push([KOBE_LOCAL,null,null,branch]);
- }
- return updated;
+
 }
 
 const platforms={
@@ -145,7 +131,7 @@ const platforms={
  '006659':[[34.79429,137.07121],55,545,[[545],[553]]],
  '006731':[[34.77424,132.91344],178,246,[[275],[246]],{parallel:[-390,140]}],
  '006974':[[34.71974,135.26259],162,604,[[221],[604]]],
- '007160':[motomachi,132,604,[[164,166],[604],[KOBE_LOCAL]],{measured:true,reach:300,screenReachScale:3.5}],
+ '007160':[motomachi,132,604,[[164,166],[604]],{measured:true,reach:300}],
  '007173':[[34.68559,133.98719],174,256,[[261],[256]],{reach:290,lanePitch:1.1,parallel:[-850,170],passing:[[255,2,-800,800]]}],
  '007298':[[34.66808,135.16463],146,604,[[WADAMISAKI],[604]],{reach:260}],
  '007535':[[34.62234,135.58443],21,241,[[581],[241]],{parallel:[-510,155]}],
@@ -177,13 +163,11 @@ const pointsByLine={
 const additions={
  '005111':{355:[558,561]},
  '006043':{247:[56,603]},
- '007160':{604:[KOBE_LOCAL]},
  '007298':{256:[WADAMISAKI]},
  '007385':{256:[WADAMISAKI]},
 };
 export function addBatch07Round2Lines(lines){
  lines[WADAMISAKI]={...lines[256],id:WADAMISAKI,name:'和田岬線',color:'#4086b3'};
- lines[KOBE_LOCAL]={...lines[604],id:KOBE_LOCAL,name:'JR神戸線（普通）',code:undefined,color:'#3d8ec6'};
 }
 export function applyBatch07Round2Station(station,groups){
  const positions=pointsByLine[station.id];

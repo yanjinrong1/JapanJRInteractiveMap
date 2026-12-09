@@ -173,8 +173,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   if(!batch06RevisionIntersects(id,hub,bounds))continue;
   const frame=platformFrame(hub,project);
   const gapInMetres=gap/frame.metre;
-  const screenReach=hub.screenReachScale ? hub.screenReachScale*gapInMetres
-   : hub.zoomReach&&gapInMetres>135 ? 1.8*gapInMetres : 0;
+  const screenReach=hub.zoomReach&&gapInMetres>135?1.8*gapInMetres:0;
   const reach=Math.max(hub.reach??235,screenReach);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
    .map(path=>trackAt(path,frame.flatten,reach,screenReach)).filter(Boolean)
