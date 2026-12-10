@@ -1,5 +1,6 @@
 import {routeIdentity} from './japan-route-identity.js';
 import {lineColor} from './japan-colors.js';
+import {hirodenScale,isHirodenService} from './japan-batch08-round2.js';
 
 const palette = ['#7762b0','#26a597','#b26961','#4086b3','#ad733c','#a55485','#55884f','#766942'];
 
@@ -108,7 +109,43 @@ export function diagramStationShapes(byLine, weight, project) {
   return best || (stops.length ? {point:stops.sort((a,b)=>a.distance-b.distance)[0]} : undefined);
  };
  stationShape.trackDirections=trackDirections;
+ stationShape.tram=(point,serving,railWidth)=>{
+  const anchor=project(point);
+  const stops=trackDirections(anchor,serving);
+  if(!stops.length)return undefined;
+  const primary=stops.reduce((best,stop)=>stop.distance<best.distance?stop:best);
+  if(stops.length===1)return {point:primary};
+  const size=Math.hypot(primary.dx,primary.dy);
+  const normal={x:-primary.dy/size,y:primary.dx/size};
+  const aligned=stops.filter(({dx,dy})=>Math.abs(normal.x*dx+normal.y*dy)<=.574*Math.hypot(dx,dy));
+  const offsets=aligned.map(({x,y})=>(x-primary.x)*normal.x+(y-primary.y)*normal.y).sort((a,b)=>a-b);
+  const laneCount=offsets.filter((offset,i)=>i===0||offset-offsets[i-1]>.55*railWidth).length;
+  if(laneCount<2)return {point:primary};
+  const end=offset=>({x:primary.x+offset*normal.x,y:primary.y+offset*normal.y});
+  return {a:end(offsets[0]),b:end(offsets.at(-1)),platformNormal:normal,laneCount};
+ };
  return stationShape;
+}
+
+export function spaceHirodenMiyajima(byLine, weight, project, unproject) {
+ const trams=byLine.get(631),main=byLine.get(256);
+ if(!trams||!main)return;
+ const sanyo=diagramStationShapes(new Map([[256,main]]),weight,project);
+ const clearance=(1+hirodenScale)*weight/2+Math.max(1,weight*.075);
+ const smoothing=weight*.17;
+ byLine.set(631,trams.map(path=>path.map(point=>{
+  const east=point[1],reach=Math.min(1,(132.427-east)/.0012);
+  if(reach<=0)return point;
+  const tram=project(point);
+  const [near]=sanyo.trackDirections(tram,[256]);
+  if(!near||near.distance>2.2*clearance)return point;
+  // The Miyajima tracks stay on the seaward side of the westbound San'yō track.
+  const norm=Math.hypot(near.dx,near.dy),x=near.dy/norm,y=-near.dx/norm;
+  const separation=(tram.x-near.x)*x+(tram.y-near.y)*y;
+  const shortfall=clearance-separation;
+  const shift=.5*(shortfall+Math.hypot(shortfall,smoothing))*reach*reach*(3-2*reach);
+  return unproject({x:tram.x+x*shift,y:tram.y+y*shift});
+ })));
 }
 
 // Preserve the source route's topology. Geographic matching supplies center
@@ -120,9 +157,10 @@ export function layoutJapanDiagram(routes,gap,project,unproject) {
  for(const {line,begin,end,points} of routes){
   if(!paths.has(line))paths.set(line,[]);
   if(!gap){paths.get(line).push(points.map(([lat,lng])=>[lat,lng]));continue;}
-  const projected=points.map(([lat,lng,slot])=>({...project([lat,lng]),slot:slot*gap}));
-  const cityTram=line>=630&&line<=638;
-  const curveRadius=cityTram?Math.max(gap*2,radius*.31):radius;
+  const cityTram=isHirodenService(line);
+  const laneGap=cityTram?gap*hirodenScale:gap;
+  const projected=points.map(([lat,lng,slot])=>({...project([lat,lng]),slot:slot*laneGap}));
+  const curveRadius=cityTram?Math.max(laneGap*1.45,radius*.21):radius;
   const linePath=smoothDiagramChain(projected,curveRadius,begin!==null&&begin===end);
   paths.get(line).push(linePath);
   for(const [node,side] of [[begin,0],[end,1]]){

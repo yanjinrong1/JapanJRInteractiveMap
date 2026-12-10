@@ -1,7 +1,7 @@
 import {spliceSurveyedTrack} from './japan-batch07-round2.js';
 import {
- airportJR,airportNankai,bridge,himejiEast,hiroshimaShinkansen,sanyoKyushu,
- sanyoMain,tramPaths,tramStops,utazu,
+ airportJR,airportNankai,bridge,himejiEast,hiroshimaGeibi,hiroshimaShinkansen,sanyoKyushu,
+ sanyoMain,tramPaths,tramStops,utazu,yokogawaKabe,
 } from './japan-batch08-round2-tracks.js';
 
 const tramBase=630;
@@ -23,6 +23,7 @@ const akoSections=[
 ];
 
 export const isHirodenService=id=>id>=tramBase&&id<tramBase+hiroden.length;
+export const hirodenScale=.63;
 const oldHiroden=id=>id>=136&&id<=142;
 const lane=points=>points.map(point=>[...point,0]);
 
@@ -117,6 +118,12 @@ export function batch08Round2Routes(routes){
    return [[id,begin,end,spliceSurveyedTrack(points,hiroshimaShinkansen,{maxDistance:260,
     slot:([,lng])=>.66*ease(132.448,132.453,lng)*ease(132.470,132.466,lng)})]];
   }
+  if(id===239&&begin===22043){
+   return [[id,begin,end,spliceSurveyedTrack(points,yokogawaKabe,{from:points[0],moveStart:true,maxDistance:175})]];
+  }
+  if(id===246&&end===23208){
+   return [[id,begin,end,spliceSurveyedTrack(points,hiroshimaGeibi,{from:points.at(-1),moveStart:true,maxDistance:160})]];
+  }
   if(id===240&&begin===22075||id===469&&begin===53894){
    const guide=[airport,...bridgeToCity,...(id===240?airportJR.slice(0,42):airportNankai)];
    const options={from:id===240?points.at(-1):points[0],moveStart:true,maxDistance:240,
@@ -137,10 +144,23 @@ const hubs={
  '008112':[[34.37547,131.18567],-41,253,[[271],[253]],false],
  '008252':[[34.30638,133.81382],-55,192,[[189],[192]],true],
 };
-export const batch08Round2Hubs=Object.fromEntries(Object.entries(hubs).map(([id,[point,degrees,primary,lanes,measured]])=>{
+const sharedHubs=Object.fromEntries(Object.entries(hubs).map(([id,[point,degrees,primary,lanes,measured]])=>{
  const angle=degrees*Math.PI/180;
  return [id,{point,axis:[Math.cos(angle),Math.sin(angle)],primary,lanes,lines:lanes.flat(),measured,retainSpacing:true,reach:230,zoomReach:true}];
 }));
+
+export const batch08Round2Hubs={
+ ...sharedHubs,
+ // Westbound trains use the Kabe platforms north of San'yō at Yokogawa.
+ // Shinkansen is a passing track on the opposite edge.
+ '007998':{point:[34.41042,132.45074],axis:[.992,-.126],primary:256,
+  lanes:[[239],[256]],lines:[239,256],retainSpacing:true,reach:240,parallel:[-280,132],
+  passing:[[255,1.3,-425,310]]},
+ // The Geibi bay lies between Shinkansen and the through San'yō platforms.
+ '008029':{point:[34.39769,132.47542],axis:[.863,.505],primary:256,
+  lanes:[[255],[246],[256]],lines:[255,246,256],retainSpacing:true,reach:285,parallel:[-145,490],
+  measuredBelowGap:32},
+};
 
 export function addHirodenStation(stations){
  stations.push({id:'010700',name:'松川町',lat:34.391108,lng:132.471274,lines:[]});
@@ -179,5 +199,5 @@ export function batch08Round2StationGroups(station,groups){
  });
  station.lines=[...new Set([...station.lines.filter(id=>!oldHiroden(id)),...(stops??[]).flatMap(([,ids])=>ids)])];
  return [...other,...(stops??[]).map(([point,ids],index)=>({point:[...point],lines:new Set(ids),operator:tramOperator,tram:true,
-  ...(station.id==='008047'&&index===1?{separateLabel:'八丁堀'}:{})}))];
+  ...(index>0?{separateLabel:station.name}:{})}))];
 }

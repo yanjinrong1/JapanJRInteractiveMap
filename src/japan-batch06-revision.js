@@ -173,6 +173,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   if(!batch06RevisionIntersects(id,hub,bounds))continue;
   const frame=platformFrame(hub,project);
   const gapInMetres=gap/frame.metre;
+  const measured=hub.measured||gapInMetres<=(hub.measuredBelowGap??0);
   const screenReach=hub.zoomReach&&gapInMetres>135?1.8*gapInMetres:0;
   const reach=Math.max(hub.reach??235,screenReach);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
@@ -187,13 +188,13 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
   const pitch=gapInMetres*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
-   if(hub.measured)return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
+   if(measured)return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
    const base=primary.station.v+(slot-primarySlot)*pitch;
    if(!hub.retainSpacing||slot===primarySlot)return base;
    const observed=candidates.get(lines[0])[0]?.station.v??base;
    return slot<primarySlot?Math.min(observed,base):Math.max(observed,base);
   });
-  if(!hub.measured)for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
+  if(!measured)for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
    const [selected,...other]=candidates.get(line);
    if(!selected)continue;
    alignTrack(selected,frame,targets[slot],unproject,reach);
@@ -224,7 +225,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
    }
   }
-  if(hub.measured)targets.sort((a,b)=>a-b);
+  if(measured)targets.sort((a,b)=>a-b);
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;
   const a=frame.world(0,targets[0]-padding),b=frame.world(0,targets.at(-1)+padding);
   spans[id]=targets.length===1?{point:a,sharedStop:true}:{
