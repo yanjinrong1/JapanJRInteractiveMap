@@ -293,6 +293,12 @@ export function routeIdentity(line) {
   if (line.operator === '首都圏新都市鉄道' && name === '常磐新線') name = 'つくばエクスプレス';
   const known = catalog.get(line.operator)?.get(name);
   const code = line.code || '';
+  if(line.badge){
+    const {color,ink='#fff'}=line.badge;
+    const size=code.length>1?13:17;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="1" fill="${color}"/><text x="12" y="18" text-anchor="middle" font-family="sans-serif" font-size="${size}" font-weight="700" fill="${ink}">${code}</text></svg>`;
+    return {name,code,color,symbol:'square',iconUrl:'data:image/svg+xml,'+encodeURIComponent(svg)};
+  }
   const base=known??{name,code,color:line.color||null,symbol:code?'square':'rail'};
   return {...base,...routeIcon(line.operator,name)};
 }

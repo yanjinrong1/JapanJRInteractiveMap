@@ -121,7 +121,9 @@ export function layoutJapanDiagram(routes,gap,project,unproject) {
   if(!paths.has(line))paths.set(line,[]);
   if(!gap){paths.get(line).push(points.map(([lat,lng])=>[lat,lng]));continue;}
   const projected=points.map(([lat,lng,slot])=>({...project([lat,lng]),slot:slot*gap}));
-  const linePath=smoothDiagramChain(projected,radius,begin!==null&&begin===end);
+  const cityTram=line>=630&&line<=638;
+  const curveRadius=cityTram?Math.max(gap*2,radius*.31):radius;
+  const linePath=smoothDiagramChain(projected,curveRadius,begin!==null&&begin===end);
   paths.get(line).push(linePath);
   for(const [node,side] of [[begin,0],[end,1]]){
    if(node===null)continue;

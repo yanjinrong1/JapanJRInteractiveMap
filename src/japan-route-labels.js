@@ -126,7 +126,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
  const intersects = (a,b) => a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
  const ordered = [...byLine.keys()].sort((a,b) => routePriority(lines[b]) - routePriority(lines[a]) || a - b);
  for (const id of ordered) {
-  const line=lines[id], identity=routeIdentity(line), name=identity.name;
+  const line=lines[id], identity=routeIdentity(line), name=line?.tram&&detailed?'':identity.name;
   const showBadge=detailed&&identity.iconUrl;
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
   const width=nameWidth+(showBadge?24:0)+4;

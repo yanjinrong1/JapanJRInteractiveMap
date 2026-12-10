@@ -8,6 +8,7 @@ import {addBatch07Round2Lines,applyBatch07Round2Station,batch07Round2Aliases,bat
 import {applyBatch07Round3Station,batch07Round3Hubs,batch07Round3Routes} from './japan-batch07-round3.js';
 import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs,batch07Round4Routes} from './japan-batch07-round4.js';
 import {batch08Hubs,batch08Routes,batch08StationGroups} from './japan-batch08.js';
+import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2Routes,batch08Round2StationGroups,batch08StationLineIds,isHirodenService} from './japan-batch08-round2.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
@@ -158,7 +159,7 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs};
+const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs};
 const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs,...regionalPlatformHubs,...batch06Hubs,...surveyHubs};
 const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases]);
 const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sharedPlatformPoints=new WeakSet();
@@ -308,9 +309,13 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   for (const group of orderedPlatforms) {
    const selected=id===selectedStation;
    const serving=northHub?station.lines:sharedHub&&group.sharedPlatform?sharedHub.lines:group.lines;
-   const muted=highlightedLines.size&&!selected&&![...serving].some(line=>highlightedLines.has(line));
+   const displayed=highlightedLines.size&&showingDiagram()?batch08StationLineIds(station,serving):serving;
+   const muted=highlightedLines.size&&!selected&&![...displayed].some(line=>highlightedLines.has(line));
    const opacity=muted?.42:1;
-   const style={color:selected?'#15843b':'#151d24',weight:ordinarySize.border,opacity,fillOpacity:opacity};
+   const tram=showingDiagram()&&group.tram;
+   const railWidth=tram?lineWidth*.63:lineWidth;
+   const stopSize=tram?{diameter:Math.max(4.1,railWidth+.35),border:ordinarySize.border*.8}:ordinarySize;
+   const style={color:selected?'#15843b':'#151d24',weight:stopSize.border,opacity,fillOpacity:opacity};
    const span=showingDiagram()&&station.name==='汐留'&&shiodomeShape ? shiodomeShape : showingDiagram()
     ? diagramStations?.(group.point,group.lines)
     : !showingOsm()&&sharedStationSpan(display,drawnPaths,id,project,weight,group.stops);
@@ -327,18 +332,18 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
     ? crossingOf(directions(),directions(),center,center,1.2*Math.max(lineWidth,ordinarySize.diameter))
     : undefined;
    candidates.push({id,group,serving,priority,center,actual,span,style,major,protected:selected,selected,
-    diameter:ordinarySize.diameter,lineCount,directions,crossing,crossingCenter,keepCrossing:sharedHub?.keepCrossing,crossingKey:confirmedCrossing&&station.id});
+    diameter:stopSize.diameter,railWidth,border:stopSize.border,lineCount,directions,crossing,crossingCenter,keepCrossing:sharedHub?.keepCrossing,crossingKey:confirmedCrossing&&station.id});
   }
  }
- const circle=(symbol,center=symbol.center,diameter=ordinarySize.diameter,transfer=false,separate=false)=>({
+ const circle=(symbol,center=symbol.center,diameter=symbol.diameter,transfer=false,separate=false)=>({
   ...symbol,center,diameter,radius:diameter/2,separate:separate||Boolean(symbol.group.separateLabel),
-  style:{...symbol.style,weight:ordinarySize.border*(transfer?2:1)}
+  style:{...symbol.style,weight:symbol.border*(transfer?2:1)}
  });
  const detailCircles=members=>{
   const shared=new Map(),circles=[];
   for(const member of members){
    if(!member.span?.sharedStop){
-    circles.push(circle(member,member.actual,ordinarySize.diameter,false,true));
+    circles.push(circle(member,member.actual,member.diameter,false,true));
     continue;
    }
    if(!shared.has(member.span))shared.set(member.span,[]);
@@ -346,11 +351,12 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   }
   for(const group of shared.values()){
    const named=group.find(member=>[...member.serving].includes(608))??group[0];
-   circles.push(circle({...named,members:group},named.actual,ordinarySize.diameter,false,true));
+   circles.push(circle({...named,members:group},named.actual,named.diameter,false,true));
   }
   return circles;
  };
  const capsule=(symbol,members,tracks,bundle)=>{
+  const lineWidth=symbol.railWidth;
   const primary=bundle?.primary??primaryStationTrack(tracks,network.lines);
   const fallback=bundle?undefined:members.find(member=>member.span?.a)?.span;
   const axis=fallback?.platformNormal??(primary?{x:-primary.dy,y:primary.dx}:fallback?
@@ -371,7 +377,7 @@ function drawStations(weight, zoom, level, project, unproject, bounds) {
   const count=laneOffsets.filter((v,i)=>i===0||v-laneOffsets[i-1]>=lineWidth*.45).length;
   const servedCount=new Set(members.flatMap(member=>[...member.serving])).size;
   const lineCount=fallback?.laneCount??(bundle?count:Math.max(2,count,Math.min(servedCount,Math.round(span/(lineWidth*1.2))+1)));
-  const style={...symbol.style,weight:capsuleStationBorder(zoom,lineCount,ordinarySize.border)};
+  const style={...symbol.style,weight:capsuleStationBorder(zoom,lineCount,symbol.border)};
   const {polygon,width}=capsuleStationBlock(center,unit,span,lineWidth,style.weight,lineCount);
   return {...symbol,center,polygon,diameter:width,style};
  };
@@ -573,11 +579,11 @@ function drawMap(){
    };
    const overviewWidth=Math.max(1,weight*.55);
    const lineWidth=overviewWidth+(weight-overviewWidth)*fadeStep(zoom,10);
-   labelPaths=byLine;
+   labelPaths=batch08DisplayPaths(byLine);
    const overpasses=[];
-   const paint=(id,paths)=>L.polyline(paths,{renderer:routeRenderer,color:diagramColor(network.lines[id]),weight:lineWidth,
+   const paint=(id,paths)=>L.polyline(paths,{renderer:routeRenderer,color:diagramColor(network.lines[id]),weight:lineWidth*(isHirodenService(id)?.63:1),
     opacity:highlightedLines.size ? .24 : .94,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(railLayer);
-   for(const [id,paths] of [...byLine].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
+   for(const [id,paths] of [...labelPaths].sort(([a],[b])=>(a===599?6:[365,35].includes(a)?.9:routePriority(network.lines[a]))-(b===599?6:[365,35].includes(b)?.9:routePriority(network.lines[b])))){
     if(id!==400&&id!==607){paint(id,paths);continue;}
     const regular=[];
     for(const path of paths){
@@ -627,7 +633,7 @@ function drawMap(){
    .sort(([a],[b])=>routePriority(network.lines[a])-routePriority(network.lines[b]));
   for(const [id,paths] of ordered){
    const line=network.lines[id];
-   L.polyline(paths,{renderer:highlightRenderer,color:showingDiagram()?diagramColor(line):lineColor(line),weight:width,
+   L.polyline(paths,{renderer:highlightRenderer,color:showingDiagram()?diagramColor(line):lineColor(line),weight:width*(isHirodenService(id)?.63:1),
     opacity:1,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(routeLayer);
   }
   if(selectedStation!==null){
@@ -785,11 +791,12 @@ function chooseStation(id,focus=false){
   const target=reviewedStationAliases.get(network.stations[id].id);
   id=network.stations.findIndex(station=>station.id===target);
  }
+ if(!stationGroups[id]?.length)return;
  if(id!==selectedStation){
   closeTimetable();
   selectedStation=id;
   lastTimetableLine=null;
-  highlightedLines=stationLineIds(network.stations[id]);
+  highlightedLines=showingDiagram()?batch08StationLineIds(network.stations[id],stationLineIds(network.stations[id])):stationLineIds(network.stations[id]);
   renderPanel();
   drawMap();
  }
@@ -826,7 +833,7 @@ const aliases={tokyo:'東京',shinjuku:'新宿',shibuya:'渋谷',osaka:'大阪',
 function searchStations(query){
  query=query.trim().normalize('NFKC').toLowerCase();query=aliases[query]||query.replace(/站$/,'');
  if(!query){$('#jp-options').innerHTML='';return;}
- const matches=network.stations.map((s,i)=>({s,i})).filter(({s})=>s.name.normalize('NFKC').toLowerCase().includes(query)).sort((a,b)=>(b.s.name===query)-(a.s.name===query)||b.s.lines.length-a.s.lines.length).slice(0,40);
+ const matches=network.stations.map((s,i)=>({s,i})).filter(({s})=>s.lines.length&&s.name.normalize('NFKC').toLowerCase().includes(query)).sort((a,b)=>(b.s.name===query)-(a.s.name===query)||b.s.lines.length-a.s.lines.length).slice(0,40);
  $('#jp-options').innerHTML=matches.length?matches.map(({i})=>stationOption(i)).join(''):`<p class="jp-meta">${t('未找到车站，请输入日文站名。','No stations found. Try the Japanese station name.')}</p>`;
  $('#jp-options').querySelectorAll('button').forEach(b=>b.onclick=()=>chooseStation(Number(b.dataset.station),true));
 }
@@ -902,9 +909,10 @@ async function loadNetwork(){
    const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
    addBatch07Round2Lines(network.lines);
    addBatch07Round4Lines(network.lines);
+   addBatch08Round2Lines(network.lines);
    const regionalRoutes=batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)))));
    const batch07RoutesThroughRound3=batch07Round3Routes(batch07Round2Routes(batch07Routes(regionalRoutes)));
-   japanDiagram=indexJapanDiagram(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3)));
+   japanDiagram=indexJapanDiagram(batch08Round2Routes(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3))));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -917,6 +925,7 @@ async function loadNetwork(){
    applyBatch05V02Network(network,platforms);
    removeDuplicateSotetsuLink(network);
    addHokurikuExtensionStation(network);
+   addHirodenStation(network.stations);
   }
   $('#station-count').textContent=network.stations.length.toLocaleString();
   const sourceSelect=$('#snapshot-select');
@@ -985,6 +994,7 @@ async function loadNetwork(){
     applyBatch07Round3Station(station,groups);
     applyBatch07Round4Station(station,groups);
     groups=batch08StationGroups(station,groups);
+    groups=batch08Round2StationGroups(station,groups);
     groups=splitBatch06Platforms(station.id,groups);
    }
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));
@@ -995,7 +1005,7 @@ async function loadNetwork(){
     const label=westernStationName(station.name,group.lines)==='新宿地下'?'新線新宿 — 京王 / 新宿 — 東京都営（新宿線）':groups.length>1&&group.operator?station.name+' · '+group.operator:station.name;
     const bind=layer=>layer.bindTooltip(escape(label),{className:'jp-station-tooltip',direction:'top',offset:[0,-4]}).on('click',()=>chooseStation(id));
     const rendered={...group,osmPoint:group.point,marker:bind(L.circleMarker(group.point,markerOptions)),bar:bind(L.polygon([],{...markerOptions,smoothFactor:0,lineJoin:'round'}))};
-    if(japanDiagram)rendered.separateLabel=batch07Round2Label(station.id,group.lines);
+    if(japanDiagram)rendered.separateLabel=group.separateLabel??batch07Round2Label(station.id,group.lines);
     if(isAkihabaraTxPlatform(station.name,group))rendered.separateLabel=station.name+' (TX)';
     if(station.id===TORIDE_ID)rendered.diagramPoint=TORIDE_JR;
     if(group===primarySharedGroup){
