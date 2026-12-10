@@ -6,6 +6,7 @@ const MOTO=[34.68957,135.18718];
 const ATAMI=[35.10394,139.07812];
 // The JR platform runs alongside the eastern end of the Gakunan tracks.
 const YOSHIWARA=[35.144035,138.7014];
+const KANAYA=[34.81949,138.126087];
 const atamiItoApproach=[...survey.atamiIto,[35.10384,139.07834]];
 const akasakaJunction=[35.37260,136.58535];
 const kakegawa=[34.76937,138.01422];
@@ -24,7 +25,7 @@ const approaches=new Map([
  [351,['minobu',{to:[35.15163,138.65211],moveEnd:true,slot:([lat])=>-.55*ease(35.157,35.152,lat)}]],
  [348,['gotemba',{from:[35.10303,138.86056],moveStart:true,slot:([lat])=>-.68*ease(35.111,35.104,lat)}]],
  [336,['kakegawaTenhama',{to:[34.76941,138.01456],moveEnd:true,slot:([,lng])=>-.62*ease(138.004,138.013,lng)}]],
- [385,['atamiIto',{to:[35.10356,139.07783],moveEnd:true,slot:([,lng])=>.80*ease(139.0702,139.075,lng)}]],
+ [385,['atamiIto',{to:[35.10356,139.07783],moveEnd:true,slot:([,lng])=>.80*ease(139.0623,139.0652,lng)}]],
 ]);
 
 export function batch07Round4Routes(routes){
@@ -66,6 +67,12 @@ export function batch07Round4Routes(routes){
     slot:([lat,lng])=>.84*ease(138.6905,138.6954,lng)*ease(35.150,35.146,lat),
    });
   }
+  if(line===308&&begin===31380){
+   points=spliceSurveyedTrack(points,survey.kanayaOigawa,{
+    from:source[0],moveStart:true,maxDistance:180,
+    slot:([,lng])=>-.83*ease(138.14075,138.137,lng),
+   });
+  }
   const approach=approaches.get(line);
   if(approach&&(line!==351||end===35906)){
    const [section,options]=approach;
@@ -88,6 +95,7 @@ const platforms={
  '005974':[[35.00870,136.96176],64,355,[[355],[357]],false],
  '007059':[[34.70401,137.73481],143,355,[[354],[355]],false],
  '006746':[kakegawa,173,355,[[354],[355],[336]],false],
+ '006547':[KANAYA,-49,355,[[308],[355]],true],
  '005522':[[35.15137,138.65092],4,355,[[351],[355]],true],
  '005543':[YOSHIWARA,12,355,[[42],[355]],true],
  '005689':[[35.10312,138.85934],0,355,[[348],[355]],false],

@@ -4,6 +4,13 @@
 
 站区图为以车站为中心的约 1 公里见方截图。走廊图由 16 级下的九格地图平移截图拼接，覆盖站点周围约 5 公里，点击可查看原始分辨率。图中灰色底线为 OSM 实轨。修改前图引用《待修正目录》在提交 `2298f32` 的 16 级存档。站点名称可点击打开分支地图。[待修正目录](pending_modification.md) · [换乘站改图工作流](regional-platform-workflow.md) · [站点规格需求](站点规格需求.md) · [OpenStreetMap 数据许可](https://www.openstreetmap.org/copyright)
 
+## 收尾修改
+
+| 序号 | 走廊 | 修改内容 | 16 级走廊截图 |
+| ---: | --- | --- | --- |
+| 1 | [来宮](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=005702&zoom=16) | 在来宮至熱海的并行段给伊东线留出横向间距。伊东线位于 CA 南侧，从来宮西侧的实轨弯道平滑转入并行段，来宮圆点仍对应伊东线。 | [来宮](assets/batch_07_round4/kinomiya-z16-5km.jpg) |
+| 2 | [金谷](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=006547&zoom=16) | 交换两条线的站内线位，北侧为大井川本线，南侧为 CA，两线共用胶囊。沿 OSM 重画大井川本线的尽头和东侧进路，并行段留出横向间距，向新金谷平滑分出。 | [金谷站区与东侧进路](assets/batch_07_round4/kanaya-platform-z16-5km.jpg) · [金谷西侧](assets/batch_07_round4/kanaya-z16-5km.jpg) |
+
 ## 四次修改
 
 本轮只附走廊图。每张图用九张 16 级截图拼接，覆盖距中心约 5 公里。灰线为 OSM 实轨，长区间附多张图。
