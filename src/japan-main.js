@@ -9,6 +9,7 @@ import {applyBatch07Round3Station,batch07Round3Hubs,batch07Round3Routes} from '.
 import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs,batch07Round4Routes} from './japan-batch07-round4.js';
 import {batch08Hubs,batch08Routes,batch08StationGroups} from './japan-batch08.js';
 import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2Routes,batch08Round2StationGroups,batch08StationLineIds,hirodenScale,isHirodenService} from './japan-batch08-round2.js';
+import {batch08Dec11Aliases,batch08Dec11Hubs,batch08Dec11Routes,batch08Dec11StationGroups} from './japan-batch08-dec11.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
@@ -159,9 +160,9 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs};
+const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs,...batch08Dec11Hubs};
 const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs,...regionalPlatformHubs,...batch06Hubs,...surveyHubs};
-const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases]);
+const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases,...batch08Dec11Aliases]);
 const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sharedPlatformPoints=new WeakSet();
 let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
@@ -918,7 +919,8 @@ async function loadNetwork(){
    addBatch08Round2Lines(network.lines);
    const regionalRoutes=batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)))));
    const batch07RoutesThroughRound3=batch07Round3Routes(batch07Round2Routes(batch07Routes(regionalRoutes)));
-   japanDiagram=indexJapanDiagram(batch08Round2Routes(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3))));
+   const reviewedRoutes=batch08Round2Routes(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3)));
+   japanDiagram=indexJapanDiagram(batch08Dec11Routes(reviewedRoutes));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -1001,6 +1003,7 @@ async function loadNetwork(){
     applyBatch07Round4Station(station,groups);
     groups=batch08StationGroups(station,groups);
     groups=batch08Round2StationGroups(station,groups);
+    groups=batch08Dec11StationGroups(station,groups);
     groups=splitBatch06Platforms(station.id,groups);
    }
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));

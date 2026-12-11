@@ -142,12 +142,29 @@ function alignTrack(track,frame,target,unproject,reach){
  path.splice(0,path.length,...next);
 }
 
+function joinAtPlatform(path,frame,target,unproject){
+ const score=point=>{
+  const {s,v}=frame.flatten(point);
+  return Math.hypot(s,v-target);
+ };
+ const reversed=score(path[0])<score(path.at(-1));
+ const points=reversed?path.toReversed():path;
+ if(score(points.at(-1))>160)return;
+ const side=Math.sign(frame.flatten(points[Math.max(0,points.length-7)]).s);
+ let last=points.length-2;
+ while(last>=0&&side*frame.flatten(points[last]).s<36)last--;
+ if(last<0)return;
+ const joined=[...points.slice(0,last+1),unproject(frame.world(0,target))];
+ path.splice(0,path.length,...(reversed?joined.toReversed():joined));
+}
+
 function approachBounds(hub,id){
  const [lat,lng]=hub.point,[dx,dy]=hub.axis;
  const [start,end]=hub.parallel??parallelApproaches[id]??[0,0];
  const reach=hub.reach??235;
- const from=Math.min(start,-reach,...(hub.passing??[]).map(([, ,start])=>start));
- const to=Math.max(end,reach,...(hub.passing??[]).map(([, , ,end])=>end));
+ const ranges=[...(hub.passing??[]).map(rule=>rule.slice(2)),...(hub.clearanceFrom??[]).map(rule=>rule.slice(3))];
+ const from=Math.min(start,-reach,...ranges.map(([start])=>start));
+ const to=Math.max(end,reach,...ranges.map(([,end])=>end));
  // Keep the station anchor available while panning along its corridor.
  // A small transverse allowance also accommodates curved approaches.
  const margin=to-from>2500?640:300;
@@ -162,7 +179,7 @@ function approachBounds(hub,id){
 
 export function batch06RevisionIntersects(id,hub,bounds){
  if(batch06PlatformIntersects(hub,bounds))return true;
- if(!hub.parallel&&!parallelApproaches[id]&&!hub.passing)return false;
+ if(!hub.parallel&&!parallelApproaches[id]&&!hub.passing&&!hub.clearanceFrom)return false;
  const [south,west,north,east]=approachBounds(hub,id);
  return north>=bounds.getSouth()&&south<=bounds.getNorth()&&east>=bounds.getWest()&&west<=bounds.getEast();
 }
@@ -174,6 +191,13 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   const frame=platformFrame(hub,project);
   const gapInMetres=gap/frame.metre;
   const measured=hub.measured||gapInMetres<=(hub.measuredBelowGap??0);
+  const pitch=gapInMetres*(hub.lanePitch??1);
+  for(const [line,reference,side,start,end] of hub.clearanceFrom??[]){
+   for(const path of byLine.get(line)??[]){
+    constrainParallel({path},byLine.get(reference)??[],frame,side*pitch,unproject,[start,end],
+     {searchWidth:230,alignment:.3,localNormal:true});
+   }
+  }
   const screenReach=hub.zoomReach&&gapInMetres>135?1.8*gapInMetres:0;
   const reach=Math.max(hub.reach??235,screenReach);
   const candidates=new Map(hub.lines.map(line=>[line,(byLine.get(line)??[])
@@ -186,15 +210,15 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    continue;
   }
   const primarySlot=hub.lanes.findIndex(lane=>lane.includes(hub.primary));
-  const pitch=gapInMetres*(hub.lanePitch??1);
   const targets=hub.lanes.map((lines,slot)=>{
-   if(measured)return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
+   if(measured||lines.every(line=>hub.stationOnly?.includes(line)))return lines.map(line=>candidates.get(line)[0]).find(Boolean).station.v;
    const base=primary.station.v+(slot-primarySlot)*pitch;
    if(!hub.retainSpacing||slot===primarySlot)return base;
    const observed=candidates.get(lines[0])[0]?.station.v??base;
    return slot<primarySlot?Math.min(observed,base):Math.max(observed,base);
   });
   if(!measured)for(const [slot,lines] of hub.lanes.entries())for(const line of lines){
+   if(hub.stationOnly?.includes(line))continue;
    const [selected,...other]=candidates.get(line);
    if(!selected)continue;
    alignTrack(selected,frame,targets[slot],unproject,reach);
@@ -211,6 +235,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    const reference=id==='001600'?(candidates.get(279)[0]??primary):primary;
    const references=id==='001717'?byLine.get(hub.primary):[reference.path];
    for(const [slot,lines] of hub.lanes.entries())if(slot!==primarySlot)for(const line of lines){
+    if(hub.stationOnly?.includes(line))continue;
     const [track,...other]=candidates.get(line);
     if(!track)continue;
     const tracks=id==='000364'?[track,...other]:[track];
@@ -224,6 +249,10 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
    for(const path of byLine.get(line)??[]){
     constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
    }
+  }
+  for(const line of hub.lanes[hub.joinTerminiSlot]??[]){
+   const track=candidates.get(line)[0];
+   if(track)joinAtPlatform(track.path,frame,targets[hub.joinTerminiSlot],unproject);
   }
   if(measured)targets.sort((a,b)=>a-b);
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;

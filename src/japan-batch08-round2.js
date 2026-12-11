@@ -40,7 +40,13 @@ export function addBatch08Round2Lines(lines){
   lines[id]={id,name:code==='L'?'循環線':'広電 '+code+'号線',operator:tramOperator,category:'4',code,color,service:true,tram:true,badge:{color}};
  });
 }
-const match=(sections,lng)=>sections.find(([,lower])=>lng>=lower)[0];
+// The R service ends at Iwakuni. The line doubles back west of the station's
+// longitude between Kuba and Waki, so a meridian alone would cut it twice.
+const iwakuniLatitude=34.17178;
+const boundaryDistance=([id,lower],[lat,lng])=>id===625&&lng<132.30
+ ?Math.max(lng-lower,Math.min(lat-iwakuniLatitude,lng-132.195))
+ :lng-lower;
+const match=(sections,point)=>sections.find(section=>boundaryDistance(section,point)>=0)[0];
 
 export function batch08StationLineIds(station,physical){
  const ids=new Set(physical);
@@ -49,8 +55,9 @@ export function batch08StationLineIds(station,physical){
   if(source===256&&station.lng>134.693)continue;
   ids.delete(source);
   if(source===256&&ids.has(604))continue;
-  ids.add(match(sections,station.lng));
-  const border=sections.findIndex(([,lng])=>Math.abs(station.lng-lng)<.00055);
+  const point=[station.lat,station.lng];
+  ids.add(match(sections,point));
+  const border=sections.findIndex(section=>Math.abs(boundaryDistance(section,point))<.00055);
   if(border>=0&&border+1<sections.length)ids.add(sections[border+1][0]);
   if(source===256&&station.lng>=133.0828&&station.lng<=133.1056)ids.add(624);
  }
@@ -58,17 +65,20 @@ export function batch08StationLineIds(station,physical){
 }
 
 function insertBoundaries(path,sections){
- const from=path[0],first=match(sections,from[1]),sectionsByLine=[];
+ const from=path[0],first=match(sections,from),sectionsByLine=[];
  let line=first,section=[from];
  for(let i=1;i<path.length;i++){
   const a=path[i-1],b=path[i];
-  const boundaries=sections.filter(([,lng])=>lng>Math.min(a[1],b[1])&&lng<=Math.max(a[1],b[1]));
-  if(b[1]>a[1])boundaries.reverse();
-  for(const [,lng] of boundaries){
-   const f=(lng-a[1])/(b[1]-a[1]),join=[a[0]+f*(b[0]-a[0]),lng];
+  const boundaries=sections.flatMap((entry,index)=>{
+   const start=boundaryDistance(entry,a),end=boundaryDistance(entry,b);
+   if((start>=0)===(end>=0))return [];
+   return [{fraction:start/(start-end),next:sections[end>=0?index:index+1][0]}];
+  }).sort((a,b)=>a.fraction-b.fraction);
+  for(const {fraction:f,next} of boundaries){
+   const join=[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])];
    section.push(join);
    if(section.length>1)sectionsByLine.push([line,section]);
-   line=match(sections,lng+(b[1]>a[1]?1e-8:-1e-8));
+   line=next;
    section=[join];
   }
   if(section.at(-1)[0]!==b[0]||section.at(-1)[1]!==b[1])section.push(b);
