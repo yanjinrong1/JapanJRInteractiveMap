@@ -1,12 +1,87 @@
 .sim-bar,.sim-board,.sim-tags{position:absolute;display:flex;align-items:center;gap:8px;z-index:1001;font:13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.sim-bar{bottom:22px;left:12px;right:72px;max-width:900px;margin:auto;background:var(--control-bg);color:var(--control-text);border:1px solid var(--control-border);padding:8px 10px;border-radius:14px;box-shadow:0 3px 16px #142c2426;flex-wrap:wrap}
-.sim-bar button,.sim-bar select{border:0;border-radius:8px;padding:7px;background:#e4f1eb;color:#174d3c;cursor:pointer;font-weight:600}
-.sim-bar .sim-jump{background:#194d3c;color:white;padding:4px 10px}
-.sim-jump small{display:block;font-size:10px;color:#c2e8cf}
-.sim-bar label{font-size:11px;color:var(--control-muted)}
-.sim-bar input[type=text]{display:block;border:0;background:transparent;color:var(--control-text);font:bold 13px monospace;width:78px;padding:0}
-.sim-bar input[type=range]{accent-color:#21845c;flex:1;min-width:65px;cursor:ew-resize}
-.map-area:has(.sim-bar) #routing-status{bottom:98px;pointer-events:none}
+.sim-bar{
+  --past:#ffc62e;--future:#77818c;--ink:var(--control-text);--halo:var(--control-bg);
+  display:block;bottom:22px;left:16px;right:68px;max-width:980px;margin:auto;
+  padding:9px 98px 6px;border-radius:16px;color:var(--ink);isolation:isolate;
+  text-shadow:0 1px 2px var(--halo),0 0 4px var(--halo),0 0 1px var(--halo);
+}
+.sim-bar::before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:#24272bec;box-shadow:0 5px 20px #10182133;backdrop-filter:blur(10px);
+}
+.sim-bar::before,.sim-tools{opacity:0;pointer-events:none;transition:opacity .16s ease}
+.sim-bar:is(:hover,:has(:focus-visible),.touch-open){
+  --ink:#fff;--halo:transparent;--future:#94999f;
+}
+.sim-bar:is(:hover,:has(:focus-visible),.touch-open)::before,
+.sim-bar:is(:hover,:has(:focus-visible),.touch-open) .sim-tools{opacity:1}
+.sim-clocks{height:26px;display:flex;align-items:center;justify-content:center;gap:32px}
+.sim-clocks label{flex:1;display:flex;align-items:baseline;gap:5px;font-weight:600;font-size:11px;white-space:nowrap}
+.sim-clocks label:first-child{justify-content:flex-end}
+.sim-clocks input{
+  width:8.3ch;min-width:0;border:0;border-radius:4px;padding:0;background:transparent;color:inherit;
+  font:600 15px/22px ui-monospace,monospace;text-align:center;text-shadow:inherit;
+}
+.sim-clocks label:last-child{opacity:.83}
+.sim-tools{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 14px}
+.sim-tools button,.sim-tools select{
+  cursor:pointer;color:white;background:transparent;border:1px solid #ffffff85;
+  border-radius:20px;height:28px;padding:0 9px;font:600 12px system-ui;
+}
+.sim-bar:is(:hover,:has(:focus-visible),.touch-open) .sim-tools>*{pointer-events:auto}
+.sim-tools select{margin-left:auto;padding:0 4px}
+.sim-tools select,.sim-tools .sim-now{align-self:flex-start;margin-top:7px;height:24px}
+.sim-tools option{background:#24272b}
+.sim-tools :is(button,select):hover{background:#ffffff26;border-color:white}
+.sim-tools .sim-play{width:36px;height:36px;padding:0;font-size:17px;border:2px solid}
+.sim-tools [data-step]{position:absolute;top:34px;width:26px;height:26px;padding:0;font:24px/20px system-ui}
+.sim-tools [data-step="-1800"]{left:62px}
+.sim-tools [data-step="1800"]{right:62px}
+.sim-ruler{
+  position:relative;height:41px;cursor:grab;touch-action:none;user-select:none;
+  overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 18px,#000 calc(100% - 18px),transparent);font:500 11px/1 system-ui;font-variant-numeric:tabular-nums;
+}
+.sim-ruler:active{cursor:grabbing}
+.sim-ruler::before,.sim-bar::after{content:"";position:absolute;pointer-events:none}
+.sim-ruler::before{
+  left:0;right:0;top:9px;height:4px;
+  background:linear-gradient(to right,var(--past) 50%,var(--future) 50%);
+  box-shadow:0 0 2px #18202c88;
+}
+.sim-bar::after{
+  left:50%;top:12px;bottom:23px;width:2px;transform:translateX(-50%);
+  background:var(--ink);box-shadow:0 0 2px var(--halo);
+}
+.sim-ticks{position:absolute;left:50%;top:26px}
+.sim-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sim-ticks span::before{
+  content:"";position:absolute;bottom:calc(100% + 4px);left:50%;width:1px;height:10px;background:var(--future);
+}
+.sim-ticks span:nth-child(-n+31)::before{background:var(--past)}
+.sim-ticks span:not(:empty)::before{height:22px;width:2px;margin-left:-1px;bottom:calc(100% + 2px);border-radius:2px}
+.sim-ticks span:nth-child(n+32){opacity:.82}
+.map-area:has(.sim-bar) #routing-status{bottom:112px;pointer-events:none}
+@container (max-width:720px){
+  .sim-bar{left:6px;right:54px;bottom:18px;padding-inline:44px}
+  .sim-tools{height:40px;padding-inline:9px}
+  .sim-tools .sim-play{width:28px;height:28px;font-size:13px}
+  .sim-tools [data-step="-1800"]{left:10px}
+  .sim-tools [data-step="1800"]{right:10px}
+  .sim-tools [data-step]{top:39px}
+  .sim-tools select,.sim-tools .sim-now{height:23px;font-size:11px;padding:0 4px;align-self:center;margin-top:0}
+  .map-area #routing-status{visibility:hidden}
+}
+@container (max-width:560px){
+  .sim-bar{padding-inline:34px;right:8px}
+  .sim-clocks{gap:20px}
+  .sim-clocks label{font-size:10px;gap:3px}
+  .sim-clocks input{font-size:13px}
+  .sim-tools{top:-35px;height:36px;padding:0 10px;justify-content:center;gap:10px}
+  .sim-bar:is(:hover,:has(:focus-visible),.touch-open) .sim-tools{pointer-events:auto}
+ .sim-tools select{margin-left:0}
+  .sim-tools [data-step]{position:static}
+  .sim-bar::before{top:-36px}
+}
 .sim-board{left:12px;right:12px;top:62px;overflow-x:auto;pointer-events:auto}
 .sim-tags{inset:0;overflow:hidden;pointer-events:none;z-index:850}
 .sim-board button{cursor:pointer;white-space:nowrap;flex:none;position:relative;background:white;color:#182d27;border:1px solid var(--train);box-shadow:0 2px 6px #132d2426;border-radius:7px;padding:4px 9px;font:12px/16px system-ui;text-align:left}
@@ -14,17 +89,6 @@
 .sim-board button:after{content:"×";position:absolute;right:9px;top:6px;font-size:16px}
 .sim-board span:last-child{display:inline-block;margin-left:16px;color:#22614c;font-weight:600}
 .map-area{container-type:inline-size}
-@container (max-width:740px){
- .sim-bar{right:58px;left:6px;bottom:18px;gap:4px;padding:5px;justify-content:space-between}
- .sim-bar input[type=range]{order:1;flex-basis:100%}
- .sim-bar input[type=text]{font-size:11px;width:65px}
- .map-area #routing-status{visibility:hidden}
-}
-.sim-bar input[type=text]{color:var(--control-text)}
-@container (max-width:480px){
- .sim-bar input[type=range]{order:0;min-width:60px;flex-basis:36%}
- .sim-bar .sim-jump{flex:1}
-}
 .sim-tags button{
   --shape:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%);
   position:absolute;top:0;left:0;transform-origin:center;will-change:transform;

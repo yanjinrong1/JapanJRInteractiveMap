@@ -1,9 +1,8 @@
 import {compile, locate, loop, profiles, serviceTime} from './train-motion.js';
 import {shintetsu} from './shintetsu.js';
 import {loadTimetableGroup,shintetsuGroups} from './japan-timetable-groups.js';
+import {createTimeline} from './train-timeline.js';
 import './train-sim.css';
-
-const clock = seconds => new Date(seconds*1000).toISOString().slice(11,19);
 
 export async function startSimulation(map, network, routes, displayedPath, color, toast) {
   const stations=network.stations.filter(s=>s.lines.includes(595));
@@ -19,67 +18,11 @@ export async function startSimulation(map, network, routes, displayedPath, color
   const area=map.getContainer().parentElement;
   area.insertAdjacentHTML('beforeend',`
     <div class="sim-tags"></div>
-    <div class="sim-board" aria-label="已选列车"></div>
-    <section class="sim-bar" aria-label="列车模拟时间轴">
-      <button class="sim-jump" title="定位山手线 · JR 东日本 2026 年 12 月时刻表">JY 山手線<small>模拟 · 2026.12</small></button>
-      <button class="sim-jump kobe" title="定位神户电铁 · 2025 年 3 月 15 日改正">神戸電鉄<small>模拟 · 2025.03</small></button>
-      <label>东京 +9<input type="text" maxlength="8" placeholder="HH:MM:SS" aria-label="东京时间"></label>
-      <label>UTC<input type="text" maxlength="8" placeholder="HH:MM:SS" aria-label="UTC 时间"></label>
-      <input type="range" min="0" max="86399" step="1" aria-label="东京时间轴">
-      <button class="sim-play" aria-label="暂停">Ⅱ</button>
-      <select aria-label="播放倍速">${[1,2,4,8,16,32].map(n=>`<option value="${n}">${n}×</option>`).join('')}</select>
-      <button class="sim-now">现在</button>
-    </section>`);
-  const bar=area.querySelector('.sim-bar'), board=area.querySelector('.sim-board');
-  if (!trains.some(t=>t.path)) bar.querySelector('.kobe').remove();
-  const tags=area.querySelector('.sim-tags');
-  const [tokyo,utc,slider]=bar.querySelectorAll('input');
-  const play=bar.querySelector('.sim-play'), speed=bar.querySelector('select');
-  let epoch=Date.now()/1000, last=performance.now(), paused=false, dragging=false;
+    <div class="sim-board" aria-label="已选列车"></div>`);
+  const board=area.querySelector('.sim-board'), tags=area.querySelector('.sim-tags');
+  const timeline=createTimeline(area,toast,draw);
   let path, route=base;
   const selected=new Map(), markers=new Map();
-  function seek(seconds,offset=0) {
-    epoch=Math.floor((epoch+offset)/86400)*86400+seconds-offset;
-    last=performance.now();
-    draw();
-  }
-  for (const field of [tokyo,utc]) {
-    field.onfocus=()=>field.select();
-    field.onkeydown=e=>{ if (e.key==='Enter') field.blur(); };
-    field.onchange=()=>{
-      if (!/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(field.value)) {
-        toast('请输入 24 小时制时间，例如 08:30 或 08:30:15');
-      } else {
-        const [h,m,s=0]=field.value.split(':').map(Number);
-        seek(h*3600+m*60+s,field===tokyo?32400:0);
-      }
-      field.value=clock(epoch+(field===tokyo?32400:0));
-    };
-  }
-  slider.onpointerdown=e=>{slider.setPointerCapture(e.pointerId); dragging=true;};
-  slider.onlostpointercapture=slider.onpointercancel=slider.onpointerup=()=>{dragging=false;};
-  slider.oninput=()=>seek(+slider.value,32400);
-  function pause(value) {
-    paused=value;
-    play.textContent=paused?'▶':'Ⅱ';
-    play.setAttribute('aria-label',paused?'播放':'暂停');
-  }
-  play.onclick=()=>pause(!paused);
-  bar.querySelector('.sim-now').onclick=()=>{
-    speed.value='1';
-    pause(false);
-    epoch=Date.now()/1000;
-    last=performance.now();
-    draw();
-  };
-  for (const jump of bar.querySelectorAll('.sim-jump')) jump.onclick=()=>{
-    const isKobe=jump.classList.contains('kobe');
-    const {day,time}=serviceTime(epoch);
-    const active=trains.find(t=>Boolean(t.path)===isKobe && t.day===day && locate(t,time));
-    const fallback=isKobe?[34.72364,135.14588]:[35.681085,139.767];
-    map.setView(active?(active.path?.base??base).point(locate(active,time)):fallback,15);
-    if (!active) toast('当前无车运行，可将东京时间调至 08:00');
-  };
 
   function button(train) {
     const node=document.createElement('button');
@@ -107,15 +50,9 @@ export async function startSimulation(map, network, routes, displayedPath, color
     };
     return node;
   }
-  let shownSecond;
   function draw() {
+    const epoch=timeline.epoch;
     const {day,time}=serviceTime(epoch);
-    if (shownSecond!==Math.floor(epoch)) {
-      shownSecond=Math.floor(epoch);
-      if (document.activeElement!==tokyo) tokyo.value=clock(epoch+32400);
-      if (document.activeElement!==utc) utc.value=clock(epoch);
-      if (!dragging) slider.value=Math.floor(time%86400);
-    }
     const visible=new Set();
     const {x:w,y:h}=map.getSize();
     const list=map.getZoom()>=14.5?trains:selected.keys();
@@ -164,12 +101,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   }
   map.on('move zoomend resize',draw);
   function tick(now) {
-    const elapsed=Math.max(0,now-last);
-    last=now;
-    if (!paused&&!dragging) {
-      epoch+=elapsed/1000*Number(speed.value);
-      if (map.getZoom()>=14.5 || selected.size || shownSecond!==Math.floor(epoch)) draw();
-    }
+    timeline.advance(now,map.getZoom()>=14.5 || selected.size>0);
     requestAnimationFrame(tick);
   }
   draw();
