@@ -132,11 +132,11 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
       }
       const marker=markers.get(train);
       if (marker.getAttribute('aria-pressed')!==String(!!card)) marker.setAttribute('aria-pressed',String(!!card));
-      // Two centered chords smooth bends without moving the tip off the track.
+      // Two centered chords smooth bends without moving the tag center off the track.
       const chord=m=>map.project(route.point(state,m),18).subtract(map.project(route.point(state,-m),18));
       const axis=chord(24).add(chord(12));
       const heading=Math.atan2(axis.y,axis.x);
-      marker.style.transform=`translate3d(${x}px,${y}px,0) translate(-100%,-50%) rotate(${heading}rad)`;
+      marker.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${heading}rad)`;
       // Hysteresis keeps text from flipping repeatedly on nearly vertical track.
       if (Math.abs(Math.cos(heading))>.08 || !marker.dataset.oriented) {
         marker.firstChild.style.transform=axis.x<0?'rotate(180deg)':'';

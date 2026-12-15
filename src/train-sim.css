@@ -27,7 +27,7 @@
 }
 .sim-tags button{
   --shape:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%);
-  position:absolute;top:0;left:0;transform-origin:right center;will-change:transform;
+  position:absolute;top:0;left:0;transform-origin:center;will-change:transform;
   pointer-events:auto;cursor:pointer;clip-path:var(--shape);
   width:max-content;white-space:nowrap;padding:1px 1.2px 1px 1px;
   background:#19281f;border:0;color:#132216;
