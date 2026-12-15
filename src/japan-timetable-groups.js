@@ -22,7 +22,11 @@ const groups = {
  'chuo-rapid':[598], 'shonan-shinjuku':[607],
 };
 
+export const shintetsuGroups=['shintetsu-ari','shintetsu-ao','shintetsu-kou'];
 export const groupTitles = {
+ 'shintetsu-ari':'有馬・三田線（新開地発着含む）',
+ 'shintetsu-ao':'粟生線',
+ 'shintetsu-kou':'公園都市線',
  '003':"東北・山形・秋田・北海道新幹線",
  '004':"上越・北陸新幹線",
  '101':"東海道線・伊東線・伊豆急行",
@@ -99,11 +103,18 @@ const brtStops = new Set([
 ]);
 
 export function timetableGroups(line) {
+ if(line.operator==='神戸電鉄'){
+  const [ari,ao,kou]=shintetsuGroups;
+  return ({222:[ao],223:[kou],224:[ari,kou],225:[ari,ao],226:[ari,ao]})[line.id]??[];
+ }
  if(line.operator!=='東日本旅客鉄道')return [];
  return Object.entries(groups).filter(([, ids])=>ids.includes(line.id)).map(([group])=>group);
 }
 
+const kobeLoaders=import.meta.glob('../data/gtfs/sources/shintetsu-*.json',{import:'default'});
+
 export async function loadTimetableGroup(group) {
+ if(shintetsuGroups.includes(group))return kobeLoaders[`../data/gtfs/sources/${group}.json`]();
  const sheets=await loaders[`../data/gtfs/sources/jreast-${group}-2026-12.json`]();
  return sheets.map(sheet=>{
   if(!sheet.page_id)return sheet;

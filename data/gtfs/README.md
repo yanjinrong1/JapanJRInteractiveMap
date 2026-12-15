@@ -122,3 +122,26 @@ To recreate the new feeds:
 ```sh
 python scripts/import-jreast-2026-12.py
 ```
+
+## Kobe Electric Railway (Shintetsu) · 250315
+
+[Operator timetable](https://www.shintetsu.co.jp/railway/schedule/) ·
+[GTFS Schedule](shintetsu-20250315.zip) · 47 stops, 654 weekday trips and
+635 Saturday/holiday trips. The website and simulator share the three
+`sources/shintetsu-*.json` files. Each sheet records its PDF URL.
+
+Run `python scripts/export-shintetsu.py` with PyMuPDF 1.26.6. The optional
+first argument is a PDF cache directory (default `.cache/shintetsu-250315`).
+The extractor uses the row layout of the ten PDFs under `table/250315/`.
+It normalizes seven clocks printed with a semicolon in the holiday tables.
+Review the row layout when changing editions.
+
+Routes distinguish branch and service class. Through trains keep a single
+trip across junctions. The Kobe Kosoku section is included in the Arima/Sanda
+and Ao tables. Station IDs and coordinates come from the project network.
+Trip IDs are internal because the source has no public train numbers.
+A single published clock supplies both GTFS times. The site preserves separate
+arrival and departure rows and distinguishes skipped stops from other branches.
+The calendar applies these templates to December 2026, using the project's
+weekend and December 30–31 convention. This is a simulation snapshot, not an
+operator-issued calendar for that month.

@@ -23,7 +23,7 @@
 .sim-bar input[type=text]{color:var(--control-text)}
 @container (max-width:480px){
  .sim-bar input[type=range]{order:0;min-width:60px;flex-basis:36%}
- .sim-bar .sim-jump{min-width:34%}
+ .sim-bar .sim-jump{flex:1}
 }
 .sim-tags button{
   --shape:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%);
@@ -33,6 +33,7 @@
   background:#19281f;border:0;color:#132216;
   font:600 7px/8px system-ui,sans-serif;text-align:center;
 }
+.sim-tags button.sim-arima{color:white}
 .sim-tags button::before{
   content:"";position:absolute;inset:1px 1.2px 1px 1px;
   background:var(--train);clip-path:var(--shape);

@@ -1,0 +1,62 @@
+import {compile,track} from './train-motion.js';
+import {diagramColor} from './japan-diagram.js';
+
+// All four itineraries use open tracks. Keep the complete path between express
+// stops, including the junction at Arimaguchi skipped by the 特快速.
+const sections={
+  ao:[225,226,222], arima:[225,226], sanda:[225,226,224], park:[224,223],
+};
+
+function join(parts) {
+  let path=parts[0];
+  for (const branch of parts.slice(1)) {
+    const [lat,lng]=branch[0];
+    let best=Infinity, junction=0;
+    path.forEach(([y,x],i)=>{
+      const d=(lat-y)**2+((lng-x)*.82)**2;
+      if (d<best) {best=d;junction=i;}
+    });
+    path=path.slice(0,junction).concat(branch);
+  }
+  return path;
+}
+
+export function shintetsu(network,routes,sheets,displayed) {
+  const raw=new Map(routes.map(([id,,,path])=>[id,path]));
+  const paths={};
+  for (const [key,ids] of Object.entries(sections)) {
+    const stations=network.stations.filter(s=>s.lines.some(id=>ids.includes(id)));
+    function build(parts) {
+      // N02 runs from Sanda to Arimaguchi and from Woody Town to Yokoyama.
+      return track(join(parts.map((p,i)=>i && [223,224].includes(ids[i])?[...p].reverse():p)),stations);
+    }
+    const original=ids.map(id=>raw.get(id));
+    const base=build(original);
+    let last=original, current=base;
+    paths[key]={base, display(){
+      const parts=ids.map((id,i)=>displayed(id)??original[i]);
+      if (parts.some((p,i)=>p!==last[i])) {
+        current=build(parts);
+        last=parts;
+      }
+      return current;
+    }};
+  }
+  return sheets.flatMap(sheet=>{
+    const {line,day,direction}=sheet;
+    const color=diagramColor(network.lines[line]);
+    const onsen=sheet.stations.indexOf('有馬温泉');
+    const page_id=[line,day,direction].join('-');
+    const groups=new Map();
+    sheet.trains.forEach(train=>{
+      const key=line===222?'ao':line===223?'park':/^\d{4}$/.test(train[4][onsen])?'arima':'sanda';
+      if (!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(train);
+    });
+    return [...groups].flatMap(([key,trains])=>{
+      const path=paths[key];
+      return compile({...sheet,trains,page_id:page_id+'-'+key},path.base,80/3.6)
+        .map(train=>({...train,path,color,line}));
+    });
+  });
+}

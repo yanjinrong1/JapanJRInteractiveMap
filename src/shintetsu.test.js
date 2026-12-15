@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {shintetsu} from './shintetsu.js';
+import {locate} from './train-motion.js';
+import {diagramColor} from './japan-diagram.js';
+
+const read=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)));
+const network=read('public-japan/japan/network');
+const {routes}=read('public-japan/japan/diagram');
+const sheets=['ari','ao','kou'].flatMap(name=>read('data/gtfs/sources/shintetsu-'+name));
+const trains=shintetsu(network,routes,sheets,()=>null);
+
+test('all Shintetsu schedules use continuous, finite open tracks and branch colors',()=>{
+  assert.equal(trains.filter(t=>t.day==='weekday').length,654);
+  assert.equal(trains.filter(t=>t.day==='holiday').length,635);
+  assert.equal(new Set(trains.map(t=>t.id)).size,1289);
+  assert.equal(new Set(trains.map(t=>t.color)).size,3);
+  const stations=new Map(network.stations.filter(s=>s.lines.some(id=>id>=222&&id<=226)).map(s=>[s.name,s]));
+  for (const train of trains) {
+    assert.equal(train.number,'');
+    assert.equal(train.color,diagramColor(network.lines[train.line]));
+    assert.equal(train.origin,train.legs[0].from);
+    assert.equal(train.destination,train.legs.at(-1).to);
+    for (const leg of train.legs) {
+      assert.ok(leg.end>leg.start && leg.from!==leg.to);
+      const [lat,lng]=train.path.display().point({...leg,f:1});
+      const stop=stations.get(leg.to);
+      assert.ok(Math.hypot(lat-stop.lat,lng-stop.lng)<.002, leg.to);
+    }
+  }
+});
+
+test('特快速 skips Arimaguchi while following its track and holds at published stops',()=>{
+  const train=trains.find(t=>t.type==='特快速' && t.start===7*3600+8*60);
+  assert.equal(train.destination,'新開地');
+  const state=locate(train,7*3600+24*60);
+  assert.equal(state.f,1);
+  assert.equal(state.to,'岡場');
+  assert.equal(state.next,'谷上');
+  const path=train.path.base;
+  assert.ok(Math.abs(path.meters('岡場','谷上')-path.meters('岡場','有馬口')-path.meters('有馬口','谷上'))<.01);
+});
+
+test('branch trips retain one identity through common sections and after midnight',()=>{
+  const ao=trains.find(t=>t.origin==='粟生'&&t.destination==='新開地');
+  assert.equal(ao.line,222);
+  assert.ok(ao.legs.some(l=>l.to==='鈴蘭台'));
+  const park=trains.find(t=>t.destination==='三田'&&t.end===24*3600+46*60);
+  assert.equal(park.line,223);
+  assert.equal(locate(park,park.end-1).next,'三田');
+});

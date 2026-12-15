@@ -47,7 +47,7 @@ function sheetMarkup(sheet, stationName, escape, t) {
    `<td class="jp-tt-event" aria-label="${terminal?t('到着','Arrival'):t('出発','Departure')}">${terminal?'着':'発'}</td>`+
    arrow+tracks.map(({clocks})=>cell(clocks[i])).join('')+'</tr>';
  }).join('');
- return `<table class="jp-tt-table" lang="ja"><thead>${header('列車番号','number')}${header('列車名','name')}${sheet.events?header('始発','origin'):''}`+
+ return `<table class="jp-tt-table" lang="ja"><thead>${tracks.some(t=>t.number)?header('列車番号','number'):''}${header(sheet.line?'種別':'列車名','name')}${sheet.events?header('始発','origin'):''}`+
   `${changed.size?header('運転日','operatingDays'):''}`+
   `${header('行先','destination')}</thead><tbody>${rows}</tbody></table>`;
 }
@@ -112,7 +112,9 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    const sheet=sheets.find(item=>item.day===day&&item.direction===direction);
    if(!sheet){message(t('该班表暂无数据。','This schedule is unavailable.'));return;}
    scroll.innerHTML=sheetMarkup(sheet,stationName,escape,t);
-   meta.innerHTML=`<time datetime="2026-12">${t('2026 年 12 月','December 2026')}</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('JR 东日本原表','JR East source')}</a>`;
+   meta.innerHTML=line.operator==='神戸電鉄'
+    ? `<time datetime="2025-03-15">2025-03-15</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('神户电铁原表','Shintetsu source')}</a>`
+    : `<time datetime="2026-12">${t('2026 年 12 月','December 2026')}</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('JR 东日本原表','JR East source')}</a>`;
    rendered=true;
   }).catch(()=>{if(requestId===revision&&!panel.hidden)message(t('时刻表加载失败，请重新选择班表重试。','Could not load the timetable. Select a schedule to retry.'));});
  }

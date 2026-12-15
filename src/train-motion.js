@@ -26,7 +26,11 @@ const distance = (a,b) => 111195 * Math.hypot(a[0]-b[0], (a[1]-b[1])*Math.cos((a
 
 // Snap stations onto segments, including the seam of the closed Tokyo loop.
 export function loop(path, stations) {
-  const points = [...path, path[0]];
+  return track(path, stations, true);
+}
+
+export function track(path, stations, closed=false) {
+  const points = closed ? [...path, path[0]] : path;
   const at = [0];
   for (let i=1; i<points.length; i++) at.push(at[i-1]+distance(points[i-1],points[i]));
   const length = at.at(-1);
@@ -34,7 +38,7 @@ export function loop(path, stations) {
   const marks = new Map();
   for (const {lat,lng,name} of stations) {
     let best = Infinity;
-    for (let i=0; i<path.length; i++) {
+    for (let i=0; i<points.length-1; i++) {
       const [y,x] = points[i], dy = points[i+1][0]-y, dx = points[i+1][1]-x;
       const f = Math.max(0,Math.min(1,((lat-y)*dy+(lng-x)*dx*.66)/(dy*dy+dx*dx*.66)||0));
       const d = distance([lat,lng],interpolate(i,f));
@@ -46,15 +50,16 @@ export function loop(path, stations) {
   }
   function delta(from,to) {
     const d = marks.get(to)-marks.get(from);
-    return d - Math.round(d/length)*length;
+    return closed ? d - Math.round(d/length)*length : d;
   }
   return {
     meters: (from,to)=>Math.abs(delta(from,to)),
     point({from,to,f}, offsetMeters=0) {
       // Sample the same ring across stops and the Tokyo seam in either direction.
       const leg=delta(from,to);
-      const d=(marks.get(from)+leg*f+Math.sign(leg)*offsetMeters+length)%length;
-      let i=0, end=path.length;
+      const sample=marks.get(from)+leg*f+Math.sign(leg)*offsetMeters;
+      const d=closed?(sample+length)%length:Math.max(0,Math.min(length,sample));
+      let i=0, end=points.length-1;
       while (end-i>1) {
         const mid=(i+end)>>1;
         if (at[mid]<=d) i=mid;
@@ -66,25 +71,27 @@ export function loop(path, stations) {
 }
 
 export function compile(sheet, route, limit = 90/3.6) {
-  return sheet.trains.map(([number,type,,destination,clocks])=>{
+  return sheet.trains.map(([number,type,,destination,clocks],index)=>{
     const stops=[];
     clocks.forEach((clock,i)=>{
       if (!/^\d{4}$/.test(clock)) return;
       let time = Number(clock.slice(0,2))*3600 + Number(clock.slice(2))*60;
       if (time<10800) time+=86400;
-      stops.push({name:sheet.stations[i],time,arrival:sheet.events[i]==='着'});
+      const name=sheet.stations[i];
+      if (stops.at(-1)?.name===name) stops.at(-1).departure=time;
+      else stops.push({name,time,arrival:sheet.events[i]==='着'});
     });
     const legs=[];
-    let start=stops[0].time;
+    let start=stops[0].departure??stops[0].time;
     for (const stop of stops.slice(1)) {
       const from=stops[legs.length].name, to=stop.name;
-      const curve=motion(route.meters(from,to),stop.time-start,type,limit,stop.arrival);
+      const curve=motion(route.meters(from,to),stop.time-start,type==='普通'?type:'急行',limit,stop.arrival||stop===stops.at(-1));
       // Minute rounding can leave less time than the physical minimum. Recover at later stops.
-      const end=Math.max(stop.time,start+curve.run);
+      const end=Math.max(stop.departure??stop.time,start+curve.run);
       legs.push({from,to,start,end,curve});
       start=end;
     }
-    return {id:sheet.page_id+'-'+number,number,type,destination:destination||stops.at(-1).name,
+    return {id:sheet.page_id+'-'+(number||index),number,type,origin:stops[0].name,destination:destination||stops.at(-1).name,
       day:sheet.day,legs,start:legs[0].start,end:start};
   });
 }

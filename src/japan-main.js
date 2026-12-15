@@ -912,8 +912,8 @@ async function loadNetwork(){
   ]);
   network=networkData;
   const yamanote=payload?.routes.find(route=>route[0]===595);
-  if(yamanote) startSimulation(map,network,yamanote[3],()=>labelPaths.get(595)?.[0],diagramColor(network.lines[595]),toast)
-   .catch(error=>{console.error(error);toast("山手线模拟加载失败");});
+  if(yamanote) startSimulation(map,network,payload.routes,id=>labelPaths.get(id)?.[0],diagramColor(network.lines[595]),toast)
+   .catch(error=>{console.error(error);toast("列车模拟加载失败");});
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
   network.lines[SOBU_MAIN]={...network.lines[SOBU_MAIN],name:'総武本線'};

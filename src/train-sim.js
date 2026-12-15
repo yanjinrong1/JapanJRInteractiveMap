@@ -1,19 +1,28 @@
 import {compile, locate, loop, profiles, serviceTime} from './train-motion.js';
-import {loadTimetableGroup} from './japan-timetable-groups.js';
+import {shintetsu} from './shintetsu.js';
+import {loadTimetableGroup,shintetsuGroups} from './japan-timetable-groups.js';
 import './train-sim.css';
 
 const clock = seconds => new Date(seconds*1000).toISOString().slice(11,19);
 
-export async function startSimulation(map, network, rawPath, displayedPath, color, toast) {
+export async function startSimulation(map, network, routes, displayedPath, color, toast) {
   const stations=network.stations.filter(s=>s.lines.includes(595));
-  const base=loop(rawPath,stations);
+  const base=loop(routes.find(r=>r[0]===595)[3],stations);
   const trains=(await loadTimetableGroup('630')).flatMap(sheet=>compile(sheet,base));
+  try {
+    const kobe=await Promise.all(shintetsuGroups.map(loadTimetableGroup));
+    trains.push(...shintetsu(network,routes,kobe.flat(),displayedPath));
+  } catch (error) {
+    console.error(error);
+    toast('神户电铁模拟加载失败');
+  }
   const area=map.getContainer().parentElement;
   area.insertAdjacentHTML('beforeend',`
     <div class="sim-tags"></div>
     <div class="sim-board" aria-label="已选列车"></div>
-    <section class="sim-bar" aria-label="山手线模拟时间轴">
+    <section class="sim-bar" aria-label="列车模拟时间轴">
       <button class="sim-jump" title="定位山手线 · JR 东日本 2026 年 12 月时刻表">JY 山手線<small>模拟 · 2026.12</small></button>
+      <button class="sim-jump kobe" title="定位神户电铁 · 2025 年 3 月 15 日改正">神戸電鉄<small>模拟 · 2025.03</small></button>
       <label>东京 +9<input type="text" maxlength="8" placeholder="HH:MM:SS" aria-label="东京时间"></label>
       <label>UTC<input type="text" maxlength="8" placeholder="HH:MM:SS" aria-label="UTC 时间"></label>
       <input type="range" min="0" max="86399" step="1" aria-label="东京时间轴">
@@ -22,6 +31,7 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
       <button class="sim-now">现在</button>
     </section>`);
   const bar=area.querySelector('.sim-bar'), board=area.querySelector('.sim-board');
+  if (!trains.some(t=>t.path)) bar.querySelector('.kobe').remove();
   const tags=area.querySelector('.sim-tags');
   const [tokyo,utc,slider]=bar.querySelectorAll('input');
   const play=bar.querySelector('.sim-play'), speed=bar.querySelector('select');
@@ -62,20 +72,23 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
     last=performance.now();
     draw();
   };
-  bar.querySelector('.sim-jump').onclick=()=>{
+  for (const jump of bar.querySelectorAll('.sim-jump')) jump.onclick=()=>{
+    const isKobe=jump.classList.contains('kobe');
     const {day,time}=serviceTime(epoch);
-    const active=trains.find(t=>t.day===day && locate(t,time));
-    map.setView(active?base.point(locate(active,time)):[35.681085,139.767],15);
+    const active=trains.find(t=>Boolean(t.path)===isKobe && t.day===day && locate(t,time));
+    const fallback=isKobe?[34.72364,135.14588]:[35.681085,139.767];
+    map.setView(active?(active.path?.base??base).point(locate(active,time)):fallback,15);
     if (!active) toast('当前无车运行，可将东京时间调至 08:00');
   };
 
   function button(train) {
     const node=document.createElement('button');
-    node.style.setProperty('--train',profiles[train.type].color||color);
+    node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
+    if (train.line===226) node.classList.add('sim-arima');
     const number=document.createElement('strong');
-    number.textContent=train.number;
+    number.textContent=train.number||train.type;
     const label=document.createElement('span');
-    label.append(number,document.createElement('br'),train.type+' · '+train.destination+' 行');
+    label.append(number,document.createElement('br'),train.number?train.type+' · '+train.destination+' 行':train.origin+'–'+train.destination);
     node.append(label);
     node.onclick=()=>{
       if (selected.has(train)) {
@@ -115,13 +128,14 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
         if (card.lastChild.textContent!==status) card.lastChild.textContent=status;
       }
       if (!state) continue;
-      const current=displayedPath();
+      const current=displayedPath(595);
       if (path!==current) {
         path=current;
         route=path?loop(path,stations):base;
       }
+      const geometry=train.path?.display()??route;
       // Leaflet's latLngToContainerPoint rounds to whole pixels before panning.
-      const layer=map.project(route.point(state)).subtract(map.getPixelOrigin());
+      const layer=map.project(geometry.point(state)).subtract(map.getPixelOrigin());
       const {x,y}=map.layerPointToContainerPoint(layer);
       if (x<0||x>w||y<0||y>h) continue;
       visible.add(train);
@@ -133,7 +147,7 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
       const marker=markers.get(train);
       if (marker.getAttribute('aria-pressed')!==String(!!card)) marker.setAttribute('aria-pressed',String(!!card));
       // Two centered chords smooth bends without moving the tag center off the track.
-      const chord=m=>map.project(route.point(state,m),18).subtract(map.project(route.point(state,-m),18));
+      const chord=m=>map.project(geometry.point(state,m),18).subtract(map.project(geometry.point(state,-m),18));
       const axis=chord(24).add(chord(12));
       const heading=Math.atan2(axis.y,axis.x);
       marker.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${heading}rad)`;
