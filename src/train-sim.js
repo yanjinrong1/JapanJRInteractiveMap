@@ -99,7 +99,7 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
     if (document.activeElement!==tokyo) tokyo.value=clock(epoch+32400);
     if (document.activeElement!==utc) utc.value=clock(epoch);
     if (!dragging) slider.value=Math.floor(time%86400);
-    const visible=new Set(), boxes=[];
+    const visible=new Set();
     const {x:w,y:h}=map.getSize();
     const list=map.getZoom()>=14.5?trains:selected.keys();
     for (const train of list) {
@@ -126,18 +126,14 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
       }
       const marker=markers.get(train);
       marker.setAttribute('aria-pressed',String(!!card));
-      const left=Math.max(2,Math.min(x+9,w-126));
-      let top=Math.max(0,Math.min(y-44,h-46));
-      for (let i=1;boxes.some(b=>Math.abs(b.left-left)<126&&Math.abs(b.top-top)<45);i++) {
-        top=(top+46)%(h-44);
-        if (i>h/45) break;
-      }
-      boxes.push({left,top});
-      marker.style.transform=`translate(${left}px,${top}px)`;
-      marker.style.setProperty('--dx',(x-left)+'px');
-      marker.style.setProperty('--dy',(y-top)+'px');
-      marker.style.setProperty('--angle',Math.atan2(21-y+top,60-x+left)+'rad');
-      marker.style.setProperty('--length',Math.hypot(21-y+top,60-x+left)+'px');
+      // Anchor the tip on the train and sample the local tangent on both sides.
+      // Project at fixed precision so the heading survives zooming out and stops.
+      const sample=f=>map.project(route.point({...state,f}),18);
+      const before=sample(Math.max(0,state.f-.03));
+      const after=sample(Math.min(1,state.f+.03));
+      const heading=Math.atan2(after.y-before.y,after.x-before.x);
+      marker.style.transform=`translate(${x}px,${y}px) translate(-100%,-50%) rotate(${heading}rad)`;
+      marker.firstChild.style.transform=Math.abs(heading)>Math.PI/2?'rotate(180deg)':'';
     }
     for (const [train,marker] of markers) if (!visible.has(train)) {
       marker.remove();
