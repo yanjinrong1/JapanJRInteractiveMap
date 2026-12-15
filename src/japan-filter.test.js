@@ -32,47 +32,45 @@ function setup(){
   return {get,check,changes,click:q=>get(q).click()};
 }
 
-test('draft selection, partial checkboxes, company/line union, cancel and both reset entries',()=>{
+test('changes are immediate and closing clears only the expanded button state',()=>{
   const {get,check,changes,click}=setup();
   click('#filter-toggle');
+  assert.equal(get('[data-apply]'),null);
   check('JR東日本',true);
+  assert.deepEqual(changes.at(-1),new Set([403,595]));
   check('KB · 粟生線',true);
+  assert.deepEqual(changes.at(-1),new Set([403,595,222]));
   assert.equal(get('input[aria-label="神戸電鉄"]').indeterminate,true);
-  assert.equal(changes.length,0);
-  click('[data-apply]');
-  assert.deepEqual(changes[0],new Set([403,595,222]));
-  assert.equal(get('.rail-reset').hidden,false);
-  click('#filter-toggle');
-  click('[data-other]');
+  assert.equal(get('#filter-toggle').getAttribute('aria-expanded'),'true');
   click('[data-close]');
-  assert.equal(changes.length,1);
+  assert.equal(get('#filter-toggle').getAttribute('aria-expanded'),'false');
+  assert.equal(get('#filter-toggle').classList.contains('filtered'),false);
+  assert.equal(get('.rail-reset').hidden,false);
+  assert.equal(changes.length,2);
   click('#filter-toggle');
   assert.ok(get('input[aria-label="KB · 粟生線"]').checked);
+  check('JR東日本',false);
+  assert.deepEqual(changes.at(-1),new Set([222]));
   click('[data-reset]');
   assert.equal(changes.at(-1),null);
-  click('#filter-toggle');
+  assert.equal(get('input[aria-label="KB · 粟生線"]').checked,false);
   click('[data-jr]');
-  click('[data-apply]');
   assert.deepEqual(changes.at(-1),new Set([403,595]));
+  click('#filter-toggle');
   click('.rail-reset');
   assert.equal(changes.at(-1),null);
   assert.equal(get('.rail-reset').hidden,true);
 });
 
-test('select all twice applies an empty set, while applying all clears filtering',()=>{
+test('presets and all/none update the map without closing the panel',()=>{
   const {get,changes,click}=setup();
   click('#filter-toggle');
   click('[data-all]');
+  assert.equal(changes.at(-1),null);
   assert.equal(get('[data-all]').textContent,'全不选');
   click('[data-all]');
-  click('[data-apply]');
   assert.deepEqual(changes.at(-1),new Set());
-  click('#filter-toggle');
-  click('[data-all]');
-  click('[data-apply]');
-  assert.equal(changes.at(-1),null);
-  click('#filter-toggle');
   click('[data-other]');
-  click('[data-apply]');
   assert.deepEqual(changes.at(-1),new Set([222,223,224,225,226,217,365]));
+  assert.equal(get('.rail-filter').hidden,false);
 });

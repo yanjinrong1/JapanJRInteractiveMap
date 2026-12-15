@@ -32,10 +32,8 @@
 .rail-tree input{width:17px;height:17px;flex:none;accent-color:#21845c;cursor:pointer;margin:0}
 .rail-tree details details{margin-left:14px;font-size:13px}
 .rail-tree label{margin-left:14px;font-weight:400}
-.rail-tree :is(summary,label):hover,.rail-filter button:hover,.map-tools button.filtered{background:#50957724;color:var(--control-accent)}
-.map-tools button.filtered{box-shadow:inset 3px 0 #229861}
+.rail-tree :is(summary,label):hover,.rail-filter button:hover{background:#50957724;color:var(--control-accent)}
 .rail-filter footer{border-top:1px solid var(--control-border);padding-top:10px;justify-content:space-between;font-size:12px}
-.rail-filter button[data-apply]{background:#16734f;color:white;min-width:90px;border:0;font-size:14px}
 .jp-route-label.rail-muted{filter:grayscale(1);opacity:.32}
 .map-tools{max-height:calc(100% - 40px);overflow-y:auto;scrollbar-width:thin}
 .map-tools button,.map-tools .jp-zoom-level{flex-shrink:0}

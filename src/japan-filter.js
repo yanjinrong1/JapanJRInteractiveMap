@@ -63,11 +63,11 @@ export function createRailFilter(area,t,apply) {
     <input type="search" autocomplete="off">
     <div class="rail-presets"><button data-all></button><button data-jr></button><button data-other></button></div>
     <div class="rail-tree"></div>
-    <footer><output></output><button data-apply></button></footer>`;
+    <footer><output></output></footer>`;
   area.append(panel);
   const get=selector=>panel.querySelector(selector);
   const search=get('input'), tree=get('.rail-tree'), all=get('[data-all]');
-  let categories=[],routes=[],draft=new Set(),active=null;
+  let categories=[],routes=[],selected=new Set();
   const setLabel=(node,label)=>{node.title=label;node.setAttribute('aria-label',label);};
   function translate() {
     const title=t('线路筛选','Filter lines');
@@ -79,17 +79,16 @@ export function createRailFilter(area,t,apply) {
     setLabel(search,search.placeholder);
     get('[data-jr]').textContent=t('仅 JR','JR only');
     get('[data-other]').textContent=t('仅非 JR','Non-JR only');
-    get('[data-apply]').textContent=t('应用','Apply');
     if (!panel.hidden) render();
   }
   function update() {
     for (const box of tree.querySelectorAll('input')) {
-      const count=box.routes.filter(route=>draft.has(route)).length;
+      const count=box.routes.filter(route=>selected.has(route)).length;
       box.checked=count===box.routes.length;
       box.indeterminate=count>0&&!box.checked;
     }
-    all.textContent=draft.size===routes.length?t('全不选','Clear all'):t('全选','Select all');
-    get('output').textContent=t(`已选 ${draft.size} / ${routes.length} 条`,`${draft.size} / ${routes.length} selected`);
+    all.textContent=selected.size===routes.length?t('全不选','Clear all'):t('全选','Select all');
+    get('output').textContent=t(`已选 ${selected.size} / ${routes.length} 条`,`${selected.size} / ${routes.length} selected`);
   }
   function row(parent,name,items,branch) {
     const node=document.createElement(branch?'details':'label');
@@ -103,8 +102,8 @@ export function createRailFilter(area,t,apply) {
     box.routes=items;
     box.setAttribute('aria-label',name);
     box.onchange=()=>{
-      for (const item of items) box.checked?draft.add(item):draft.delete(item);
-      update();
+      for (const item of items) box.checked?selected.add(item):selected.delete(item);
+      syncFilter();
     };
     head.append(box,document.createTextNode(name));
     if (branch) {
@@ -139,16 +138,14 @@ export function createRailFilter(area,t,apply) {
     trigger.setAttribute('aria-expanded','false');
     if (focus) trigger.focus();
   }
-  function commit(selection) {
-    active=selection;
-    reset.hidden=!active;
-    trigger.classList.toggle('filtered',!!active);
-    close();
-    apply(active && new Set([...active].flatMap(r=>r.ids)));
+  function syncFilter(clear=false) {
+    update();
+    const unrestricted=clear || selected.size===routes.length;
+    reset.hidden=unrestricted;
+    apply(unrestricted?null:new Set([...selected].flatMap(r=>r.ids)));
   }
   trigger.onclick=()=>{
     if (!panel.hidden) return close();
-    draft=new Set(active??[]);
     search.value='';
     render();
     panel.hidden=false;
@@ -157,16 +154,19 @@ export function createRailFilter(area,t,apply) {
     get('[data-close]').focus();
   };
   search.oninput=render;
-  all.onclick=()=>{draft=new Set(draft.size===routes.length?[]:routes);update();};
+  all.onclick=()=>{selected=new Set(selected.size===routes.length?[]:routes);syncFilter();};
   function preset(jrOnly) {
-    draft=new Set(categories.filter((_,i)=>(i===0)===jrOnly).flatMap(g=>g.companies.flatMap(c=>c.routes)));
-    update();
+    selected=new Set(categories.filter((_,i)=>(i===0)===jrOnly).flatMap(g=>g.companies.flatMap(c=>c.routes)));
+    syncFilter();
   }
   get('[data-jr]').onclick=()=>preset(true);
   get('[data-other]').onclick=()=>preset(false);
   get('[data-close]').onclick=()=>close();
-  get('[data-apply]').onclick=()=>commit(draft.size===routes.length?null:draft);
-  reset.onclick=get('[data-reset]').onclick=()=>commit(null);
+  reset.onclick=get('[data-reset]').onclick=()=>{
+    selected.clear();
+    syncFilter(true);
+    if (panel.hidden) trigger.focus();
+  };
   document.addEventListener('pointerdown',e=>{
     if (!panel.hidden && !panel.contains(e.target) && !trigger.contains(e.target)) close(false);
   });
