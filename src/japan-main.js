@@ -9,6 +9,7 @@ import {applyBatch07Round3Station,batch07Round3Hubs,batch07Round3Routes} from '.
 import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs,batch07Round4Routes} from './japan-batch07-round4.js';
 import {batch08Hubs,batch08Routes,batch08StationGroups} from './japan-batch08.js';
 import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2Routes,batch08Round2StationGroups,batch08StationLineIds,hirodenScale,isHirodenService} from './japan-batch08-round2.js';
+import {addBatch08FinalNetwork,batch08FinalAliases,batch08FinalHubs,batch08FinalRoutes,batch08FinalStationGroups} from './japan-batch08-final.js';
 import {batch08Dec11Aliases,batch08Dec11Hubs,batch08Dec11Routes,batch08Dec11StationGroups} from './japan-batch08-dec11.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
@@ -160,9 +161,9 @@ map.createPane('railTransfers').style.zIndex=435;
 const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
-const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs,...batch08Dec11Hubs};
+const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs,...batch08Dec11Hubs,...batch08FinalHubs};
 const sharedPlatforms={...sobuPlatforms,...sharedCorridorHubs,...regionalPlatformHubs,...batch06Hubs,...surveyHubs};
-const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases,...batch08Dec11Aliases]);
+const reviewedStationAliases=new Map([...priorStationAliases,...batch06RevisionAliases,...batch07Round2Aliases,...batch08Dec11Aliases,...batch08FinalAliases]);
 const stationIdsByPoint=new WeakMap(),stationGroupKeys=new WeakMap(),sharedPlatformPoints=new WeakSet();
 let railJunctions=new Map(),junctionAnchors=new Map();
 let shiodomeShape=null;
@@ -580,7 +581,8 @@ function drawMap(){
    diagramStations=(point,lines,tramWidth)=>{
     if(tramWidth)return stationShapes?.tram(point,lines,tramWidth);
     const stationId=network.stations[stationIdsByPoint.get(point)]?.id;
-    return (sharedPlatforms[stationId]&&!sharedPlatformPoints.has(point)?undefined:northSpans[stationId])??junctionShape(point,lines)??(lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
+    const oimachiJr=stationId==='004197'&&lines.has(596)?northSpans['004197-jk']:undefined;
+    return oimachiJr??(sharedPlatforms[stationId]&&!sharedPlatformPoints.has(point)?undefined:northSpans[stationId])??junctionShape(point,lines)??(lines.has(304)&&stationNamesByPoint.get(point)==='西横浜'&&westernSpans.西横浜 ? westernSpans.西横浜 :isWesternPlatform(stationNamesByPoint.get(point),lines)&&westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] ? westernSpans[westernStationName(stationNamesByPoint.get(point),lines)] :nipporiSpan?.ueno&&stationNamesByPoint.get(point)==='上野'&&(isTokyoJr({lines})||lines.has(436)||lines.has(369)||lines.has(606)) ? nipporiSpan.ueno :nipporiSpan&&stationNamesByPoint.get(point)==='日暮里'&&!lines.has(580) ? nipporiSpan :shinagawaSpan&&stationNamesByPoint.get(point)==='品川' ? shinagawaSpan : shinagawaSpan?.kita&&stationNamesByPoint.get(point)==='北品川' ? shinagawaSpan.kita :monorailStop&&lines.has(359)&&['モノレール浜松町','浜松町'].includes(stationNamesByPoint.get(point)) ? monorailStop :shiodomeSpan&&(lines.has(570)||lines.has(381))&&stationNamesByPoint.get(point)==='汐留' ? shiodomeSpan :
     shiodomeSpan&&lines.has(570)&&stationNamesByPoint.get(point)==='新橋' ? shiodomeSpan.shimbashi :
     tokyoSpan&&Math.hypot(point[0]-tokyoPlatform[0],point[1]-tokyoPlatform[1])<.007&&isTokyoJr({lines}) ? tokyoSpan : stationShapes?.(point,lines));
    };
@@ -917,10 +919,11 @@ async function loadNetwork(){
    addBatch07Round2Lines(network.lines);
    addBatch07Round4Lines(network.lines);
    addBatch08Round2Lines(network.lines);
+   addBatch08FinalNetwork(network);
    const regionalRoutes=batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)))));
    const batch07RoutesThroughRound3=batch07Round3Routes(batch07Round2Routes(batch07Routes(regionalRoutes)));
    const reviewedRoutes=batch08Round2Routes(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3)));
-   japanDiagram=indexJapanDiagram(batch08Dec11Routes(reviewedRoutes));
+   japanDiagram=indexJapanDiagram(batch08FinalRoutes(batch08Dec11Routes(reviewedRoutes)));
   }else japanDiagram=null;
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
@@ -1004,6 +1007,7 @@ async function loadNetwork(){
     groups=batch08StationGroups(station,groups);
     groups=batch08Round2StationGroups(station,groups);
     groups=batch08Dec11StationGroups(station,groups);
+    groups=batch08FinalStationGroups(station,groups);
     groups=splitBatch06Platforms(station.id,groups);
    }
    const primarySharedGroup=sharedHub&&groups.find(group=>group.lines.has(sharedHub.primary));

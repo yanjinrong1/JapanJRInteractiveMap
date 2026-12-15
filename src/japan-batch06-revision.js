@@ -250,9 +250,9 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
    }
   }
-  for(const line of hub.lanes[hub.joinTerminiSlot]??[]){
+  for(const slot of hub.joinTerminiSlots??[hub.joinTerminiSlot])for(const line of hub.lanes[slot]??[]){
    const track=candidates.get(line)[0];
-   if(track)joinAtPlatform(track.path,frame,targets[hub.joinTerminiSlot],unproject);
+   if(track)joinAtPlatform(track.path,frame,targets[slot],unproject);
   }
   if(measured)targets.sort((a,b)=>a-b);
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;
