@@ -136,7 +136,8 @@ The extractor uses the row layout of the ten PDFs under `table/250315/`.
 It normalizes seven clocks printed with a semicolon in the holiday tables.
 Review the row layout when changing editions.
 
-Routes distinguish branch and service class. Through trains keep a single
+Routes distinguish branch and service class. Local services share the red KB line color.
+Other route colors follow the service class in the operator PDFs. Through trains keep a single
 trip across junctions. The Kobe Kosoku section is included in the Arima/Sanda
 and Ao tables. Station IDs and coordinates come from the project network.
 Trip IDs are internal because the source has no public train numbers.

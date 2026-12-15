@@ -1,3 +1,4 @@
+import shintetsuColors from './shintetsu-colors.json' with {type:'json'};
 import {routeIcon} from './japan-route-icons.js';
 
 // Operator and line together identify a service: several cities operate a 南北線.
@@ -291,6 +292,11 @@ export function routeIdentity(line) {
   let name = line.name.replace(/^\d+号線[（(]?(.+?)[）)]?$/, '$1');
   if (line.operator === '横浜市') name = yokohamaNames[line.name] || name;
   if (line.operator === '首都圏新都市鉄道' && name === '常磐新線') name = 'つくばエクスプレス';
+  if (line.operator === '神戸電鉄') {
+    return {name, code:'KB', symbol:'circle', color:shintetsuColors.普通,
+      source:'https://ja.wikipedia.org/wiki/日本の鉄道ラインカラー一覧#神戸電鉄',
+      iconUrl:'/japan/icons/shintetsu-kb.svg', iconSource:'https://www.shintetsu.co.jp/railway/station/'};
+  }
   const known = catalog.get(line.operator)?.get(name);
   const code = line.code || '';
   if(line.badge){

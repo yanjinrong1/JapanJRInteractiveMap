@@ -1,3 +1,4 @@
+import shintetsuColors from './shintetsu-colors.json' with {type:'json'};
 import {TOHOKU_MAIN} from './japan-northern.js';
 import {routeIdentity} from './japan-route-identity.js';
 import './japan-timetable.css';
@@ -29,8 +30,11 @@ function sheetMarkup(sheet, stationName, escape, t) {
    changed.has(number)?t('変更日を除く','Except on changed dates'):days,
   destination:destination?destination.replace(/\s+\d{4}$/,''):sheet.stations[clocks.findLastIndex(clock=>/^\d{4}$/.test(clock))]}));
  const arrow='<td class="jp-tt-direction" aria-hidden="true"></td>';
- const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>
-  `<td title="${escape(track[key])}">${escape(track[key])}</td>`).join('')}</tr>`;
+ const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>{
+   const color=key==='name' && sheet.line && track.name!=='普通' && shintetsuColors[track.name];
+   const style=color?` style="background:${color};color:black"`:'';
+   return `<td${style} title="${escape(track[key])}">${escape(track[key])}</td>`;
+  }).join('')}</tr>`;
  const pass=t('通过不停','Passes without stopping');
  const bypass=t('不经由本站','Runs via another route');
  const outside=t('不在车次区间','Outside the trip');

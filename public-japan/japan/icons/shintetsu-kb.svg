@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>神戸電鉄 KB</title>
+  <circle cx="20" cy="20" r="18.75" fill="white" stroke="#b4001e" stroke-width="1.5"/>
+  <path fill="#b20037" fill-rule="evenodd" d="M7 12h3v7l6-7h4l-7 8 7 8h-4l-6-7v7H7zM21 12h6c6 0 7 6 3 8 5 2 3 8-2 8h-7zm3 3v3.7h3c3 0 3-3.7 0-3.7zm0 6.4V25h4c3 0 3-3.6 0-3.6z"/>
+</svg>

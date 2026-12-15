@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {shintetsu} from './shintetsu.js';
 import {locate} from './train-motion.js';
+import {routeIdentity} from './japan-route-identity.js';
 import {diagramColor} from './japan-diagram.js';
 
 const read=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)));
@@ -11,15 +12,16 @@ const {routes}=read('public-japan/japan/diagram');
 const sheets=['ari','ao','kou'].flatMap(name=>read('data/gtfs/sources/shintetsu-'+name));
 const trains=shintetsu(network,routes,sheets,()=>null);
 
-test('all Shintetsu schedules use continuous, finite open tracks and branch colors',()=>{
+test('all Shintetsu schedules use continuous, finite open tracks and service colors',()=>{
   assert.equal(trains.filter(t=>t.day==='weekday').length,654);
   assert.equal(trains.filter(t=>t.day==='holiday').length,635);
   assert.equal(new Set(trains.map(t=>t.id)).size,1289);
-  assert.equal(new Set(trains.map(t=>t.color)).size,3);
+  const colors={普通:'#b22d00',準急:'#00b050',急行:'#227acb',特快速:'#ff0000'};
+  assert.equal(new Set(trains.map(t=>t.color)).size,4);
   const stations=new Map(network.stations.filter(s=>s.lines.some(id=>id>=222&&id<=226)).map(s=>[s.name,s]));
   for (const train of trains) {
     assert.equal(train.number,'');
-    assert.equal(train.color,diagramColor(network.lines[train.line]));
+    assert.equal(train.color,colors[train.type]);
     assert.equal(train.origin,train.legs[0].from);
     assert.equal(train.destination,train.legs.at(-1).to);
     for (const leg of train.legs) {
@@ -49,4 +51,14 @@ test('branch trips retain one identity through common sections and after midnigh
   const park=trains.find(t=>t.destination==='三田'&&t.end===24*3600+46*60);
   assert.equal(park.line,223);
   assert.equal(locate(park,park.end-1).next,'三田');
+});
+
+test('only the Shintetsu operator uses the red KB badge on Kobe Kosoku',()=>{
+  for (const id of [222,223,224,225,226]) {
+    const line=network.lines[id];
+    assert.equal(diagramColor(line),'#b22d00');
+    assert.equal(routeIdentity(line).code,'KB');
+    assert.equal(routeIdentity(line).iconUrl,'/japan/icons/shintetsu-kb.svg');
+  }
+  for (const id of [156,164]) assert.notEqual(routeIdentity(network.lines[id]).code,'KB');
 });

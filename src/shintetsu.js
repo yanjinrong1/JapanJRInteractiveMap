@@ -1,5 +1,5 @@
 import {compile,track} from './train-motion.js';
-import {diagramColor} from './japan-diagram.js';
+import colors from './shintetsu-colors.json' with {type:'json'};
 
 // All four itineraries use open tracks. Keep the complete path between express
 // stops, including the junction at Arimaguchi skipped by the 特快速.
@@ -44,7 +44,6 @@ export function shintetsu(network,routes,sheets,displayed) {
   }
   return sheets.flatMap(sheet=>{
     const {line,day,direction}=sheet;
-    const color=diagramColor(network.lines[line]);
     const onsen=sheet.stations.indexOf('有馬温泉');
     const page_id=[line,day,direction].join('-');
     const groups=new Map();
@@ -56,7 +55,7 @@ export function shintetsu(network,routes,sheets,displayed) {
     return [...groups].flatMap(([key,trains])=>{
       const path=paths[key];
       return compile({...sheet,trains,page_id:page_id+'-'+key},path.base,80/3.6)
-        .map(train=>({...train,path,color,line}));
+        .map(train=>({...train,path,color:colors[train.type],line}));
     });
   });
 }

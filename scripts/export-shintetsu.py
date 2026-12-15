@@ -89,7 +89,7 @@ def stop_times(sheet, clocks):
 
 def export(cache):
     network = json.loads((ROOT/'public-japan/japan/network.json').read_text())
-    colors = json.loads((ROOT/'public-japan/japan/colors.json').read_text())['lines']
+    colors = json.loads((ROOT/'src/shintetsu-colors.json').read_text())
     stations = {s['name']:s for s in network['stations'] if set(s['lines']).intersection(range(222,227))}
     trips, times, routes = [], [], {}
     for line, lid in LINES.items():
@@ -102,9 +102,9 @@ def export(cache):
             for i, (_, kind, _, dest, clocks, _) in enumerate(sheet['trains']):
                 trip = f'{key}-{i+1}'
                 route = f'{line}-{kind}'
-                title = '有馬・三田線' if line == 'ari' else colors[lid]['name']
-                routes[route] = (route, title+' '+kind, 2, colors[lid]['diagramColor'][1:].upper(),
-                                 'FFFFFF' if lid == 226 else '000000')
+                title = '有馬・三田線' if line == 'ari' else network['lines'][lid]['name']
+                routes[route] = (route, title+' '+kind, 2, colors[kind][1:].upper(),
+                                 'FFFFFF' if kind == '普通' else '000000')
                 trips.append((route,sheet['day'],trip,dest,int(sheet['direction']=='up')))
                 for arr, dep, name, seq in stop_times(sheet, clocks):
                     times.append((trip,arr,dep,stations[name]['id'],seq))

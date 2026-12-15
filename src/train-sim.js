@@ -84,7 +84,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   function button(train) {
     const node=document.createElement('button');
     node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
-    if (train.line===226) node.classList.add('sim-arima');
+    if (train.line) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
     const number=document.createElement('strong');
     number.textContent=train.number||train.type;
     const label=document.createElement('span');

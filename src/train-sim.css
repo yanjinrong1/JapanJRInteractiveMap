@@ -33,7 +33,8 @@
   background:#19281f;border:0;color:#132216;
   font:600 7px/8px system-ui,sans-serif;text-align:center;
 }
-.sim-tags button.sim-arima{color:white}
+.sim-tags button.sim-shintetsu.sim-local{color:white}
+.sim-tags button.sim-shintetsu.sim-special{color:#000}
 .sim-tags button::before{
   content:"";position:absolute;inset:1px 1.2px 1px 1px;
   background:var(--train);clip-path:var(--shape);
@@ -43,3 +44,5 @@
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]){z-index:2;background:#102737;color:white}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true])::before{background:#102737}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:var(--train)}
+.sim-tags button.sim-shintetsu:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--train);color:white}
+.sim-tags button.sim-shintetsu:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:white}

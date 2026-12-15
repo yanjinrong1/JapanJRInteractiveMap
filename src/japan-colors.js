@@ -18,7 +18,6 @@ export function lineColor(line){
  const identity=routeIdentity(line);
  if(identity.color)return identity.color;
  if(line.color)return line.color;
- if(line.operator==='神戸電鉄'&&line.name==='公園都市線')return '#26a597';
  if(colors[line.name]&&/旅客鉄道/.test(line.operator))return colors[line.name];
  // N02 legal line names can span several passenger systems. Do not assign one official color.
  if(line.category==='1')return '#306cb2';
