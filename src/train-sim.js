@@ -4,10 +4,10 @@ import {loadTimetableGroup,shintetsuGroups} from './japan-timetable-groups.js';
 import {createTimeline} from './train-timeline.js';
 import './train-sim.css';
 
-export async function startSimulation(map, network, routes, displayedPath, color, toast) {
+export async function startSimulation(map, network, routes, displayedPath, color, toast, currentFilter=()=>null) {
   const stations=network.stations.filter(s=>s.lines.includes(595));
   const base=loop(routes.find(r=>r[0]===595)[3],stations);
-  const trains=(await loadTimetableGroup('630')).flatMap(sheet=>compile(sheet,base));
+  const trains=(await loadTimetableGroup('630')).flatMap(sheet=>compile(sheet,base).map(train=>({...train,line:595})));
   try {
     const kobe=await Promise.all(shintetsuGroups.map(loadTimetableGroup));
     trains.push(...shintetsu(network,routes,kobe.flat(),displayedPath));
@@ -27,7 +27,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   function button(train) {
     const node=document.createElement('button');
     node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
-    if (train.line) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
+    if (train.path) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
     const number=document.createElement('strong');
     number.textContent=train.number||train.type;
     const label=document.createElement('span');
@@ -53,7 +53,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   function draw() {
     const epoch=timeline.epoch;
     const {day,time}=serviceTime(epoch);
-    const visible=new Set();
+    const visible=new Set(), filter=currentFilter();
     const {x:w,y:h}=map.getSize();
     const list=map.getZoom()>=14.5?trains:selected.keys();
     for (const train of list) {
@@ -64,7 +64,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
           : train.day!==day?'当日不开行':time<train.start?'尚未发车':'已到终点';
         if (card.lastChild.textContent!==status) card.lastChild.textContent=status;
       }
-      if (!state) continue;
+      if (!state || (filter && !card && !filter.has(train.path?.lineAt(state)??train.line))) continue;
       const current=displayedPath(595);
       if (path!==current) {
         path=current;
@@ -106,4 +106,5 @@ export async function startSimulation(map, network, routes, displayedPath, color
   }
   draw();
   requestAnimationFrame(tick);
+  return draw;
 }

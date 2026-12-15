@@ -7,6 +7,19 @@ const sections={
   ao:[225,226,222], arima:[225,226], sanda:[225,226,224], park:[224,223],
 };
 
+// Compare distance along the itinerary, including express legs that skip a junction.
+function sectionResolver(key,base,ids) {
+  const start=key==='park'?'三田':'新開地';
+  const junctions={ao:['湊川','鈴蘭台'],arima:['湊川'],sanda:['湊川','有馬口'],park:['横山']};
+  const cuts=junctions[key].map(stop=>base.meters(start,stop));
+  return ({from,to,f})=>{
+    const a=base.meters(start,from), b=base.meters(start,to);
+    const position=a+(b-a)*f;
+    const next=cuts.findIndex(cut=>position<cut);
+    return ids[next<0?ids.length-1:next];
+  };
+}
+
 function join(parts) {
   let path=parts[0];
   for (const branch of parts.slice(1)) {
@@ -33,7 +46,7 @@ export function shintetsu(network,routes,sheets,displayed) {
     const original=ids.map(id=>raw.get(id));
     const base=build(original);
     let last=original, current=base;
-    paths[key]={base, display(){
+    paths[key]={base, lineAt:sectionResolver(key,base,ids), display(){
       const parts=ids.map((id,i)=>displayed(id)??original[i]);
       if (parts.some((p,i)=>p!==last[i])) {
         current=build(parts);

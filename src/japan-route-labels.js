@@ -111,7 +111,7 @@ function labelContent(name, iconUrl, angle, width) {
  return el;
 }
 
-export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupied = []}) {
+export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupied = [], lineFilter}) {
  layer.clearLayers();
  if (!byLine?.size) return occupied;
  const size = map.getSize(), bounds = map.getBounds();
@@ -126,6 +126,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
  const intersects = (a,b) => a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
  const ordered = [...byLine.keys()].sort((a,b) => routePriority(lines[b]) - routePriority(lines[a]) || a - b);
  for (const id of ordered) {
+  const className=lineFilter&&!lineFilter.has(id)?'jp-route-label rail-muted':'jp-route-label';
   const line=lines[id], identity=routeIdentity(line), name=line?.tram&&detailed?'':identity.name;
   const showBadge=detailed&&identity.iconUrl;
   const nameWidth = Array.from(name).reduce((width, c) => width + (c.codePointAt(0) < 128 ? 8 : 13), 0);
@@ -139,7 +140,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
   });
   for(const item of visible){
    const p=map.latLngToContainerPoint(item.anchor);
-   L.marker(item.anchor,{icon:L.divIcon({className:'jp-route-label',html:item.html,iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(layer);
+   L.marker(item.anchor,{icon:L.divIcon({className,html:item.html,iconSize:[0,0],iconAnchor:[0,0]}),interactive:false,keyboard:false}).addTo(layer);
    taken.push([p.x-width/2-18,p.y-width/2-18,p.x+width/2+18,p.y+width/2+18]);
   }
   const anchors=visible.map(item=>map.latLngToContainerPoint(item.anchor));
@@ -204,7 +205,7 @@ export function drawJapanRouteLabels({L, map, layer, byLine, lines, zoom, occupi
     anchors.push({x:cx,y:cy});
     stored.push({anchor,html,halfX:halfX+padding,halfY:halfY+padding});
     anchoredLabels.set(line,{zoom,labels:stored.slice(-160)});
-    const icon = L.divIcon({className:'jp-route-label', html, iconSize:[0,0], iconAnchor:[0,0]});
+    const icon = L.divIcon({className, html, iconSize:[0,0], iconAnchor:[0,0]});
     L.marker(anchor,{icon,interactive:false,keyboard:false}).addTo(layer);
     taken.push([box[0]-100,box[1]-100,box[2]+100,box[3]+100]);
     placed = true;

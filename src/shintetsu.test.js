@@ -62,3 +62,18 @@ test('only the Shintetsu operator uses the red KB badge on Kobe Kosoku',()=>{
   }
   for (const id of [156,164]) assert.notEqual(routeIdentity(network.lines[id]).code,'KB');
 });
+
+test('filter membership changes at physical junctions in either direction, including skipped stops',()=>{
+  const ao=trains.find(t=>t.origin==='粟生'&&t.destination==='新開地').path;
+  const park=trains.find(t=>t.origin==='ウッディタウン中央').path;
+  const express=trains.find(t=>t.type==='特快速').path;
+  for(const [path,from,to,id] of [
+    [ao,'粟生','鈴蘭台',222],[ao,'鈴蘭台','湊川',226],[ao,'湊川','新開地',225],
+    [park,'ウッディタウン中央','横山',223],[park,'横山','三田',224],
+  ]) {
+    assert.equal(path.lineAt({from,to,f:.5}),id);
+    assert.equal(path.lineAt({from:to,to:from,f:.5}),id);
+  }
+  assert.equal(express.lineAt({from:'岡場',to:'谷上',f:.05}),224);
+  assert.equal(express.lineAt({from:'岡場',to:'谷上',f:.95}),226);
+});
