@@ -1,3 +1,4 @@
+import {railCanvasClass} from './japan-rail-canvas.js';
 import {createRailFilter} from './japan-filter.js';
 import {startSimulation} from "./train-sim.js";
 import {batch00Routes,removeDuplicateSotetsuLink} from './japan-batch00-corridors.js';
@@ -150,12 +151,12 @@ function toast(message){$('#toast').textContent=message;$('#toast').classList.ad
 const railLayer=L.layerGroup().addTo(map),routeLayer=L.layerGroup().addTo(map),stationLayer=L.layerGroup().addTo(map),chips=L.layerGroup().addTo(map),stationLabels=L.layerGroup().addTo(map);
 map.createPane('railLines');map.getPane('railLines').style.zIndex=410;
 map.createPane('railStations');map.getPane('railStations').style.zIndex=450;
-map.createPane('railHighlight').style.zIndex=420;
-const highlightRenderer=L.canvas({padding:.3,pane:'railHighlight'});
-const routeRenderer=L.canvas({padding:.3,pane:'railLines'});
+// Paths are appended in paint order: tracks, highlights, then transfers.
+const RailCanvas=railCanvasClass(L);
+const routeRenderer=new RailCanvas({pane:'railLines'});
 // Leaflet 1.9 rounds circle radii to whole pixels. Retain the fractional radius
 // so small stations grow smoothly and their hit area matches the drawn circle.
-const StationCanvas=L.Canvas.extend({
+const StationCanvas=RailCanvas.extend({
  _updateCircle(layer){
   if(!this._drawing||layer._empty())return;
   const {x,y}=layer._point;
@@ -164,10 +165,8 @@ const StationCanvas=L.Canvas.extend({
   this._fillStroke(this._ctx,layer);
  }
 });
-const stationRenderer=new StationCanvas({padding:.3,pane:'railStations'});
+const stationRenderer=new StationCanvas({pane:'railStations'});
 const routeLabels=L.layerGroup().addTo(map), transferLayer=L.layerGroup().addTo(map);
-map.createPane('railTransfers').style.zIndex=435;
-const transferRenderer=L.canvas({padding:.3,pane:'railTransfers'});
 const stationNamesByPoint=new WeakMap();
 const mergedStationLayers=new WeakMap();
 const surveyHubs={...batch06RevisionHubs,...batch07Hubs,...batch07Round2Hubs,...batch07Round3Hubs,...batch07Round4Hubs,...batch08Hubs,...batch08Round2Hubs,...batch08Dec11Hubs,...batch08FinalHubs};
@@ -659,7 +658,7 @@ function drawMap(){
    .sort(([a],[b])=>routePriority(network.lines[a])-routePriority(network.lines[b]));
   for(const [id,paths] of ordered){
    const line=network.lines[id];
-   L.polyline(paths,{renderer:highlightRenderer,color:showingDiagram()?diagramColor(line):lineColor(line),weight:width*(isHirodenService(id)?hirodenScale:1),
+   L.polyline(paths,{renderer:routeRenderer,color:showingDiagram()?diagramColor(line):lineColor(line),weight:width*(isHirodenService(id)?hirodenScale:1),
     opacity:1,interactive:false,smoothFactor:0,lineCap:'round',lineJoin:'round'}).addTo(routeLayer);
   }
   if(selectedStation!==null){
@@ -671,7 +670,7 @@ function drawMap(){
  const {visibleGroups,moved,skipped,denseLabels}=drawStations(weight, zoom, level, project, unproject,bounds);
  const occupied=visibleGroups.map(group=>group.bounds);
  transferLayer.clearLayers();
- if(zoom>=transferDetailZoom) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,project,unproject,diagramStations:showingDiagram()?diagramStations:undefined,renderer:transferRenderer,moved,skipped});
+ if(zoom>=transferDetailZoom) drawJapanTransfers(L,transferLayer,{links:transfers,bounds,zoom,project,unproject,diagramStations:showingDiagram()?diagramStations:undefined,renderer:routeRenderer,moved,skipped});
  const mapRect=map.getContainer().getBoundingClientRect();
  for(const control of document.querySelectorAll('.map-summary > *, .rail-reset, .map-tools, .jp-map-tab, #routing-status, #legend-panel, #layer-panel, #source-panel')){
   const r=control.getBoundingClientRect();

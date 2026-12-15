@@ -7,5 +7,7 @@ maplibregl.setWorkerUrl(workerUrl);
 maplibregl.setWorkerCount(1);
 export function createVectorLayer(style,attribution){
  // MapLibre 4 has no supported() export; Map construction reports WebGL errors.
- return maplibreGL({style,attribution,pane:'vectorBase',interactive:false,maxTileCacheSize:24,maxTileCacheZoomLevels:1,fadeDuration:0});
+ // Limit the GL background only. MapLibre scales both axes proportionally.
+ return maplibreGL({style,attribution,pane:'vectorBase',interactive:false,
+  maxCanvasSize:[3072,3072],maxTileCacheSize:24,maxTileCacheZoomLevels:1,fadeDuration:0});
 }
