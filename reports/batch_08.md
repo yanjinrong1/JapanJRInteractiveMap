@@ -141,6 +141,19 @@
 | 448 | [大井町](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004197&zoom=16) | 核对东急与临海线的两线位胶囊。京滨东北线独立圆点以该线实轨作为定位基准。 [OSM](https://www.openstreetmap.org/#map=16/35.607699/139.73415) | <a href="assets/batch_08_round2/osm-recheck/004197.jpg"><img src="assets/batch_08_round2/osm-recheck/004197.jpg" alt="16 级站区" width="128"></a> | [16 级走廊图](assets/batch_08_round2/osm-recheck/004197-z16-5km.jpg) | <a href="assets/batch_08_round2/final-review/004197.jpg"><img src="assets/batch_08_round2/final-review/004197.jpg" alt="修改前站区" width="128"></a><br>[修改前走廊](assets/batch_08_round2/final-review/004197-z16-5km.jpg) |
 | 450 | [日吉](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004351&zoom=16) | 保留东急两线位胶囊并核正朝向。绿线恢复到实际地下终点，16 级保留独立站位和换乘连接。 [OSM](https://www.openstreetmap.org/#map=16/35.55399/139.64703) | <a href="assets/batch_08_round2/osm-recheck/004351.jpg"><img src="assets/batch_08_round2/osm-recheck/004351.jpg" alt="16 级站区" width="128"></a> | [16 级走廊图](assets/batch_08_round2/osm-recheck/004351-z16-5km.jpg) | <a href="assets/batch_08_round2/final-review/004351.jpg"><img src="assets/batch_08_round2/final-review/004351.jpg" alt="修改前站区" width="128"></a><br>[修改前走廊](assets/batch_08_round2/final-review/004351-z16-5km.jpg) |
 
+### 北陆走廊线距与换乘补查
+
+16 级在近并行区段逐点比较线路中心距与笔画宽度。粗线样式下，富山—呉羽、金沢—美川、福井分别有 64、580、161 个采样点的中心距小于笔画宽度，修改后均为 0。细线样式修改后也均为 0。富山的真实跨越单独核对，采样统计排除跨越点附近的过渡区。下表附同一位置的粗、细线截图，走廊列为站外代表区段。
+
+| 站点 | 修改内容 | 16 级站区 | 16 级站外样本 |
+| --- | --- | --- | --- |
+| [富山](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=001925&zoom=16) | 沿富山—呉羽对照 OSM，在实际跨越的两侧分别留距。高山本线尽头按进站切线接入。 [OSM](https://www.openstreetmap.org/#map=16/36.70174/137.21333) | [粗线](assets/batch_08_round2/hokuriku-offset/001925-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/001925-fine.jpg) | [粗线](assets/batch_08_round2/hokuriku-offset/toyama-west-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/toyama-west-fine.jpg) |
+| [金沢](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002092&zoom=16) | 沿金沢—美川的连续实轨核对 IR 与新干线。保持贴近区段的线距，在实轨分开处逐渐收回偏移。 [OSM](https://www.openstreetmap.org/#map=16/36.57822/136.64793) | [粗线](assets/batch_08_round2/hokuriku-offset/002092-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/002092-fine.jpg) | [粗线](assets/batch_08_round2/hokuriku-offset/kanazawa-west-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/kanazawa-west-fine.jpg) |
+| [福井](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002688&zoom=16) | 沿站点前后约 5 公里复核ハピライン与北陆新干线。补齐站南并行段和越前铁道北口的线距，尽头与分离段平滑衔接。 [OSM](https://www.openstreetmap.org/#map=16/36.06219/136.22374) | [粗线](assets/batch_08_round2/hokuriku-offset/002688-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/002688-fine.jpg) | [粗线](assets/batch_08_round2/hokuriku-offset/fukui-south-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/fukui-south-fine.jpg) |
+| [小松](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002267&zoom=16) | IR 与北陆新干线共用两线位换乘胶囊。 [OSM](https://www.openstreetmap.org/#map=16/36.40269/136.45294) | [粗线](assets/batch_08_round2/hokuriku-offset/002267-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/002267-fine.jpg) | 见站区图 |
+| [加賀温泉](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=002392&zoom=16) | 按东西走向和实际线距绘制两线位换乘胶囊。 [OSM](https://www.openstreetmap.org/#map=16/36.32037/136.35045) | [粗线](assets/batch_08_round2/hokuriku-offset/002392-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/002392-fine.jpg) | 见站区图 |
+| [敦賀](https://shape-adjustment.japan-interactive-rail-map.pages.dev/?station=004003&zoom=16) | 小浜线占一线位，JR 北陸线与ハピライン共用贯通线位，北陆新干线占一线位。 [OSM](https://www.openstreetmap.org/#map=16/35.64459/136.07647) | [粗线](assets/batch_08_round2/hokuriku-offset/004003-bold.jpg)　[细线](assets/batch_08_round2/hokuriku-offset/004003-fine.jpg) | 见站区图 |
+
 ## 初次修改
 
 | 序号 | 站点 | 修改内容 | 16 级站区截图 | 16 级走廊截图 | 修改前截图 |

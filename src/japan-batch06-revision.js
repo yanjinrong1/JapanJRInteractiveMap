@@ -81,30 +81,49 @@ const parallelApproaches={
  '004116':[-580,580],
 };
 
-function constrainParallel(track,references,frame,separation,unproject,[start,end],{searchWidth=155,alignment=.7,localNormal=false}={}){
+const smoothTransition=t=>{
+ const u=Math.max(0,Math.min(1,t));
+ return u*u*u*(10+u*(-15+6*u));
+};
+
+function constrainParallel(track,references,frame,separation,unproject,[start,end],{searchWidth=155,alignment=.7,localNormal=false,smooth=false}={}){
+ if(!separation||end<=start)return;
  const bases=references.map(path=>path.map(frame.flatten));
 
  const side=Math.sign(separation);
  track.path.forEach((point,index)=>{
   const {s,v}=frame.flatten(point);
   if(s<start||s>end)return;
-  let delta,sectionScale=1;
+  let delta,sectionScale=1,shift=0;
+  const minimum=Math.abs(separation)*(smooth ? .94 : .72);
   for(const base of bases)for(let i=1;i<base.length;i++){
    const a=base[i-1],b=base[i],d=b.s-a.s;
-   if(Math.abs(d)<alignment*Math.hypot(d,b.v-a.v)||!d)continue;
+   const length=Math.hypot(d,b.v-a.v);
+   if(!d||Math.abs(d)<alignment*length)continue;
    const t=(s-a.s)/d;
    if(t<0||t>1)continue;
    const lateral=v-(a.v+t*(b.v-a.v));
    const scale=localNormal?Math.hypot(d,b.v-a.v)/Math.abs(d):1;
    const normal=lateral/scale;
-   if(Math.abs(lateral)<searchWidth&&(delta===undefined||side*normal<side*delta)){
+   if(smooth){
+    const range=smoothTransition((searchWidth-Math.abs(lateral))/(searchWidth*.32));
+    const direction=smoothTransition((Math.abs(d)/length-alignment)/.2);
+    const shortfall=minimum-side*normal;
+    const correction=.5*(shortfall+Math.hypot(shortfall,3));
+    shift=Math.max(shift,correction*scale*range*direction);
+   }else if(Math.abs(lateral)<searchWidth&&(delta===undefined||side*normal<side*delta)){
     delta=normal;
     sectionScale=scale;
    }
   }
+  if(smooth){
+   const taper=Math.min(320,(end-start)*.30);
+   const fade=smoothTransition(Math.min(s-start,end-s)/taper);
+   if(shift*fade>.015)track.path[index]=unproject(frame.world(s,v+side*shift*fade));
+   return;
+  }
   if(delta===undefined)return;
   const fade=Math.min(1,(s-start)/175,(end-s)/175);
-  const minimum=Math.abs(separation)*.72;
   const shortfall=minimum-side*delta;
   // Smooth maximum keeps the curves on their surveyed sides without placing
   // a kink where the available geographic spacing reaches the diagram gap.
@@ -142,7 +161,7 @@ function alignTrack(track,frame,target,unproject,reach){
  path.splice(0,path.length,...next);
 }
 
-function joinAtPlatform(path,frame,target,unproject){
+function joinAtPlatform(path,frame,target,unproject,smooth){
  const score=point=>{
   const {s,v}=frame.flatten(point);
   return Math.hypot(s,v-target);
@@ -152,9 +171,25 @@ function joinAtPlatform(path,frame,target,unproject){
  if(score(points.at(-1))>160)return;
  const side=Math.sign(frame.flatten(points[Math.max(0,points.length-7)]).s);
  let last=points.length-2;
- while(last>=0&&side*frame.flatten(points[last]).s<36)last--;
+ const lead=smooth?82:36;
+ while(last>=0&&side*frame.flatten(points[last]).s<lead)last--;
  if(last<0)return;
- const joined=[...points.slice(0,last+1),unproject(frame.world(0,target))];
+ const joined=points.slice(0,last+1);
+ if(smooth&&last>0){
+  const a=frame.flatten(points[last]),previous=frame.flatten(points[last-1]);
+  const ds=a.s-previous.s;
+  if(ds&&side*ds<0){
+   // Match the tangent of the retained track, then ease into the station axis.
+   const slope=Math.max(-1.5,Math.min(1.5,(a.v-previous.v)/ds));
+   const steps=Math.ceil(Math.abs(a.s)/8);
+   for(let i=1;i<steps;i++){
+    const t=i/steps,u=1-t;
+    const v=a.v*u*u*(1+2*t)+target*t*t*(3-2*t)-a.s*slope*t*u*u;
+    joined.push(unproject(frame.world(a.s*u,v)));
+   }
+  }
+ }
+ joined.push(unproject(frame.world(0,target)));
  path.splice(0,path.length,...(reversed?joined.toReversed():joined));
 }
 
@@ -195,7 +230,7 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
   for(const [line,reference,side,start,end] of hub.clearanceFrom??[]){
    for(const path of byLine.get(line)??[]){
     constrainParallel({path},byLine.get(reference)??[],frame,side*pitch,unproject,[start,end],
-     {searchWidth:230,alignment:.3,localNormal:true});
+     {searchWidth:230,alignment:.3,localNormal:true,smooth:hub.smoothApproaches});
    }
   }
   const screenReach=hub.zoomReach&&gapInMetres>135?1.8*gapInMetres:0;
@@ -241,18 +276,18 @@ export function alignBatch06RevisionPlatforms(byLine,gap,project,unproject,bound
     const tracks=id==='000364'?[track,...other]:[track];
     const clearance=(slot-primarySlot)*pitch*(hub.parallelClearance??1);
     for(const approach of tracks)constrainParallel(approach,references,frame,clearance,unproject,parallel,
-     {localNormal:hub.parallelClearance!==undefined});
+     {localNormal:hub.smoothApproaches||hub.parallelClearance!==undefined,smooth:hub.smoothApproaches});
    }
   }
   // Non-stopping lines are checked against the station corridor too.
   for(const [line,side,start,end] of hub.passing??[]){
    for(const path of byLine.get(line)??[]){
-    constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24});
+    constrainParallel({path},[primary.path],frame,side*pitch,unproject,[start,end],{searchWidth:320,alignment:.24,smooth:hub.smoothApproaches});
    }
   }
   for(const slot of hub.joinTerminiSlots??[hub.joinTerminiSlot])for(const line of hub.lanes[slot]??[]){
    const track=candidates.get(line)[0];
-   if(track)joinAtPlatform(track.path,frame,targets[slot],unproject);
+   if(track)joinAtPlatform(track.path,frame,targets[slot],unproject,hub.smoothApproaches);
   }
   if(measured)targets.sort((a,b)=>a-b);
   const padding=(targets.at(-1)-targets[0])*(hub.platformPadding??0)/2;

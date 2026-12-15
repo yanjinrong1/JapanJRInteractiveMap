@@ -9,7 +9,7 @@ import {applyBatch07Round3Station,batch07Round3Hubs,batch07Round3Routes} from '.
 import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs,batch07Round4Routes} from './japan-batch07-round4.js';
 import {batch08Hubs,batch08Routes,batch08StationGroups} from './japan-batch08.js';
 import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2Routes,batch08Round2StationGroups,batch08StationLineIds,hirodenScale,isHirodenService} from './japan-batch08-round2.js';
-import {addBatch08FinalNetwork,batch08FinalAliases,batch08FinalHubs,batch08FinalRoutes,batch08FinalStationGroups} from './japan-batch08-final.js';
+import {addBatch08FinalNetwork,batch08FinalAliases,batch08FinalHubs,batch08FinalRoutes,batch08FinalStationGroups,offsetBatch08Hokuriku} from './japan-batch08-final.js';
 import {batch08Dec11Aliases,batch08Dec11Hubs,batch08Dec11Routes,batch08Dec11StationGroups} from './japan-batch08-dec11.js';
 import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
@@ -539,6 +539,7 @@ function drawMap(){
    const spacing=gap*Math.max(0,Math.min(1,(zoom-8)/3));
    const unpack=point=>{const {lat,lng}=unproject(point);return [lat,lng];};
    const byLine=layoutJapanDiagram(scene,spacing,project,unpack);
+   offsetBatch08Hokuriku(byLine,spacing,project,unpack);
    restoreShibauraLoop(byLine);
    let westernSpans={};
    let northSpans={};
