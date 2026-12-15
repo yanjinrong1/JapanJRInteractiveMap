@@ -1,3 +1,4 @@
+import {startSimulation} from "./train-sim.js";
 import {batch00Routes,removeDuplicateSotetsuLink} from './japan-batch00-corridors.js';
 import {applyBatch05V02Network,batch05NoTransfer,batch05V02Routes,batch05V02StationGroups} from './japan-batch05-v02.js';
 import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
@@ -910,6 +911,9 @@ async function loadNetwork(){
    optionalData('batch05-approaches.json')
   ]);
   network=networkData;
+  const yamanote=payload?.routes.find(route=>route[0]===595);
+  if(yamanote) startSimulation(map,network,yamanote[3],()=>labelPaths.get(595)?.[0],diagramColor(network.lines[595]),toast)
+   .catch(error=>{console.error(error);toast("山手线模拟加载失败");});
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
   network.lines[SOBU_MAIN]={...network.lines[SOBU_MAIN],name:'総武本線'};

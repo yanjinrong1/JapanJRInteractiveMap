@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {compile,locate,loop,motion,serviceTime} from './train-motion.js';
+
+test('short local runs use the schedule, with excess time held at B',()=>{
+  for (const interval of [180,360]) {
+    const m=motion(1000,interval,'普通',25);
+    assert.equal(m.run,130);
+    assert.equal(m.fraction(0),0);
+    assert.ok(Math.abs(m.fraction(65)-.5)<1e-8);
+    assert.equal(m.fraction(130),1);
+    assert.equal(m.fraction(interval),1);
+    assert.ok(m.v<10);
+  }
+  assert.equal(motion(1000,360,'普通',25,true).run,360);
+});
+
+test('express and ordinary respect the line cap even with rounded times',()=>{
+  for (const type of ['普通','急行']) {
+    const m=motion(1500,60,type,20);
+    assert.equal(m.v,20);
+    assert.equal(m.run,85);
+    assert.equal(m.fraction(2)*1500,4);
+  }
+});
+
+test('Tokyo service day rolls over at 03:00, not midnight',()=>{
+  const at=t=>serviceTime(Date.parse(t)/1000);
+  assert.deepEqual(at('2026-12-04T15:24:00Z'),{day:'weekday',time:87840});
+  assert.deepEqual(at('2026-12-04T18:00:00Z'),{day:'holiday',time:10800});
+});
+
+test('both loop directions, partial trips and midnight trains follow continuous station legs',()=>{
+  const read=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)));
+  const sheets=read('data/gtfs/sources/jreast-630-2026-12.json');
+  const path=read('public-japan/japan/diagram.json').routes.find(r=>r[0]===595)[3];
+  const route=loop(path,read('public-japan/japan/network.json').stations.filter(s=>s.lines.includes(595)));
+  const trains=sheets.flatMap(s=>compile(s,route));
+  assert.equal(new Set(trains.map(t=>t.id)).size,1037);
+  for (const train of trains) {
+    assert.equal(locate(train,train.end),null);
+    for (const leg of train.legs) {
+      assert.ok(leg.start<leg.end && leg.end-leg.start>=leg.curve.run-1e-6);
+      assert.ok(route.meters(leg.from,leg.to)<3000);
+      const state=locate(train,leg.start);
+      assert.equal(state.next,leg.to);
+      assert.ok(route.point(state).every(Number.isFinite));
+    }
+  }
+});

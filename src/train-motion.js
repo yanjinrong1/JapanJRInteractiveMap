@@ -1,0 +1,102 @@
+export const profiles = {
+  普通: { dwell: 50, acceleration: 2, speed: 90 / 3.6 },
+  急行: { dwell: 40, acceleration: 2, speed: 110 / 3.6, color: '#c43336' },
+};
+
+// SI units. Solve d = v(t - v/a) for a symmetric trapezoid.
+export function motion(meters, interval, type, limit, arrival = false) {
+  const { dwell, acceleration: a, speed } = profiles[type];
+  const cap = Math.min(limit, speed, Math.sqrt(meters * a));
+  const minimum = meters / cap + cap / a;
+  // Infer a hold only for unusually long local intervals, never for a known arrival.
+  const normal = Math.max(180, minimum + dwell);
+  const hold = !arrival && type === '普通' && interval >= normal + 120 ? interval - normal : 0;
+  const run = Math.max(minimum, interval - (arrival ? 0 : dwell + hold));
+  const v = 2 * meters / (run + Math.sqrt(Math.max(0, run ** 2 - 4 * meters / a)));
+  return { run, v, fraction(seconds) {
+    const t = Math.max(0, Math.min(seconds, run));
+    const ramp = Math.min(t, run - t);
+    if (ramp >= v / a) return v * (t - v / (2 * a)) / meters;
+    const f = a * ramp ** 2 / (2 * meters);
+    return t < run / 2 ? f : 1 - f;
+  }};
+}
+
+const distance = (a,b) => 111195 * Math.hypot(a[0]-b[0], (a[1]-b[1])*Math.cos((a[0]+b[0])*Math.PI/360));
+
+// Snap stations onto segments, including the seam of the closed Tokyo loop.
+export function loop(path, stations) {
+  const points = [...path, path[0]];
+  const at = [0];
+  for (let i=1; i<points.length; i++) at.push(at[i-1]+distance(points[i-1],points[i]));
+  const length = at.at(-1);
+  const interpolate = (i,f) => [0,1].map(k=>points[i][k]+(points[i+1][k]-points[i][k])*f);
+  const marks = new Map();
+  for (const {lat,lng,name} of stations) {
+    let best = Infinity;
+    for (let i=0; i<path.length; i++) {
+      const [y,x] = points[i], dy = points[i+1][0]-y, dx = points[i+1][1]-x;
+      const f = Math.max(0,Math.min(1,((lat-y)*dy+(lng-x)*dx*.66)/(dy*dy+dx*dx*.66)||0));
+      const d = distance([lat,lng],interpolate(i,f));
+      if (d<best) {
+        best=d;
+        marks.set(name,at[i]+f*(at[i+1]-at[i]));
+      }
+    }
+  }
+  function delta(from,to) {
+    const d = marks.get(to)-marks.get(from);
+    return d - Math.round(d/length)*length;
+  }
+  return {
+    meters: (from,to)=>Math.abs(delta(from,to)),
+    point({from,to,f}) {
+      const d = (marks.get(from)+delta(from,to)*f+length)%length;
+      let i=0, end=path.length;
+      while (end-i>1) {
+        const mid=(i+end)>>1;
+        if (at[mid]<=d) i=mid;
+        else end=mid;
+      }
+      return interpolate(i,(d-at[i])/(at[i+1]-at[i]||1));
+    },
+  };
+}
+
+export function compile(sheet, route, limit = 90/3.6) {
+  return sheet.trains.map(([number,type,,destination,clocks])=>{
+    const stops=[];
+    clocks.forEach((clock,i)=>{
+      if (!/^\d{4}$/.test(clock)) return;
+      let time = Number(clock.slice(0,2))*3600 + Number(clock.slice(2))*60;
+      if (time<10800) time+=86400;
+      stops.push({name:sheet.stations[i],time,arrival:sheet.events[i]==='着'});
+    });
+    const legs=[];
+    let start=stops[0].time;
+    for (const stop of stops.slice(1)) {
+      const from=stops[legs.length].name, to=stop.name;
+      const curve=motion(route.meters(from,to),stop.time-start,type,limit,stop.arrival);
+      // Minute rounding can leave less time than the physical minimum. Recover at later stops.
+      const end=Math.max(stop.time,start+curve.run);
+      legs.push({from,to,start,end,curve});
+      start=end;
+    }
+    return {id:sheet.page_id+'-'+number,number,type,destination:destination||stops.at(-1).name,
+      day:sheet.day,legs,start:legs[0].start,end:start};
+  });
+}
+
+export function locate(train,time) {
+  if (time<train.start||time>=train.end) return null;
+  const leg=train.legs.find(l=>l.end>time);
+  const f=leg.curve.fraction(time-leg.start);
+  return {from:leg.from,to:leg.to,f,next:f<1?leg.to:train.legs[train.legs.indexOf(leg)+1]?.to};
+}
+
+export function serviceTime(epoch) {
+  const tokyo = epoch + 9*3600;
+  const date = new Date((tokyo-10800)*1000);
+  const holiday = [0,6].includes(date.getUTCDay()) || (date.getUTCMonth()===11 && date.getUTCDate()>=30);
+  return {day:holiday?'holiday':'weekday',time:(tokyo-10800)%86400+10800};
+}
