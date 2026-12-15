@@ -49,3 +49,14 @@ test('both loop directions, partial trips and midnight trains follow continuous 
     }
   }
 });
+
+test('heading samples continue through stops and the loop seam in both directions',()=>{
+  const stations=[[0,0],[0,.01],[.01,.01],[.01,0]].map(([lat,lng],i)=>({lat,lng,name:String(i)}));
+  const ring=loop(stations.map(s=>[s.lat,s.lng]),stations);
+  for (const offset of [-24,-12,0,12,24]) {
+    const incoming=ring.point({from:'3',to:'0',f:1},offset);
+    const outgoing=ring.point({from:'0',to:'1',f:0},offset);
+    const reverse=ring.point({from:'0',to:'3',f:0},-offset);
+    for (const p of [outgoing,reverse]) assert.ok(Math.hypot(p[0]-incoming[0],p[1]-incoming[1])<1e-10);
+  }
+});

@@ -94,11 +94,15 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
     };
     return node;
   }
+  let shownSecond;
   function draw() {
     const {day,time}=serviceTime(epoch);
-    if (document.activeElement!==tokyo) tokyo.value=clock(epoch+32400);
-    if (document.activeElement!==utc) utc.value=clock(epoch);
-    if (!dragging) slider.value=Math.floor(time%86400);
+    if (shownSecond!==Math.floor(epoch)) {
+      shownSecond=Math.floor(epoch);
+      if (document.activeElement!==tokyo) tokyo.value=clock(epoch+32400);
+      if (document.activeElement!==utc) utc.value=clock(epoch);
+      if (!dragging) slider.value=Math.floor(time%86400);
+    }
     const visible=new Set();
     const {x:w,y:h}=map.getSize();
     const list=map.getZoom()>=14.5?trains:selected.keys();
@@ -116,7 +120,9 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
         path=current;
         route=path?loop(path,stations):base;
       }
-      const {x,y}=map.latLngToContainerPoint(route.point(state));
+      // Leaflet's latLngToContainerPoint rounds to whole pixels before panning.
+      const layer=map.project(route.point(state)).subtract(map.getPixelOrigin());
+      const {x,y}=map.layerPointToContainerPoint(layer);
       if (x<0||x>w||y<0||y>h) continue;
       visible.add(train);
       if (!markers.has(train)) {
@@ -125,15 +131,17 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
         markers.set(train,marker);
       }
       const marker=markers.get(train);
-      marker.setAttribute('aria-pressed',String(!!card));
-      // Anchor the tip on the train and sample the local tangent on both sides.
-      // Project at fixed precision so the heading survives zooming out and stops.
-      const sample=f=>map.project(route.point({...state,f}),18);
-      const before=sample(Math.max(0,state.f-.03));
-      const after=sample(Math.min(1,state.f+.03));
-      const heading=Math.atan2(after.y-before.y,after.x-before.x);
-      marker.style.transform=`translate(${x}px,${y}px) translate(-100%,-50%) rotate(${heading}rad)`;
-      marker.firstChild.style.transform=Math.abs(heading)>Math.PI/2?'rotate(180deg)':'';
+      if (marker.getAttribute('aria-pressed')!==String(!!card)) marker.setAttribute('aria-pressed',String(!!card));
+      // Two centered chords smooth bends without moving the tip off the track.
+      const chord=m=>map.project(route.point(state,m),18).subtract(map.project(route.point(state,-m),18));
+      const axis=chord(24).add(chord(12));
+      const heading=Math.atan2(axis.y,axis.x);
+      marker.style.transform=`translate3d(${x}px,${y}px,0) translate(-100%,-50%) rotate(${heading}rad)`;
+      // Hysteresis keeps text from flipping repeatedly on nearly vertical track.
+      if (Math.abs(Math.cos(heading))>.08 || !marker.dataset.oriented) {
+        marker.firstChild.style.transform=axis.x<0?'rotate(180deg)':'';
+        if (!marker.dataset.oriented) marker.dataset.oriented='1';
+      }
     }
     for (const [train,marker] of markers) if (!visible.has(train)) {
       marker.remove();
@@ -142,10 +150,11 @@ export async function startSimulation(map, network, rawPath, displayedPath, colo
   }
   map.on('move zoomend resize',draw);
   function tick(now) {
-    if (now-last>=40) {
-      if (!paused&&!dragging) epoch+=(now-last)/1000*Number(speed.value);
-      last=now;
-      if (!paused&&!dragging) draw();
+    const elapsed=Math.max(0,now-last);
+    last=now;
+    if (!paused&&!dragging) {
+      epoch+=elapsed/1000*Number(speed.value);
+      if (map.getZoom()>=14.5 || selected.size || shownSecond!==Math.floor(epoch)) draw();
     }
     requestAnimationFrame(tick);
   }

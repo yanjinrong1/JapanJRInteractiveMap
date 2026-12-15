@@ -26,19 +26,19 @@
  .sim-bar .sim-jump{min-width:34%}
 }
 .sim-tags button{
-  --shape:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);
-  position:absolute;top:0;left:0;transform-origin:right center;
+  --shape:polygon(0 0,calc(100% - 6px) 0,100% 50%,calc(100% - 6px) 100%,0 100%);
+  position:absolute;top:0;left:0;transform-origin:right center;will-change:transform;
   pointer-events:auto;cursor:pointer;clip-path:var(--shape);
-  width:max-content;white-space:nowrap;padding:1.25px 1.6px 1.25px 1.25px;
+  width:max-content;white-space:nowrap;padding:1px 1.2px 1px 1px;
   background:#19281f;border:0;color:#132216;
-  font:600 10px/11px system-ui,sans-serif;text-align:center;
+  font:600 7px/8px system-ui,sans-serif;text-align:center;
 }
 .sim-tags button::before{
-  content:"";position:absolute;inset:1.25px 1.6px 1.25px 1.25px;
+  content:"";position:absolute;inset:1px 1.2px 1px 1px;
   background:var(--train);clip-path:var(--shape);
 }
-.sim-tags button span{position:relative;display:block;margin:2px 13px 2px 5px}
-.sim-tags button strong{font-size:11px;font-weight:800}
+.sim-tags button span{position:relative;display:block;margin:0 8px 0 2px}
+.sim-tags button strong{font-size:8px;font-weight:800}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]){z-index:2;background:#102737;color:white}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true])::before{background:#102737}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:var(--train)}

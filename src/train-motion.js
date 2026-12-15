@@ -50,8 +50,10 @@ export function loop(path, stations) {
   }
   return {
     meters: (from,to)=>Math.abs(delta(from,to)),
-    point({from,to,f}) {
-      const d = (marks.get(from)+delta(from,to)*f+length)%length;
+    point({from,to,f}, offsetMeters=0) {
+      // Sample the same ring across stops and the Tokyo seam in either direction.
+      const leg=delta(from,to);
+      const d=(marks.get(from)+leg*f+Math.sign(leg)*offsetMeters+length)%length;
       let i=0, end=path.length;
       while (end-i>1) {
         const mid=(i+end)>>1;
