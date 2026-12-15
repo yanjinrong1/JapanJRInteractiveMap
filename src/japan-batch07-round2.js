@@ -17,7 +17,7 @@ function nearest(path,anchor){
  return best;
 }
 
-export function spliceSurveyedTrack(points,guide,{from=guide[0],to=guide.at(-1),moveStart=false,moveEnd=false,slot=0,maxDistance=180}={}){
+export function spliceSurveyedTrack(points,guide,{from=guide[0],to=guide.at(-1),moveStart=false,moveEnd=false,slot=0,maxDistance=180,transition=210}={}){
  const first=nearest(points,from),last=nearest(points,to);
  if(first===last||distance(points[first],from)>maxDistance||distance(points[last],to)>maxDistance)return points;
  const reversed=first>last;
@@ -27,7 +27,7 @@ export function spliceSurveyedTrack(points,guide,{from=guide[0],to=guide.at(-1),
  for(let i=1;i<ordered.length;i++)arc.push(arc.at(-1)+distance(ordered[i-1],ordered[i]));
  const length=arc.at(-1);
  const startMoves=reversed?moveEnd:moveStart,endMoves=reversed?moveStart:moveEnd;
- const influence=metres=>1-ease(metres/Math.min(210,length*.4));
+ const influence=metres=>1-ease(metres/Math.min(transition,length*.4));
  const adjust=(point,i)=>{
   const start=startMoves?0:influence(arc[i]);
   const end=endMoves?0:influence(length-arc[i]);
