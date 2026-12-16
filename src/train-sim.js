@@ -1,33 +1,30 @@
-import {compile, locate, loop, profiles, serviceTime} from './train-motion.js';
-import {shintetsu} from './shintetsu.js';
-import {loadTimetableGroup,shintetsuGroups} from './japan-timetable-groups.js';
+import {locate, profiles, serviceTime} from './train-motion.js';
+import {buildServiceIndex,createTrainCache,minTrainZoom} from './train-cache.js';
 import {createTimeline} from './train-timeline.js';
 import './train-sim.css';
 
 export async function startSimulation(map, network, routes, displayedPath, color, toast, currentFilter=()=>null) {
-  const stations=network.stations.filter(s=>s.lines.includes(595));
-  const base=loop(routes.find(r=>r[0]===595)[3],stations);
-  const trains=(await loadTimetableGroup('630')).flatMap(sheet=>compile(sheet,base).map(train=>({...train,line:595})));
-  try {
-    const kobe=await Promise.all(shintetsuGroups.map(loadTimetableGroup));
-    trains.push(...shintetsu(network,routes,kobe.flat(),displayedPath));
-  } catch (error) {
-    console.error(error);
-    toast('神户电铁模拟加载失败');
-  }
+  const index=buildServiceIndex(routes);
   const area=map.getContainer().parentElement;
   area.insertAdjacentHTML('beforeend',`
     <div class="sim-tags"></div>
     <div class="sim-board" aria-label="已选列车"></div>`);
   const board=area.querySelector('.sim-board'), tags=area.querySelector('.sim-tags');
-  const timeline=createTimeline(area,toast,draw);
-  let path, route=base;
+  const timeline=createTimeline(area,toast,refresh);
+  const cache=createTrainCache({
+    network,raw:index.raw,displayedPath,onChange:refresh,
+    onError(key,error){
+      console.error(error);
+      toast((key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
+    },
+  });
+  let nearby=[],sampleSecond,frame;
   const selected=new Map(), markers=new Map();
 
   function button(train) {
     const node=document.createElement('button');
     node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
-    if (train.path) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
+    if (train.color) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
     const number=document.createElement('strong');
     number.textContent=train.number||train.type;
     const label=document.createElement('span');
@@ -46,17 +43,47 @@ export async function startSimulation(map, network, routes, displayedPath, color
         selected.set(train,card);
         board.scrollLeft=board.scrollWidth;
       }
-      draw();
+      refresh();
     };
     return node;
   }
-  function draw() {
+  // Resolve timetable loading only on viewport, filter or service-day changes.
+  let loadedDay;
+  function refresh(){
+    if(document.hidden) return;
+    loadedDay=serviceTime(timeline.epoch).day;
+    const bounds=map.getBounds();
+    cache.sync(index.query(map.getZoom(),bounds.pad(.1),currentFilter()),loadedDay);
+    sampleSecond=undefined;
+    draw();
+  }
+
+  function draw(){
+    if(document.hidden) return;
     const epoch=timeline.epoch;
     const {day,time}=serviceTime(epoch);
-    const visible=new Set(), filter=currentFilter();
+    if(day!==loadedDay) return refresh();
+    const filter=currentFilter();
+    if(sampleSecond!==Math.floor(epoch)){
+      sampleSecond=Math.floor(epoch);
+      nearby=[];
+      const pinned=new Set([...selected.keys()].map(t=>t.id));
+      const bounds=map.getBounds();
+      // Recheck distant trains once per simulated second. The margin covers
+      // more than a second of travel at the highest supported speed.
+      if(map.getZoom()>=minTrainZoom) for(const train of cache.active(time)){
+        if(pinned.has(train.id)) continue;
+        const state=locate(train,time);
+        if(!state) continue;
+        const [lat,lng]=train.path.base.point(state);
+        if(lat<bounds.getSouth()-.002 || lat>bounds.getNorth()+.002 ||
+           lng<bounds.getWest()-.002 || lng>bounds.getEast()+.002) continue;
+        nearby.push(train);
+      }
+    }
+    const visible=new Set();
     const {x:w,y:h}=map.getSize();
-    const list=map.getZoom()>=14.5?trains:selected.keys();
-    for (const train of list) {
+    for(const train of [...selected.keys(),...nearby]){
       const card=selected.get(train);
       const state=day===train.day && locate(train,time);
       if (card) {
@@ -64,13 +91,8 @@ export async function startSimulation(map, network, routes, displayedPath, color
           : train.day!==day?'当日不开行':time<train.start?'尚未发车':'已到终点';
         if (card.lastChild.textContent!==status) card.lastChild.textContent=status;
       }
-      if (!state || (filter && !card && !filter.has(train.path?.lineAt(state)??train.line))) continue;
-      const current=displayedPath(595);
-      if (path!==current) {
-        path=current;
-        route=path?loop(path,stations):base;
-      }
-      const geometry=train.path?.display()??route;
+      if (!state || (filter && !card && !filter.has(train.path.lineAt(state)))) continue;
+      const geometry=train.path.display();
       // Leaflet's latLngToContainerPoint rounds to whole pixels before panning.
       const layer=map.project(geometry.point(state)).subtract(map.getPixelOrigin());
       const {x,y}=map.layerPointToContainerPoint(layer);
@@ -99,12 +121,26 @@ export async function startSimulation(map, network, routes, displayedPath, color
       markers.delete(train);
     }
   }
-  map.on('move zoomend resize',draw);
+  map.on('move zoomend resize',refresh);
   function tick(now) {
-    timeline.advance(now,map.getZoom()>=14.5 || selected.size>0);
-    requestAnimationFrame(tick);
+    if(document.hidden) return;
+    timeline.advance(now,nearby.length>0 || selected.size>0);
+    frame=requestAnimationFrame(tick);
   }
-  draw();
-  requestAnimationFrame(tick);
-  return draw;
+  document.addEventListener('visibilitychange',()=>{
+    cancelAnimationFrame(frame);
+    if(document.hidden){
+      cache.sync(new Set(),loadedDay);
+      nearby=[];
+      for(const marker of markers.values()) marker.remove();
+      markers.clear();
+    }else{
+      timeline.advance(performance.now(),false);
+      refresh();
+      frame=requestAnimationFrame(tick);
+    }
+  });
+  refresh();
+  if(!document.hidden) frame=requestAnimationFrame(tick);
+  return refresh;
 }
