@@ -36,9 +36,19 @@ test('both loop directions, partial trips and midnight trains follow continuous 
   const sheets=read('data/gtfs/sources/jreast-630-2026-12.json');
   const path=read('public-japan/japan/diagram.json').routes.find(r=>r[0]===595)[3];
   const route=loop(path,read('public-japan/japan/network.json').stations.filter(s=>s.lines.includes(595)));
+  for (const sheet of sheets) {
+    for (const [number,,,,clocks] of sheet.trains) {
+      const indices=clocks.flatMap((clock,i)=>/^\d{4}$/.test(clock)?[i]:[]);
+      assert.equal(indices.length,indices.at(-1)-indices[0]+1,number);
+    }
+  }
   const trains=sheets.flatMap(s=>compile(s,route));
   assert.equal(new Set(trains.map(t=>t.id)).size,1037);
   for (const train of trains) {
+    const last=train.legs.at(-1);
+    assert.equal(train.arrival,last.end);
+    assert.equal(train.end,last.end+50);
+    assert.deepEqual(locate(train,last.end+49.9),{from:last.from,to:last.to,f:1,next:undefined});
     assert.equal(locate(train,train.end),null);
     for (const leg of train.legs) {
       assert.ok(leg.start<leg.end && leg.end-leg.start>=leg.curve.run-1e-6);

@@ -70,6 +70,8 @@ export function track(path, stations, closed=false) {
   };
 }
 
+const terminalDwellSeconds = 50;
+
 export function compile(sheet, route, limit = 90/3.6) {
   return sheet.trains.map(([number,type,,destination,clocks],index)=>{
     const stops=[];
@@ -92,12 +94,16 @@ export function compile(sheet, route, limit = 90/3.6) {
       start=end;
     }
     return {id:sheet.page_id+'-'+(number||index),number,type,origin:stops[0].name,destination:destination||stops.at(-1).name,
-      day:sheet.day,legs,start:legs[0].start,end:start};
+      day:sheet.day,legs,start:legs[0].start,arrival:start,end:start+terminalDwellSeconds};
   });
 }
 
 export function locate(train,time) {
   if (time<train.start||time>=train.end) return null;
+  if (time>=train.arrival) {
+    const {from,to}=train.legs.at(-1);
+    return {from,to,f:1,next:undefined};
+  }
   const leg=train.legs.find(l=>l.end>time);
   const f=leg.curve.fraction(time-leg.start);
   return {from:leg.from,to:leg.to,f,next:f<1?leg.to:train.legs[train.legs.indexOf(leg)+1]?.to};

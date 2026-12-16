@@ -48,9 +48,15 @@ test('branch trips retain one identity through common sections and after midnigh
   const ao=trains.find(t=>t.origin==='粟生'&&t.destination==='新開地');
   assert.equal(ao.line,222);
   assert.ok(ao.legs.some(l=>l.to==='鈴蘭台'));
-  const park=trains.find(t=>t.destination==='三田'&&t.end===24*3600+46*60);
+  const park=trains.find(t=>t.destination==='三田'&&t.arrival===24*3600+46*60);
   assert.equal(park.line,223);
-  assert.equal(locate(park,park.end-1).next,'三田');
+  assert.equal(locate(park,park.arrival-1).next,'三田');
+  for (const train of trains) {
+    assert.equal(train.end,train.arrival+50);
+    assert.equal(locate(train,train.arrival).f,1);
+    assert.equal(locate(train,train.end-0.01).next,undefined);
+    assert.equal(locate(train,train.end),null);
+  }
 });
 
 test('only the Shintetsu operator uses the red KB badge on Kobe Kosoku',()=>{

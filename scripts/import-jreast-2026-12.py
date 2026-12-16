@@ -85,7 +85,9 @@ def read_raw(group, direction, day):
     if not path.exists():
         raise FileNotFoundError(path)
     lines = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    # Captures can wrap inside a clock (e.g. 2 + 254). Only L<n>: starts a row.
+    for line in re.split(r"\n(?=L\d+:)", path.read_text(encoding="utf-8")):
+        line = line.replace("\n", "")
         match = re.match(r"^L(\d+): ?(.*)$", line)
         if match:
             lines[int(match.group(1))] = match.group(2)
