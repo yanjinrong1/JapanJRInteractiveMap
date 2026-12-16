@@ -90,12 +90,14 @@ python scripts/export-jreast-shonan-gtfs.py
 
 `jreast-<group>-2026-12.zip` contains the remaining feeds captured from the
 [JR East digital timetable index](https://timetables.jreast.co.jp/2612/).
-The importer adds 64 timetable groups; the previously prepared group 102
-(Shōnan–Shinjuku) and group 658 (Chūō Rapid) remain as separate feeds. Every
-new group has weekday and Saturday/holiday sheets in both directions. The 64
-new feeds contain 22,553 trips and 344,020 stop times; together with the two
-existing feeds, the 66 JR East timetable feeds contain 23,902 trips and
-367,923 stop times.
+The 70 numbered feeds plus the two curated Chuo Rapid and Shonan–Shinjuku
+feeds contain 27,819 timetable trip records and 413,951 stop times. The 102
+supplement adds only limited expresses omitted from the curated service.
+The 023 N’EX feed takes precedence over the partial columns in 213 for simulation.
+The 223 and 101 sheets include Fuji Excursion and Shuzenji branch calls from
+individual JR East train pages. The Nikko and Kinugawa through services in
+102 include the Tobu stops. Individual source links accompany the extra rows
+in the raw snapshots or `izu.json`.
 
 The source snapshots are preserved in `sources/jreast-2026-12-raw/` and
 normalized per group in `sources/jreast-<group>-2026-12.json`. The importer
@@ -109,7 +111,7 @@ groups 267 and 269, while their conventional rail trips are retained, as
 requested. Freight-only corridors without passenger timetable service are
 outside these feeds.
 
-The raw capture contains 256 pages for the 64 new groups. Six Shinkansen
+The raw capture contains 280 pages for the 70 new groups. Six Shinkansen
 snapshots have a single missing source line (line 12); it is a blank line in
 the JR East page text, not a timetable row. All four sheets are present for
 every new group, and there are no unmatched in-scope stops or over-wide table
@@ -121,6 +123,7 @@ To recreate the new feeds:
 
 ```sh
 python scripts/import-jreast-2026-12.py
+npm run data:jr-simulation
 ```
 
 ## Kobe Electric Railway (Shintetsu) · 250315
@@ -146,3 +149,19 @@ arrival and departure rows and distinguishes skipped stops from other branches.
 The calendar applies these templates to December 2026, using the project's
 weekend and December 30–31 convention. This is a simulation snapshot, not an
 operator-issued calendar for that month.
+
+## JR East simulation
+
+Run `npm run data:jr-simulation` after changing a GTFS feed or diagram
+geometry. It reads the rendered route definitions via Node and writes the
+viewport index in `src/jr-index.json` and static day files under
+`public-japan/japan/simulation/`. The Yamanote and Shintetsu files still
+come from the Vite plugin. Timetables use the December 2026 service calendar.
+Only service-day slices covering the viewport are fetched.
+
+A route stores the two stop names, a sequence of [line ID, fragment ordinal,
+start vertex, end vertex] and metres. Fractional indices project to segments.
+A train stores the published number, name, day mask, first departure, a flat
+list of [route index, arrival, departure] triples, and coupling metadata.
+Times are service-day minutes. A positive day mask lists inclusions, a negative
+mask records exceptions, and an empty list runs on every day of that sheet.

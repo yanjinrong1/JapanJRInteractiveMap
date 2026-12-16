@@ -5,11 +5,11 @@ import {TOHOKU_MAIN} from './japan-northern.js';
 // Map line IDs to the JR East sheets that serve them. Combined sheets can
 // appear on multiple map lines, and a line can have several regional sheets.
 const groups = {
- '003':[435], '004':[408,449], '101':[385,433], '103':[422],
+ '003':[435], '004':[408,449], '101':[385,433,597], '103':[422],
  '116':[406,429], '213':[415,SOBU_MAIN], '214':[405], '215':[415], '216':[434],
  '217':[395], '220':[393], '221':[437], '222':[390,601,602],
  '228':[407], '229':[443], '230':[424], '232':[388], '233':[450],
- '236':[399], '237':[453], '238':[400,409], '240':[JOBAN],
+ '236':[399], '237':[453], '238':[400,409], '240':[JOBAN,JOBAN_RAPID],
  '241':[439], '242':[386], '243':[413], '246':[414], '247':[TOHOKU_MAIN], '248':[TOHOKU_MAIN], '250':[445],
  '251':[448], '252':[447], '254':[402], '255':[387,440], '256':[451],
  '258':[389,432], '259':[428], '261':[444], '262':[427], '264':[420],
@@ -19,7 +19,8 @@ const groups = {
  '628':[418,600,609], '630':[403,595], '641':[JOBAN_LOCAL], '642':[JOBAN_RAPID],
  '652':[397,416], '659':[599], '661':[431], '703':[438],
  '705':[442], '706':[421,442], '708':[446], '979':[179], '980':[404],
- 'chuo-rapid':[598], 'shonan-shinjuku':[607],
+ '023':[415,423,602,601,607,641], '223':[429,598,406,599,602],
+ '102':[607,464,457,611,433], 'chuo-rapid':[598], 'shonan-shinjuku':[607],
 };
 
 export const shintetsuGroups=['shintetsu-ari','shintetsu-ao','shintetsu-kou'];
@@ -27,6 +28,10 @@ export const groupTitles = {
  'shintetsu-ari':'有馬・三田線（新開地発着含む）',
  'shintetsu-ao':'粟生線',
  'shintetsu-kou':'公園都市線',
+ '023':'成田エクスプレス（N’EX）',
+ '223':'中央本線（東京・新宿―松本）',
+ '102':'湘南新宿ライン・東武直通特急',
+ 'chuo-rapid':'中央線快速','shonan-shinjuku':'湘南新宿ライン',
  '003':"東北・山形・秋田・北海道新幹線",
  '004':"上越・北陸新幹線",
  '101':"東海道線・伊東線・伊豆急行",
@@ -107,8 +112,15 @@ export function timetableGroups(line) {
   const [ari,ao,kou]=shintetsuGroups;
   return ({222:[ao],223:[kou],224:[ari,kou],225:[ari,ao],226:[ari,ao]})[line.id]??[];
  }
+ if([495,496].includes(line.id))return ['223'];
+ if([16,18].includes(line.id))return ['101'];
+ if([464,457].includes(line.id))return ['102'];
  if(line.operator!=='東日本旅客鉄道')return [];
- return Object.entries(groups).filter(([, ids])=>ids.includes(line.id)).map(([group])=>group);
+ const available=Object.entries(groups).filter(([, ids])=>ids.includes(line.id)).map(([group])=>group);
+ // Keep the original corridor timetable as the first choice at interchange stations.
+ const primary={415:'213',423:'213',601:'222',602:'222',598:'chuo-rapid',599:'659',
+  607:'shonan-shinjuku',597:'295',606:'642',429:'223',406:'116'}[line.id];
+ return primary?[primary,...available.filter(group=>group!==primary)]:available;
 }
 
 const kobeLoaders=import.meta.glob('../data/gtfs/sources/shintetsu-*.json',{import:'default'});

@@ -24,18 +24,18 @@ START, END = "20261201", "20261231"
 HOLIDAY_EXCEPTIONS = ("20261230", "20261231")
 
 # Timetable group numbers discovered from JR East's digital timetable index.
-# 102 (Shonan–Shinjuku) and 658 (Chuo Rapid) already have curated feeds.
+# 102 supplements the curated Shonan–Shinjuku feed with limited expresses.
 # 699 is Tobu Railway and is deliberately excluded.
 GROUPS = [
-    "003", "004", "101", "102", "103", "116", "213", "214", "215", "216",
-    "217", "220", "221", "222", "228", "229", "230", "232", "233", "236",
+    "003", "004", "023", "101", "102", "103", "116", "213", "214", "215", "216",
+    "217", "220", "221", "222", "223", "228", "229", "230", "232", "233", "236",
     "237", "238", "240", "241", "242", "243", "246", "247", "248", "250", "251", "252",
     "254", "255", "256", "258", "259", "261", "262", "264", "265", "266",
     "267", "268", "269", "274", "275", "277", "278", "280", "295", "296",
     "608", "623", "624", "628", "630", "641", "642", "652", "658", "659", "661",
     "703", "705", "706", "708", "979", "980",
 ]
-EXISTING_GROUPS = {"102", "658"}
+EXISTING_GROUPS = {"658"}
 BRT_GROUPS = {"267", "269"}
 DAY_SHEETS = {"1": "weekday", "2": "holiday"}
 ALIASES = {
@@ -169,6 +169,28 @@ def parse_page(group, direction, day):
         elif label or any(values):
             extra_rows.append({"label": label, "event": event, "cells": values, "source_line": index})
 
+    if group == "101":
+        # The combined column shows only Atami. Complete the Shuzenji branch
+        # using JR East's individual train pages, preserving the existing columns.
+        izu = json.loads((RAW / "izu.json").read_text())
+        extra = {}
+        for col, name in enumerate(names):
+            service = izu.get(name.replace(" ", ""))
+            if not service or not any(row["station"] == "熱海" and cell_time(row["cells"][col])
+                                      for row in station_rows):
+                continue
+            if not any("併結" in row["cells"][col] for row in extra_rows
+                       if row["label"] == "記事" and len(row["cells"]) > col):
+                continue
+            for station, event, time in service["events"]:
+                extra.setdefault((station, event), [None] * count)[col] = time
+        rows = [{"station": name, "event": event, "cells": cells, "source_line": None}
+                for (name, event), cells in extra.items()]
+        i = next(i for i, row in enumerate(station_rows)
+                 if row["station"] == "熱海" and row["event"] == ("発" if direction == "down" else "着"))
+        if direction == "down":
+            i += 1
+        station_rows[i:i] = rows
     if not station_rows:
         raise ValueError(f"No station/event rows in {path}")
     # Store one column per published train. Column index disambiguates cases
@@ -252,25 +274,23 @@ def resolve_station(name, by_name, target_lines, network):
 
 def service_dates_text(text):
     """Return explicitly listed December dates, or None if not date-limited."""
-    if "12月" not in text:
-        return None
     dates = set()
-    # JR East commonly abbreviates lists as 12月5・12・26～31日, so the
-    # individual dates before the final 日 must be expanded as a group.
-    for match in re.finditer(r"(\d{1,2})月([^\d]{0,8}(?:\d[^月]{0,30})?)", text):
-        if int(match.group(1)) != 12:
-            continue
-        block = match.group(2)
-        for day_list in re.finditer(r"(\d{1,2}(?:\s*[・,、]\s*\d{1,2})*(?:\s*[～〜-]\s*\d{1,2})?)日", block):
-            expression = day_list.group(1)
-            for part in re.split(r"\s*[・,、]\s*", expression):
-                range_match = re.fullmatch(r"(\d{1,2})\s*[～〜-]\s*(\d{1,2})", part)
-                if range_match:
-                    first, last = map(int, range_match.groups())
-                    if first <= last <= 31:
-                        dates.update(range(first, last + 1))
-                elif part.isdigit() and 1 <= int(part) <= 31:
-                    dates.add(int(part))
+    # Match the month first: consuming the previous month's text greedily
+    # used to swallow the "12" in e.g. 11月20日・12月6・25～30日.
+    for match in re.finditer(r"12月([0-9・、,～〜-]+)日", text):
+        block = match[1]
+        previous = text[:match.start()]
+        following = text[match.end():]
+        for part in re.split(r"[・,、]", block):
+            bounds = re.split(r"[～〜-]", part)
+            if not bounds or not all(x.isdigit() for x in bounds):
+                continue
+            first, last = int(bounds[0]), int(bounds[-1])
+            if part == block.split("・")[0] and (previous.endswith("日～") or following.startswith("まで")):
+                first = 1
+            if part == block.split("・")[-1] and re.match(r"～[12]月|から", following):
+                last = 31
+            dates.update(range(max(1, first), min(31, last) + 1))
     return dates or None
 
 
@@ -330,6 +350,8 @@ def export_group(group, pages, network):
     primary = pages[0]
     station_names = [name for page in pages for name in page["stations"]]
     target_lines, by_name = line_candidates(network, primary["corridor"], station_names)
+    # Avoid remote namesakes on branches with fewer than four timetable stops.
+    target_lines.update({"242": [436], "628": [384], "641": [376]}.get(group, []))
     line_by_id = {line["id"]: line for line in network["lines"]}
     title = re.sub(r"\s+(下り|上り|南行|北行|外回り|内回り).*$", "", primary["title"]).strip()
     corridor_key = norm_name(primary["corridor"])
@@ -368,6 +390,13 @@ def export_group(group, pages, network):
             if group in BRT_GROUPS and number.endswith(("K", "F")):
                 continue
             op = operation.strip()
+            # For the 223 supplement, these periods cover every corresponding
+            # operating day in the December snapshot (including Dec 30–31).
+            if group == "223" and op in {
+                "◆ 2月28日までの土曜・休日と12月30日～1月3日運転",
+                "◆ 2月26日まで＜除く、土曜・休日と12月30日～1月11日＞運転",
+            }:
+                op = "全日"
             if "運休" in op and any(word in op for word in ("土曜", "土休日", "休日")):
                 # A holiday cancellation note is attached to a weekday train
                 # column on JR East's tables; the weekday schedule still runs.
@@ -379,7 +408,7 @@ def export_group(group, pages, network):
                 if ("土休日" in op or "土曜・休日" in op or op == "休日") and day == "weekday":
                     continue
             date_list = service_dates_text(op)
-            is_time_variant = "時変" in op
+            is_time_variant = "時変" in op or "臨停" in op
             is_limited_run = "◆" in op and "運転" in op
             # A time-variant or seasonal column whose dates are outside
             # December is not a December service. Keep its ordinary timetable
@@ -439,6 +468,19 @@ def export_group(group, pages, network):
             }))
             base["excluded_dates"].update(variant["dates"])
 
+    # Nested date variants (e.g. Hayabusa 34 on Dec 29–30) override a
+    # broader holiday column. Two independent extra stops can both apply.
+    variants = [r for r in records if r["time_variant"]]
+    for specific in variants:
+        for broad in variants:
+            if (specific["dates"] < broad["dates"] and specific["page"] is broad["page"]
+                    and specific["number"] == broad["number"] and specific["train_name"] == broad["train_name"]):
+                broad["excluded_dates"].update(specific["dates"])
+                if "臨停" in specific["operation"] and "臨停" in broad["operation"]:
+                    stops = {stop["id"] for _, stop in specific["valid"]}
+                    specific["valid"].extend((v, stop) for v, stop in broad["valid"] if stop["id"] not in stops)
+                    specific["valid"].sort(key=lambda pair: pair[0]["arrival"])
+
     for record in records:
         page, day, column = record["page"], record["day"], record["column"]
         number, train_name = record["number"], record["train_name"]
@@ -447,9 +489,13 @@ def export_group(group, pages, network):
         date_list = record["dates"]
         if record["time_variant"] or record["limited_run"]:
             service = f"dates-{group}-{page['direction']}-{day}-{column}"
+            applicable = {d for d in date_list - record["excluded_dates"]
+                          if (d % 7 >= 5 or d >= 30) == (day == "holiday")}
+            if not applicable:
+                continue
             service_patterns[service] = (0, 0, 0, 0, 0, 0, 0)
             services.add(service)
-            for date in sorted(date_list):
+            for date in sorted(applicable):
                 if 1 <= date <= 31:
                     calendar_dates.append((service, f"202612{date:02d}", 1))
         elif record["excluded_dates"] or ("運休" in op and date_list):
@@ -485,9 +531,13 @@ def export_group(group, pages, network):
         trip_count_by_day[(day, page["direction"])] += 1
 
     # In December 2026, JR East uses the holiday timetable on the 30th and 31st.
-    for service in ("weekday", "holiday"):
+    exclusions = {(service, date) for service, date, kind in calendar_dates if kind == 2}
+    for service in sorted(services):
+        if service.startswith("dates-"):
+            continue
         for date in HOLIDAY_EXCEPTIONS:
-            calendar_dates.append((service, date, 2 if service == "weekday" else 1))
+            if (service, date) not in exclusions:
+                calendar_dates.append((service, date, 1 if "holiday" in service else 2))
     used_ids = {row[3] for row in stop_time_rows}
     used_stops = {stop["id"]: stop for stop in stop_matches.values() if stop["id"] in used_ids}
     stop_names = {stop["id"]: stop["name"] for stop in used_stops.values()}

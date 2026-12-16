@@ -1,10 +1,12 @@
+import {laneSnap,runsOn,serviceDate} from './jr-simulation.js';
+import {diagramColor} from './japan-diagram.js';
 import {locate, profiles, serviceTime} from './train-motion.js';
 import {buildServiceIndex,createTrainCache,minTrainZoom} from './train-cache.js';
 import {createTimeline} from './train-timeline.js';
 import './train-sim.css';
 
-export async function startSimulation(map, network, routes, displayedPath, color, toast, currentFilter=()=>null) {
-  const index=buildServiceIndex(routes);
+export async function startSimulation(map, network, routes, displayedPath, color, toast, currentFilter=()=>null,diagram,displayedLines) {
+  const index=buildServiceIndex(routes,diagram);
   const area=map.getContainer().parentElement;
   area.insertAdjacentHTML('beforeend',`
     <div class="sim-tags"></div>
@@ -13,18 +15,20 @@ export async function startSimulation(map, network, routes, displayedPath, color
   const timeline=createTimeline(area,toast,refresh);
   const cache=createTrainCache({
     network,raw:index.raw,displayedPath,onChange:refresh,
+    jr:index.jr,color:id=>diagramColor(network.lines[id]),snap:laneSnap(displayedLines),
     onError(key,error){
       console.error(error);
-      toast((key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
+      toast((key.startsWith('jr-')?'JR 东日本':key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
     },
   });
-  let nearby=[],sampleSecond,frame;
+  let nearby=[],sampleSecond,frame,date;
   const selected=new Map(), markers=new Map();
 
   function button(train) {
     const node=document.createElement('button');
     node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
-    if (train.color) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
+    if(train.flags) node.classList.add('sim-jr');
+    else if (train.color) node.classList.add('sim-shintetsu',train.type==='普通'?'sim-local':'sim-special');
     const number=document.createElement('strong');
     number.textContent=train.number||train.type;
     const label=document.createElement('span');
@@ -66,12 +70,13 @@ export async function startSimulation(map, network, routes, displayedPath, color
     const filter=currentFilter();
     if(sampleSecond!==Math.floor(epoch)){
       sampleSecond=Math.floor(epoch);
+      date=serviceDate(epoch,day);
       nearby=[];
       const pinned=new Set([...selected.keys()].map(t=>t.id));
       const bounds=map.getBounds();
       // Recheck distant trains once per simulated second. The margin covers
       // more than a second of travel at the highest supported speed.
-      if(map.getZoom()>=minTrainZoom) for(const train of cache.active(time)){
+      if(map.getZoom()>=minTrainZoom) for(const train of cache.active(time,date)){
         if(pinned.has(train.id)) continue;
         const state=locate(train,time);
         if(!state) continue;
@@ -85,13 +90,28 @@ export async function startSimulation(map, network, routes, displayedPath, color
     const {x:w,y:h}=map.getSize();
     for(const train of [...selected.keys(),...nearby]){
       const card=selected.get(train);
-      const state=day===train.day && locate(train,time);
+      const operating=day===train.day&&runsOn(train.mask,date);
+      const state=operating&&locate(train,time);
+      const flags=train.flags;
+      const joined=flags?.join;
+      const split=flags?.branch && time<flags.branch[0]*60;
+      const number=flags?.renumber&&time>=flags.renumber[1]*60?flags.renumber[0]:train.number;
+      const destination=joined?joined[2]+'併結 → '+joined[3]:split?train.destination+'・'+flags.branch[2]:train.destination;
+      function update(node){
+        if(!flags||node.dataset.service===number+destination)return;
+        node.dataset.service=number+destination;
+        node.querySelector('strong').textContent=number;
+        node.firstChild.lastChild.textContent=train.type+' · '+destination+' 行';
+      }
       if (card) {
-        const status=state ? (state.next?'下一站 '+state.next:'终到 '+state.to)
-          : train.day!==day?'当日不开行':time<train.start?'尚未发车':'已到终点';
+        update(card);
+        const status=state ? (state.next?'下一站 '+state.next:joined?joined[2]+'併結 '+joined[1]:'终到 '+state.to)
+          : !operating?'当日不开行':time<train.start?'尚未发车':joined?'已併結 '+joined[1]:'已到终点';
         if (card.lastChild.textContent!==status) card.lastChild.textContent=status;
       }
-      if (!state || (filter && !card && !filter.has(train.path.lineAt(state)))) continue;
+      if (!state)continue;
+      const line=train.path.lineAt(state);
+      if(filter&&!card&&!filter.has(line))continue;
       const geometry=train.path.display();
       // Leaflet's latLngToContainerPoint rounds to whole pixels before panning.
       const layer=map.project(geometry.point(state)).subtract(map.getPixelOrigin());
@@ -104,6 +124,11 @@ export async function startSimulation(map, network, routes, displayedPath, color
         markers.set(train,marker);
       }
       const marker=markers.get(train);
+      update(marker);
+      if(train.lineColor&&marker.dataset.line!==String(line)){
+        marker.style.setProperty('--train',train.lineColor(line));
+        marker.dataset.line=line;
+      }
       if (marker.getAttribute('aria-pressed')!==String(!!card)) marker.setAttribute('aria-pressed',String(!!card));
       // Two centered chords smooth bends without moving the tag center off the track.
       const chord=m=>map.project(geometry.point(state,m),18).subtract(map.project(geometry.point(state,-m),18));

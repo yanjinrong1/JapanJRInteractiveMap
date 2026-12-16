@@ -24,16 +24,27 @@ export function timetableDirectionLabels(line, translate) {
 
 function sheetMarkup(sheet, stationName, escape, t) {
  const changed=new Set(sheet.trains.filter(train=>train[6]).map(train=>train[0]));
+ const nex=sheet.page_id?.startsWith('023');
  const tracks=sheet.trains.map(([number,name,days,destination,clocks,origin,changeDates])=>({number,name,clocks,
   origin:origin?.replace(/\s+\d{4}$/,'')??'',
   operatingDays:changeDates?changeDates.map(date=>`12/${Number(date.slice(-2))}`).join('・'):
    changed.has(number)?t('変更日を除く','Except on changed dates'):days,
   destination:destination?destination.replace(/\s+\d{4}$/,''):sheet.stations[clocks.findLastIndex(clock=>/^\d{4}$/.test(clock))]}));
+ if(nex){
+  for(const track of tracks){
+   const pair=tracks.find(x=>x!==track&&x.name===track.name&&x.number!==track.number);
+   if(!pair)continue;
+   if(track.destination==='東京')track.destination='東京 → '+pair.destination;
+   else if(track.origin==='東京')track.origin=pair.origin+' → 東京';
+   track.coupling=pair.number;
+  }
+ }
  const arrow='<td class="jp-tt-direction" aria-hidden="true"></td>';
  const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>{
+   const value=track[key]??'';
    const color=key==='name' && sheet.line && track.name!=='普通' && shintetsuColors[track.name];
    const style=color?` style="background:${color};color:black"`:'';
-   return `<td${style} title="${escape(track[key])}">${escape(track[key])}</td>`;
+   return `<td${style} title="${escape(value)}">${escape(value)}</td>`;
   }).join('')}</tr>`;
  const pass=t('通过不停','Passes without stopping');
  const bypass=t('不经由本站','Runs via another route');
@@ -52,7 +63,7 @@ function sheetMarkup(sheet, stationName, escape, t) {
    arrow+tracks.map(({clocks})=>cell(clocks[i])).join('')+'</tr>';
  }).join('');
  return `<table class="jp-tt-table" lang="ja"><thead>${tracks.some(t=>t.number)?header('列車番号','number'):''}${header(sheet.line?'種別':'列車名','name')}${sheet.events?header('始発','origin'):''}`+
-  `${changed.size?header('運転日','operatingDays'):''}`+
+  `${nex?header('東京接続','coupling'):''}${changed.size||nex?header('運転日','operatingDays'):''}`+
   `${header('行先','destination')}</thead><tbody>${rows}</tbody></table>`;
 }
 
@@ -113,6 +124,13 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
     groupSelect.hidden=false;
 
    }
+   // The N’EX and Chuo tables use JR's own up/down directions even on a north/south line.
+   const group=groups[groupIndex];
+   const labels=['023','223','101','240'].includes(group)?[t('下り','Outbound'),t('上り','Inbound')]:
+    group==='102'?[t('南行','Southbound'),t('北行','Northbound')]:directions;
+   buttons.forEach((button,i)=>{
+    button.textContent=(i<2?t('平日','Weekday'):t('土休日','Sat./holiday'))+' · '+labels[i%2];
+   });
    const sheet=sheets.find(item=>item.day===day&&item.direction===direction);
    if(!sheet){message(t('该班表暂无数据。','This schedule is unavailable.'));return;}
    scroll.innerHTML=sheetMarkup(sheet,stationName,escape,t);

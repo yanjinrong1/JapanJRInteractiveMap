@@ -110,3 +110,4 @@
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:var(--train)}
 .sim-tags button.sim-shintetsu:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--train);color:white}
 .sim-tags button.sim-shintetsu:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:white}
+.sim-tags button.sim-jr{color:white;text-shadow:0 1px 2px #000,0 0 2px #000}

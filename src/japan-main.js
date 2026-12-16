@@ -1,28 +1,29 @@
+import {serviceGeometry} from './japan-service-routes.js';
 import {railCanvasClass} from './japan-rail-canvas.js';
 import {createRailFilter} from './japan-filter.js';
 import {startSimulation} from "./train-sim.js";
-import {batch00Routes,removeDuplicateSotetsuLink} from './japan-batch00-corridors.js';
-import {applyBatch05V02Network,batch05NoTransfer,batch05V02Routes,batch05V02StationGroups} from './japan-batch05-v02.js';
-import {batch05ApproachRoutes} from './japan-batch05-approaches.js';
-import {alignBatch06Platforms,batch06ApproachRoutes,batch06Hubs,batch06PlatformIntersects,batch06SeparateTerminals,splitBatch06Platforms} from './japan-batch06-platforms.js';
+import {removeDuplicateSotetsuLink} from './japan-batch00-corridors.js';
+import {applyBatch05V02Network,batch05NoTransfer,batch05V02StationGroups} from './japan-batch05-v02.js';
+
+import {alignBatch06Platforms,batch06Hubs,batch06PlatformIntersects,batch06SeparateTerminals,splitBatch06Platforms} from './japan-batch06-platforms.js';
 import {alignBatch06RevisionPlatforms,applyBatch06RevisionStation,batch06RevisionAliases,batch06RevisionHubs,batch06RevisionIntersects,batch06RevisionLabels} from './japan-batch06-revision.js';
-import {applyBatch07Station,batch07Hubs,batch07Routes,batch07Transfers} from './japan-batch07.js';
-import {addBatch07Round2Lines,applyBatch07Round2Station,batch07Round2Aliases,batch07Round2Hubs,batch07Round2Label,batch07Round2Routes} from './japan-batch07-round2.js';
-import {applyBatch07Round3Station,batch07Round3Hubs,batch07Round3Routes} from './japan-batch07-round3.js';
-import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs,batch07Round4Routes} from './japan-batch07-round4.js';
-import {batch08Hubs,batch08Routes,batch08StationGroups} from './japan-batch08.js';
-import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2Routes,batch08Round2StationGroups,batch08StationLineIds,hirodenScale,isHirodenService} from './japan-batch08-round2.js';
-import {addBatch08FinalNetwork,batch08FinalAliases,batch08FinalHubs,batch08FinalRoutes,batch08FinalStationGroups,offsetBatch08Hokuriku} from './japan-batch08-final.js';
-import {batch08Dec11Aliases,batch08Dec11Hubs,batch08Dec11Routes,batch08Dec11StationGroups} from './japan-batch08-dec11.js';
-import {batch06RevisionRoutes} from './japan-batch06-surveys.js';
+import {applyBatch07Station,batch07Hubs,batch07Transfers} from './japan-batch07.js';
+import {addBatch07Round2Lines,applyBatch07Round2Station,batch07Round2Aliases,batch07Round2Hubs,batch07Round2Label} from './japan-batch07-round2.js';
+import {applyBatch07Round3Station,batch07Round3Hubs} from './japan-batch07-round3.js';
+import {addBatch07Round4Lines,applyBatch07Round4Station,batch07Round4Hubs} from './japan-batch07-round4.js';
+import {batch08Hubs,batch08StationGroups} from './japan-batch08.js';
+import {addBatch08Round2Lines,addHirodenStation,batch08DisplayPaths,batch08Round2Hubs,batch08Round2StationGroups,batch08StationLineIds,hirodenScale,isHirodenService} from './japan-batch08-round2.js';
+import {addBatch08FinalNetwork,batch08FinalAliases,batch08FinalHubs,batch08FinalStationGroups,offsetBatch08Hokuriku} from './japan-batch08-final.js';
+import {batch08Dec11Aliases,batch08Dec11Hubs,batch08Dec11StationGroups} from './japan-batch08-dec11.js';
+
 import {reviewedStationAliases as priorStationAliases,reviewedAddedLines} from './japan-reviewed-corridors.js';
 import {addHokurikuExtensionStation,hokurikuExtensionPlatforms,unifySangiPlatforms} from './japan-regional-survey.js';
-import {alignSharedCorridors,allSharedCorridorHubs as sharedCorridorHubs,sharedCorridorRoutes} from './japan-shared-corridors.js';
+import {alignSharedCorridors,allSharedCorridorHubs as sharedCorridorHubs} from './japan-shared-corridors.js';
 import {regionalPlatformHubs,regionalPlatformIntersects} from './japan-regional-platforms.js';
-import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms,sobuServiceRoutes} from './japan-sobu-corridor.js';
-import {alignEastCorridor,eastHubs,eastServiceRoutes,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
-import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop,tokyoServiceRoutes} from './japan-tokyo-service.js';
-import {alignNorthernCorridor,northernHubs,northernRoutes,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
+import {alignSobuCorridor,isWestSobuStation,makuhariJrId,makuhariKeiseiId,SOBU_MAIN,sobuPlatforms} from './japan-sobu-corridor.js';
+import {alignEastCorridor,eastHubs,hasJobanLocal,hasJobanService,JOBAN,JOBAN_LOCAL,TORIDE_ID,TORIDE_JR} from './japan-east-corridor.js';
+import {alignTokyoThroughHub,tokyoThroughHubs,chuoRapidStation,restoreShibauraLoop} from './japan-tokyo-service.js';
+import {alignNorthernCorridor,northernHubs,TOHOKU_MAIN,UTSUNOMIYA,tohokuMainTrack,utsunomiyaTrack} from './japan-northern.js';
 import {alignRailJunctions,indexRailJunctions} from './japan-rail-junctions.js';
 import {capsuleStationBlock, capsuleStationBorder, crossingOf, crossingStationDiameter, hideCoveredStations, isJrOperator, mergeTransferStations, parallelStationTracks, primaryStationTrack, transferDetailZoom, transferDisplaySettings} from './japan-station-visibility.js';
 import {alignYokohamaCorridors,southernHubs} from './japan-yokohama.js';
@@ -926,25 +927,22 @@ async function loadNetwork(){
    optionalData('batch05-approaches.json')
   ]);
   network=networkData;
-  const yamanote=payload?.routes.find(route=>route[0]===595);
-  if(yamanote) startSimulation(map,network,payload.routes,id=>labelPaths.get(id)?.[0],diagramColor(network.lines[595]),toast,()=>lineFilter)
-   .then(draw=>{redrawTrains=draw;})
-   .catch(error=>{console.error(error);toast("列车模拟加载失败");});
   network.lines[UTSUNOMIYA]={...network.lines[436],id:UTSUNOMIYA,name:'宇都宮線'};
   network.lines[TOHOKU_MAIN]={...network.lines[436],id:TOHOKU_MAIN,name:'東北本線'};
   network.lines[SOBU_MAIN]={...network.lines[SOBU_MAIN],name:'総武本線'};
   network.lines[JOBAN_LOCAL]={...network.lines[JOBAN],id:JOBAN_LOCAL,name:'常磐線各駅停車',service:true};
   if(payload?.version===2){
-   const serviceRoutes=sobuServiceRoutes(eastServiceRoutes(tokyoServiceRoutes(northernRoutes(payload.routes))));
    addBatch07Round2Lines(network.lines);
    addBatch07Round4Lines(network.lines);
    addBatch08Round2Lines(network.lines);
    addBatch08FinalNetwork(network);
-   const regionalRoutes=batch06RevisionRoutes(batch06ApproachRoutes(batch00Routes(batch05V02Routes(batch05ApproachRoutes(sharedCorridorRoutes(serviceRoutes),approachEdits)))));
-   const batch07RoutesThroughRound3=batch07Round3Routes(batch07Round2Routes(batch07Routes(regionalRoutes)));
-   const reviewedRoutes=batch08Round2Routes(batch08Routes(batch07Round4Routes(batch07RoutesThroughRound3)));
-   japanDiagram=indexJapanDiagram(batch08FinalRoutes(batch08Dec11Routes(reviewedRoutes)));
+   network.lines[641]={id:641,operator:'東日本旅客鉄道',name:'山手貨物線',color:'#90969d',service:true};
+   japanDiagram=indexJapanDiagram(serviceGeometry(payload.routes,approachEdits));
   }else japanDiagram=null;
+  const yamanote=payload?.routes.find(route=>route[0]===595);
+  if(yamanote) startSimulation(map,network,payload.routes,id=>labelPaths.get(id)?.[0],diagramColor(network.lines[595]),toast,()=>lineFilter,japanDiagram,id=>labelPaths.get(id))
+   .then(draw=>{redrawTrains=draw;})
+   .catch(error=>{console.error(error);toast("列车模拟加载失败");});
   railSource=japanDiagram?'diagram':'n02';
   let platforms;
   if(platformIndex){

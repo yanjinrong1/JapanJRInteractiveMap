@@ -1,4 +1,6 @@
 export const profiles = {
+  高速: { dwell: 60, acceleration: 2, speed: 320 / 3.6 },
+  特急: { dwell: 40, acceleration: 2, speed: 130 / 3.6 },
   普通: { dwell: 50, acceleration: 2, speed: 90 / 3.6 },
   急行: { dwell: 40, acceleration: 2, speed: 110 / 3.6, color: '#c43336' },
 };
@@ -22,7 +24,7 @@ export function motion(meters, interval, type, limit, arrival = false) {
   }};
 }
 
-const distance = (a,b) => 111195 * Math.hypot(a[0]-b[0], (a[1]-b[1])*Math.cos((a[0]+b[0])*Math.PI/360));
+export const distance = (a,b) => 111195 * Math.hypot(a[0]-b[0], (a[1]-b[1])*Math.cos((a[0]+b[0])*Math.PI/360));
 
 // Snap stations onto segments, including the seam of the closed Tokyo loop.
 export function loop(path, stations) {
@@ -70,7 +72,7 @@ export function track(path, stations, closed=false) {
   };
 }
 
-const terminalDwellSeconds = 50;
+export const terminalDwellSeconds = 50;
 
 export function compile(sheet, route, limit = 90/3.6) {
   return sheet.trains.map(([number,type,,destination,clocks],index)=>{
@@ -100,13 +102,12 @@ export function compile(sheet, route, limit = 90/3.6) {
 
 export function locate(train,time) {
   if (time<train.start||time>=train.end) return null;
-  if (time>=train.arrival) {
-    const {from,to}=train.legs.at(-1);
-    return {from,to,f:1,next:undefined};
-  }
-  const leg=train.legs.find(l=>l.end>time);
-  const f=leg.curve.fraction(time-leg.start);
-  return {from:leg.from,to:leg.to,f,next:f<1?leg.to:train.legs[train.legs.indexOf(leg)+1]?.to};
+  const last=time>=train.arrival;
+  const leg=last?train.legs.at(-1):train.legs.find(l=>l.end>time);
+  const f=last?1:leg.curve.fraction(time-leg.start);
+  const state={from:leg.from,to:leg.to,f,next:f<1?leg.to:train.legs[train.legs.indexOf(leg)+1]?.to};
+  if(leg.section)state.section=leg.section;
+  return state;
 }
 
 export function serviceTime(epoch) {

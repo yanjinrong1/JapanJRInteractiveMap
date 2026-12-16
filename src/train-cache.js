@@ -1,10 +1,11 @@
+import {jrIndex,jrWindow} from './jr-simulation.js';
 import {itineraries,serviceWindow,simulationPath} from './train-schedule.js';
 import {itineraryParts} from './shintetsu.js';
 
 export const minTrainZoom=14.5;
 
 // Small consecutive boxes exclude empty space inside loops and between branches.
-export function buildServiceIndex(routes){
+export function buildServiceIndex(routes,diagram){
   const ids=new Set(Object.values(itineraries).flat());
   const raw=new Map(routes.filter(([id])=>ids.has(id)).map(([id,,,path])=>[id,path]));
   const index=[];
@@ -23,7 +24,8 @@ export function buildServiceIndex(routes){
       index.push({key,id:lines[i],boxes});
     });
   }
-  return {raw,query(zoom,bounds,filter){
+  const jr=diagram?jrIndex(diagram,index):null;
+  return {raw,jr,query(zoom,bounds,filter){
     const keys=new Set();
     if(zoom<minTrainZoom) return keys;
     // Allow for schematic lane offsets near the viewport edge.
@@ -45,7 +47,7 @@ async function fetchSheets(name,signal){
 
 // Only selected train objects survive eviction. No dynamic JSON module imports:
 // the browser module registry would otherwise retain every visited timetable.
-export function createTrainCache({network,raw,displayedPath,onChange,onError,load=fetchSheets,retain=30000}){
+export function createTrainCache({network,raw,jr,color,snap,displayedPath,onChange,onError,load=fetchSheets,retain=30000}){
   const cache=new Map();
   function drop(name,entry){
     clearTimeout(entry.timer);
@@ -75,8 +77,9 @@ export function createTrainCache({network,raw,displayedPath,onChange,onError,loa
       cache.set(name,entry);
       load(name,request.signal).then(sheets=>{
         if(cache.get(name)!==entry) return;
-        const path=simulationPath(key,raw,network,displayedPath);
-        entry.window=serviceWindow(sheets,path);
+        entry.window=key.startsWith('jr-')
+          ?jrWindow(sheets,key.slice(3),day,jr,color,snap)
+          :serviceWindow(sheets,simulationPath(key,raw,network,displayedPath));
         entry.request=null;
         onChange();
       }).catch(error=>{
@@ -87,9 +90,9 @@ export function createTrainCache({network,raw,displayedPath,onChange,onError,loa
       });
     }
   }
-  function* active(time){
+  function* active(time,date){
     for(const entry of cache.values()){
-      if(entry.window&&!entry.timer) yield* entry.window.at(time);
+      if(entry.window&&!entry.timer) yield* entry.window.at(time,date);
     }
   }
   return {sync,active};
