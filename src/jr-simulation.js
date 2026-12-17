@@ -112,7 +112,7 @@ export function jrWindow({routes,trains},group,day,paths,color,snap){
     const base={point:(s,offset=0)=>s.section.point(s.f,offset)};
     const display={point:(s,offset)=>snap(lineAt(s),base.point(s,offset))};
     const line=legs[0].section.line(0);
-    return {id:'jr-'+group+'-'+day+'-'+index,day,number,type,legs,line,flags,mask,
+    return {id:'jr-'+group+'-'+day+'-'+index,day,number,type,legs,line,flags,mask,shinkansen:profile==='高速',
       origin:legs[0].from,destination:legs.at(-1).to,start:(flags.split??departure)*60,
       arrival:start,end:flags.join?Math.max(start,flags.join[0]*60):start+terminalDwellSeconds,
       color:paint||color(line),lineColor:paint?null:color,path:{lineAt,base,display:()=>display}};

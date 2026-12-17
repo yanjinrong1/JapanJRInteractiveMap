@@ -1,3 +1,5 @@
+import {trainTag} from './train-tag.js';
+import bulletIcon from './shinkansen-tag.svg';
 import {laneSnap,runsOn,serviceDate} from './jr-simulation.js';
 import {diagramColor} from './japan-diagram.js';
 import {locate, profiles, serviceTime} from './train-motion.js';
@@ -24,7 +26,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   let nearby=[],sampleSecond,frame,date;
   const selected=new Map(), markers=new Map();
 
-  function button(train) {
+  function button(train,isCard=false) {
     const node=document.createElement('button');
     node.style.setProperty('--train',train.color||profiles[train.type]?.color||color);
     if(train.flags) node.classList.add('sim-jr');
@@ -32,7 +34,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
     const number=document.createElement('strong');
     number.textContent=train.number||train.type;
     const label=document.createElement('span');
-    label.append(number,document.createElement('br'),train.number?train.type+' · '+train.destination+' 行':train.origin+'–'+train.destination);
+    if(isCard) label.append(number,document.createElement('br'),train.number?train.type+' · '+train.destination+' 行':train.origin+'–'+train.destination);
     node.append(label);
     node.onclick=()=>{
       if (selected.has(train)) {
@@ -40,7 +42,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
         selected.delete(train);
       } else {
         if (selected.size>=10) return toast('最多同时选择 10 趟车，请先取消一趟');
-        const card=button(train);
+        const card=button(train,true);
         card.title='点击取消选择';
         card.append(document.createElement('span'));
         board.append(card);
@@ -98,8 +100,24 @@ export async function startSimulation(map, network, routes, displayedPath, color
       const number=flags?.renumber&&time>=flags.renumber[1]*60?flags.renumber[0]:train.number;
       const destination=joined?joined[2]+'併結 → '+joined[3]:split?train.destination+'・'+flags.branch[2]:train.destination;
       function update(node){
-        if(!flags||node.dataset.service===number+destination)return;
+        if(node.dataset.service===number+destination)return;
         node.dataset.service=number+destination;
+        if(node!==card){
+          const ends=split?[train.destination,flags.branch[2]]:[joined?joined[3]:train.destination];
+          const tag=trainTag(train,number,ends);
+          const grade=document.createElement(tag.grade?'b':'img');
+          if(tag.grade) grade.textContent=tag.grade;
+          else { grade.src=bulletIcon; grade.alt='新幹線'; }
+          const service=document.createElement('strong');
+          service.textContent=tag.service;
+          const end=document.createElement('small');
+          end.textContent=tag.destination;
+          node.firstChild.replaceChildren(grade,service,end);
+          node.title=[number,train.type,train.origin+' → '+destination].filter(Boolean).join(' · ');
+          node.setAttribute('aria-label',node.title);
+          return;
+        }
+        if(!flags)return;
         node.querySelector('strong').textContent=number;
         node.firstChild.lastChild.textContent=train.type+' · '+destination+' 行';
       }
