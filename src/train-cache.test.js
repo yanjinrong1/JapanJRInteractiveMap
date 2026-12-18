@@ -20,11 +20,11 @@ const sanda=bounds(34.8886,135.23);
 const show=()=>null;
 
 test('zoom, track proximity and physical line filters gate schedule requests',()=>{
-  assert.equal(query(10.79,tokyo).size,0);
+  assert.equal(query(9.49,tokyo).size,0);
   assert.equal(query(9.49,sanda).size,0);
   assert.ok(query(9.5,sanda).size>0);
   assert.equal(query(16,bounds(35.69,139.74)).size,0);
-  assert.deepEqual([...query(10.8,tokyo)],['yamanote']);
+  assert.deepEqual([...query(9.5,tokyo)],['yamanote']);
   assert.equal(query(15,tokyo,new Set([224])).size,0);
   assert.deepEqual(query(16,sanda,new Set([224])),new Set(['sanda','park']));
   assert.equal(query(16,sanda,new Set([223])).size,0);
@@ -109,11 +109,11 @@ test('Yamanote interior and 2 km exterior buffer use the core thresholds',()=>{
   const ids=Array.from({length:2000},(_,i)=>'jr-023-weekday-'+i);
   const stops=[9.49,9.5,10.79,10.8,11.3,11.8,12,12.4,12.7,13,13.5,14,14.5];
   for(const [km,percent] of [
-    [0,[0,0,0,1,2,5,10,20,30,50,70,85,100]],
-    [24.99,[0,0,0,20,20,20,30,70,100,100,100,100,100]],
+    [0,[0,1,5,5,8,10,20,30,40,50,70,85,100]],
+    [24.99,[0,10,20,20,20,20,30,70,100,100,100,100,100]],
     [25.01,[0,40,70,70,100,100,100,100,100,100,100,100,100]],
     [99.99,[0,40,70,70,100,100,100,100,100,100,100,100,100]],
-    [100.01,[0,100,100,100,100,100,100,100,100,100,100,100,100]]
+    [100.01,[0,80,99.85,100,100,100,100,100,100,100,100,100,100]]
   ]){
     const lat=35.681085+km/6371*180/Math.PI;
     const sample=z=>ids.filter(id=>visible(z,id,lat,139.767));

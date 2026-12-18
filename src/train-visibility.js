@@ -1,10 +1,9 @@
 // Zoom and target percentage. Below the first stop the region stays hidden.
-const core=[[10.8,1],[11.3,2],[11.8,5],[12,10],[12.4,20],[12.7,30],[13,50],[13.5,70],[14,85],[14.5,100]];
-const metro=[[10.8,20],[11.8,20],[12,30],[12.4,70],[12.7,100]];
+const core=[[9.5,1],[10.8,5],[11.3,8],[11.8,10],[12,20],[12.4,30],[12.7,40],[13,50],[13.5,70],[14,85],[14.5,100]];
+const metro=[[9.5,10],[10.8,20],[11.8,20],[12,30],[12.4,70],[12.7,100]];
 const regional=[[9.5,40],[10.8,70],[11.3,100]];
-const distant=[[9.5,100]];
+const distant=[[9.5,80],[10.8,100]];
 export const minTrainZoom=distant[0][0];
-export const coreTrainZoom=core[0][0];
 
 function fraction(zoom,stops){
   if(zoom<stops[0][0]) return 0;
@@ -26,10 +25,6 @@ function distanceKm(lat,lng){
   return 12742*Math.asin(Math.sqrt(a));
 }
 
-export function insideMetro(s,w,n,e){
-  return distanceKm(s,w)<=25 && distanceKm(s,e)<=25 &&
-    distanceKm(n,w)<=25 && distanceKm(n,e)<=25;
-}
 
 // Mix the sequential suffixes of train IDs so adjacent services sample independently.
 function rank(id){
