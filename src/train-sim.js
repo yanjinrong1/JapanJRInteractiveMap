@@ -3,12 +3,15 @@ import bulletIcon from './shinkansen-tag.svg';
 import {laneSnap,runsOn,serviceDate} from './jr-simulation.js';
 import {diagramColor} from './japan-diagram.js';
 import {locate, profiles, serviceTime} from './train-motion.js';
-import {buildServiceIndex,createTrainCache,minTrainZoom} from './train-cache.js';
+import {minTrainZoom,trainVisibility} from './train-visibility.js';
+import {itineraries} from './train-schedule.js';
+import {buildServiceIndex,createTrainCache} from './train-cache.js';
 import {createTimeline} from './train-timeline.js';
 import './train-sim.css';
 
 export async function startSimulation(map, network, routes, displayedPath, color, toast, currentFilter=()=>null,diagram,displayedLines) {
   const index=buildServiceIndex(routes,diagram);
+  const showTrain=trainVisibility(index.raw.get(itineraries.yamanote[0]));
   const area=map.getContainer().parentElement;
   area.insertAdjacentHTML('beforeend',`
     <div class="sim-tags"></div>
@@ -78,14 +81,15 @@ export async function startSimulation(map, network, routes, displayedPath, color
       const bounds=map.getBounds();
       // Recheck distant trains once per simulated second. The margin covers
       // more than a second of travel at the highest supported speed.
-      if(map.getZoom()>=minTrainZoom) for(const train of cache.active(time,date)){
+      const zoom=map.getZoom();
+      if(zoom>=minTrainZoom) for(const train of cache.active(time,date)){
         if(pinned.has(train.id)) continue;
         const state=locate(train,time);
         if(!state) continue;
         const [lat,lng]=train.path.base.point(state);
         if(lat<bounds.getSouth()-.002 || lat>bounds.getNorth()+.002 ||
            lng<bounds.getWest()-.002 || lng>bounds.getEast()+.002) continue;
-        nearby.push(train);
+        if(showTrain(zoom,train.id,lat,lng)) nearby.push(train);
       }
     }
     const visible=new Set();

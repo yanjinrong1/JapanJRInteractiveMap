@@ -1,3 +1,4 @@
+import {tokyoZone,trainVisibility} from './train-visibility.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -19,9 +20,11 @@ const sanda=bounds(34.8886,135.23);
 const show=()=>null;
 
 test('zoom, track proximity and physical line filters gate schedule requests',()=>{
-  assert.equal(query(14.49,tokyo).size,0);
+  assert.equal(query(12.39,tokyo).size,0);
+  assert.equal(query(11.79,sanda).size,0);
+  assert.ok(query(11.8,sanda).size>0);
   assert.equal(query(16,bounds(35.69,139.74)).size,0);
-  assert.deepEqual([...query(14.5,tokyo)],['yamanote']);
+  assert.deepEqual([...query(12.4,tokyo)],['yamanote']);
   assert.equal(query(15,tokyo,new Set([224])).size,0);
   assert.deepEqual(query(16,sanda,new Set([224])),new Set(['sanda','park']));
   assert.equal(query(16,sanda,new Set([223])).size,0);
@@ -92,4 +95,26 @@ test('cancel stale loads, reuse recent areas, release idle schedules and reload 
   assert.equal(pending.length,3);
   cache.sync(new Set(),'holiday');
   assert.ok(pending[2].signal.aborted);
+});
+
+
+test('Yamanote interior and 2 km exterior buffer use the core thresholds',()=>{
+  const ring=raw.get(595);
+  const core=tokyoZone(ring);
+  assert.ok(core(35.69,139.74));
+  const [lat,lng]=ring.reduce((a,b)=>a[1]>b[1]?a:b);
+  assert.ok(core(lat,lng+.021));
+  assert.ok(!core(lat,lng+.023));
+  const visible=trainVisibility(ring);
+  for(const [start,full,y,x] of [[12.4,14.5,35.681,139.767],[11.8,12.7,34.8886,135.23]]){
+    const ids=Array.from({length:1000},(_,i)=>'jr-023-weekday-'+i);
+    const sample=z=>ids.filter(id=>visible(z,id,y,x));
+    assert.equal(sample(start-.01).length,0);
+    const first=sample(start),middle=sample((start+full)/2);
+    assert.ok(first.length>70&&first.length<130);
+    assert.ok(middle.length>500&&middle.length<600);
+    assert.ok(first.every(id=>middle.includes(id)));
+    assert.deepEqual(sample(start),first);
+    assert.deepEqual(sample(full),ids);
+  }
 });

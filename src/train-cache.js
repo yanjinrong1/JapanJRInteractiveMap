@@ -2,7 +2,7 @@ import {jrIndex,jrWindow} from './jr-simulation.js';
 import {itineraries,serviceWindow,simulationPath} from './train-schedule.js';
 import {itineraryParts} from './shintetsu.js';
 
-export const minTrainZoom=14.5;
+import {minTrainZoom,coreTrainZoom} from './train-visibility.js';
 
 // Small consecutive boxes exclude empty space inside loops and between branches.
 export function buildServiceIndex(routes,diagram){
@@ -32,6 +32,7 @@ export function buildServiceIndex(routes,diagram){
     const s=bounds.getSouth()-.002,w=bounds.getWest()-.002;
     const n=bounds.getNorth()+.002,e=bounds.getEast()+.002;
     for(const {key,id,boxes} of index){
+      if(key==='yamanote'&&zoom<coreTrainZoom) continue;
       if(filter&&!filter.has(id)) continue;
       if(boxes.some(([a,b,c,d])=>c>=s&&d>=w&&a<=n&&b<=e)) keys.add(key);
     }
