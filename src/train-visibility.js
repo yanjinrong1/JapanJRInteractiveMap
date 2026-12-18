@@ -1,14 +1,34 @@
-// Start with one in ten trains and increase linearly to full coverage.
-const outer = {start:11.8, full:12.7};
-const core = {start:12.4, full:14.5};
-const initial = .1;
-export const minTrainZoom = outer.start;
-export const coreTrainZoom = core.start;
+// Zoom and target percentage. Below the first stop the region stays hidden.
+const core=[[10.8,1],[11.3,2],[11.8,5],[12,10],[12.4,20],[12.7,30],[13,50],[13.5,70],[14,85],[14.5,100]];
+const metro=[[10.8,20],[11.8,20],[12,30],[12.4,70],[12.7,100]];
+const regional=[[9.5,40],[10.8,70],[11.3,100]];
+const distant=[[9.5,100]];
+export const minTrainZoom=distant[0][0];
+export const coreTrainZoom=core[0][0];
 
-function fraction(zoom,{start,full}){
-  if(zoom<start) return 0;
-  if(zoom>=full) return 1;
-  return initial+(1-initial)*(zoom-start)/(full-start);
+function fraction(zoom,stops){
+  if(zoom<stops[0][0]) return 0;
+  for(let i=1;i<stops.length;i++){
+    const [end,b]=stops[i];
+    if(zoom<=end){
+      const [start,a]=stops[i-1];
+      return (a+(b-a)*(zoom-start)/(end-start))/100;
+    }
+  }
+  return 1;
+}
+
+// Great-circle distance from Tokyo Station.
+const rad=Math.PI/180;
+function distanceKm(lat,lng){
+  const a=Math.sin((lat-35.681085)*rad/2)**2+
+    Math.cos(lat*rad)*Math.cos(35.681085*rad)*Math.sin((lng-139.767)*rad/2)**2;
+  return 12742*Math.asin(Math.sqrt(a));
+}
+
+export function insideMetro(s,w,n,e){
+  return distanceKm(s,w)<=25 && distanceKm(s,e)<=25 &&
+    distanceKm(n,w)<=25 && distanceKm(n,e)<=25;
 }
 
 // Mix the sequential suffixes of train IDs so adjacent services sample independently.
@@ -47,9 +67,10 @@ export function tokyoZone(loop){
 export function trainVisibility(loop){
   const inCore=tokyoZone(loop);
   return (zoom,id,lat,lng)=>{
-    if(zoom>=core.full) return true;
-    const score=rank(id);
-    if(score>=fraction(zoom,outer)) return false;
-    return score<fraction(zoom,core)||!inCore(lat,lng);
+    if(zoom<minTrainZoom) return false;
+    if(zoom>=core.at(-1)[0]) return true;
+    const km=distanceKm(lat,lng);
+    const stops=km>100?distant:km>25?regional:inCore(lat,lng)?core:metro;
+    return rank(id)<fraction(zoom,stops);
   };
 }

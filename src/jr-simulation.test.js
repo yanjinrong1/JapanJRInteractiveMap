@@ -61,8 +61,8 @@ test('express corridors use the correct branches and keep one train across table
 
 test('viewport and physical filter index the freight connector without loading at low zoom',()=>{
   const bounds={getSouth:()=>35.617,getNorth:()=>35.624,getWest:()=>139.729,getEast:()=>139.739};
-  assert.equal(query(11.79,bounds).size,0);
-  for(const zoom of [13,14]) assert.deepEqual([...query(zoom,bounds,new Set([641]))],['jr-023']);
+  assert.equal(query(10.79,bounds).size,0);
+  for(const zoom of [10.8,13,14]) assert.deepEqual([...query(zoom,bounds,new Set([641]))],['jr-023']);
   assert.deepEqual([...query(16,bounds,new Set([641]))],['jr-023']);
   assert.equal(query(16,bounds,new Set()).size,0);
 });

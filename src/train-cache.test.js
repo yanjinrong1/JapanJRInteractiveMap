@@ -20,11 +20,11 @@ const sanda=bounds(34.8886,135.23);
 const show=()=>null;
 
 test('zoom, track proximity and physical line filters gate schedule requests',()=>{
-  assert.equal(query(12.39,tokyo).size,0);
-  assert.equal(query(11.79,sanda).size,0);
-  assert.ok(query(11.8,sanda).size>0);
+  assert.equal(query(10.79,tokyo).size,0);
+  assert.equal(query(9.49,sanda).size,0);
+  assert.ok(query(9.5,sanda).size>0);
   assert.equal(query(16,bounds(35.69,139.74)).size,0);
-  assert.deepEqual([...query(12.4,tokyo)],['yamanote']);
+  assert.deepEqual([...query(10.8,tokyo)],['yamanote']);
   assert.equal(query(15,tokyo,new Set([224])).size,0);
   assert.deepEqual(query(16,sanda,new Set([224])),new Set(['sanda','park']));
   assert.equal(query(16,sanda,new Set([223])).size,0);
@@ -106,15 +106,28 @@ test('Yamanote interior and 2 km exterior buffer use the core thresholds',()=>{
   assert.ok(core(lat,lng+.021));
   assert.ok(!core(lat,lng+.023));
   const visible=trainVisibility(ring);
-  for(const [start,full,y,x] of [[12.4,14.5,35.681,139.767],[11.8,12.7,34.8886,135.23]]){
-    const ids=Array.from({length:1000},(_,i)=>'jr-023-weekday-'+i);
-    const sample=z=>ids.filter(id=>visible(z,id,y,x));
-    assert.equal(sample(start-.01).length,0);
-    const first=sample(start),middle=sample((start+full)/2);
-    assert.ok(first.length>70&&first.length<130);
-    assert.ok(middle.length>500&&middle.length<600);
-    assert.ok(first.every(id=>middle.includes(id)));
-    assert.deepEqual(sample(start),first);
-    assert.deepEqual(sample(full),ids);
+  const ids=Array.from({length:2000},(_,i)=>'jr-023-weekday-'+i);
+  const stops=[9.49,9.5,10.79,10.8,11.3,11.8,12,12.4,12.7,13,13.5,14,14.5];
+  for(const [km,percent] of [
+    [0,[0,0,0,1,2,5,10,20,30,50,70,85,100]],
+    [24.99,[0,0,0,20,20,20,30,70,100,100,100,100,100]],
+    [25.01,[0,40,70,70,100,100,100,100,100,100,100,100,100]],
+    [99.99,[0,40,70,70,100,100,100,100,100,100,100,100,100]],
+    [100.01,[0,100,100,100,100,100,100,100,100,100,100,100,100]]
+  ]){
+    const lat=35.681085+km/6371*180/Math.PI;
+    const sample=z=>ids.filter(id=>visible(z,id,lat,139.767));
+    let previous=[];
+    for(const [i,z] of stops.entries()){
+      const current=sample(z);
+      const set=new Set(current);
+      assert.ok(previous.every(id=>set.has(id)));
+      const expected=percent[i];
+      if(expected===0||expected===100) assert.equal(current.length,expected*20);
+      else assert.ok(Math.abs(current.length/20-expected)<Math.min(3,expected),km+' km at '+z);
+      previous=current;
+    }
+    assert.deepEqual(sample(12.2),sample(12.2));
+    if(km===24.99) assert.ok(Math.abs(sample(12.2).length-1000)<60);
   }
 });
