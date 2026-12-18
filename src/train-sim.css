@@ -95,7 +95,7 @@
   pointer-events:auto;cursor:pointer;clip-path:var(--shape);
   width:max-content;white-space:nowrap;padding:1px 1.2px 1px 1px;
   background:#19281f;border:0;color:#132216;
-  font:600 7px/8px system-ui,sans-serif;text-align:center;
+  font:600 8px/9px system-ui,sans-serif;text-align:center;
 }
 .sim-tags button.sim-shintetsu.sim-local{color:white}
 .sim-tags button.sim-shintetsu.sim-special{color:#000}
@@ -103,12 +103,12 @@
   content:"";position:absolute;inset:1px 1.2px 1px 1px;
   background:var(--train);clip-path:var(--shape);
 }
-.sim-tags button span{position:relative;display:grid;grid-template-columns:auto auto;grid-template-rows:8px 8px;column-gap:2px;margin:0 8px 0 2px;align-items:center}
+.sim-tags button span{position:relative;display:grid;grid-template-columns:auto auto;grid-template-rows:9px 9px;column-gap:2px;margin:0 8px 0 2px;align-items:center}
 .sim-tags button :is(b,img){grid-row:1/3;border-right:1px solid currentColor;padding-right:2px}
-.sim-tags button b{writing-mode:vertical-rl;text-orientation:upright;line-height:8px}
-.sim-tags button img{height:16px;width:17px;box-sizing:content-box}
+.sim-tags button b{writing-mode:vertical-rl;text-orientation:upright;line-height:9px}
+.sim-tags button img{height:18px;width:19px;box-sizing:content-box}
 .sim-tags button small{font:inherit}
-.sim-tags button strong{font-size:8px;font-weight:800;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+.sim-tags button strong{font-size:9px;font-weight:800;max-width:70px;overflow:hidden;text-overflow:ellipsis}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]){z-index:2;background:#102737;color:white}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true])::before{background:#102737}
 .sim-tags button:is(:hover,:focus-visible,[aria-pressed=true]) strong{color:var(--train)}
