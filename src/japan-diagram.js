@@ -52,7 +52,7 @@ export function selectJapanDiagram(index,bounds) {
    if(visible&&start<0)start=i-1;
    if(visible||start<0)continue;
    const from=Math.max(0,start-6),to=Math.min(points.length,i+6);
-   selected.push({...route,begin:from===0?route.begin:null,end:to===points.length?route.end:null,points:points.slice(from,to)});
+   selected.push({...route,begin:from===0?route.begin:null,end:to===points.length?route.end:null,source:route.points,points:points.slice(from,to)});
    start=-1;
   }
  }
@@ -150,18 +150,28 @@ export function spaceHirodenMiyajima(byLine, weight, project, unproject) {
 
 // Preserve the source route's topology. Geographic matching supplies center
 // points and lane slots, and cannot split the route being drawn.
+// Retain branch identity through clipping, smoothing and in-place station edits.
+const sourcePaths=new WeakMap();
+export const sourceOfLane=path=>sourcePaths.get(path);
+
 export function layoutJapanDiagram(routes,gap,project,unproject) {
  const paths=new Map(),junctions=new Map();
  const first=routes[0]?.points[0];
  const radius=first?Math.max(3*gap,Math.abs(project([first[0],first[1]+.0014]).x-project(first).x)):16;
- for(const {line,begin,end,points} of routes){
+ for(const {line,begin,end,points,source=points} of routes){
   if(!paths.has(line))paths.set(line,[]);
-  if(!gap){paths.get(line).push(points.map(([lat,lng])=>[lat,lng]));continue;}
+  if(!gap){
+   const path=points.map(([lat,lng])=>[lat,lng]);
+   sourcePaths.set(path,source);
+   paths.get(line).push(path);
+   continue;
+  }
   const cityTram=isHirodenService(line);
   const laneGap=cityTram?gap*hirodenScale:gap;
   const projected=points.map(([lat,lng,slot])=>({...project([lat,lng]),slot:slot*laneGap}));
   const curveRadius=cityTram?Math.max(laneGap*1.45,radius*.21):radius;
   const linePath=smoothDiagramChain(projected,curveRadius,begin!==null&&begin===end);
+  sourcePaths.set(linePath,source);
   paths.get(line).push(linePath);
   for(const [node,side] of [[begin,0],[end,1]]){
    if(node===null)continue;
@@ -187,7 +197,11 @@ export function layoutJapanDiagram(routes,gap,project,unproject) {
    }
   }
  }
- return new Map([...paths].map(([line,chains])=>[line,chains.map(path=>path.map(unproject))]));
+ return new Map([...paths].map(([line,chains])=>[line,chains.map(path=>{
+  const result=path.map(unproject);
+  sourcePaths.set(result,sourcePaths.get(path));
+  return result;
+ })]));
 }
 
 function smoothDiagramChain(points, radius, closed) {

@@ -1,3 +1,4 @@
+import {sourceOfLane} from './japan-diagram.js';
 import coverage from './jr-index.json' with {type:'json'};
 import {motion,terminalDwellSeconds,distance} from './train-motion.js';
 
@@ -34,24 +35,33 @@ function vertex(path,i){
 
 // One motion curve between actual stops, even when it crosses several lines.
 function segment([from,to,parts],paths){
-  const points=[],lines=[],at=[];
+  const points=[],at=[],spans=[];
   let meters=0;
-  function add(p,line){
+  function add(p){
     if(points.length){
       const d=distance(points.at(-1),p);
       if(d<.001)return;
       meters+=d;
-      lines.push(line);
     }
     points.push(p);
     at.push(meters);
   }
   for(const [line,k,a,b] of parts){
     const path=paths.get(line)[k];
-    add(vertex(path,a),line);
-    if(a<b)for(let i=Math.floor(a)+1;i<b;i++)add(path[i],line);
-    else for(let i=Math.ceil(a)-1;i>b;i--)add(path[i],line);
-    add(vertex(path,b),line);
+    const start=meters;
+    const first=vertex(path,a),last=vertex(path,b);
+    add(first);
+    if(a<b)for(let i=Math.floor(a)+1;i<b;i++)add(path[i]);
+    else for(let i=Math.ceil(a)-1;i>b;i--)add(path[i]);
+    add(last);
+    // Zero-length parts only reconcile platform coordinates. Keep their
+    // timing distance without putting the train onto a different branch.
+    if(a===b && spans.length)spans.at(-1).end=meters;
+    else if(meters>start){
+      const part={line,start,end:meters,source:path,first,last};
+      if(spans.length)spans.at(-1).next=part;
+      spans.push(part);
+    }
   }
   if(!meters)throw new Error('Empty JR path '+from+'–'+to);
   function index(d){
@@ -62,7 +72,11 @@ function segment([from,to,parts],paths){
     }
     return lo;
   }
-  return {from,to,meters,line:f=>lines[index(f*meters)],point(f,offset){
+  function span(f){
+    const d=f*meters;
+    return spans.find(s=>d<s.end)??spans.at(-1);
+  }
+  return {from,to,meters,span,line:f=>span(f).line,point(f,offset){
     const d=Math.max(0,Math.min(meters,f*meters+offset)),i=index(d);
     return lerp(points[i],points[i+1],(d-at[i])/(at[i+1]-at[i]));
   }};
@@ -105,12 +119,13 @@ export function jrWindow({routes,trains},group,day,paths,color,snap){
       const curve=motion(section.meters,arrival-start,profile,limit/3.6,
         arrival!==leave||i+3===data.length||flags.arrivals?.includes(i/3));
       const end=Math.max(leave,start+curve.run);
+      if(legs.length)legs.at(-1).nextSection=section;
       legs.push({from:section.from,to:section.to,start,end,curve,section});
       start=end;
     }
     const lineAt=s=>s.section.line(s.f);
     const base={point:(s,offset=0)=>s.section.point(s.f,offset)};
-    const display={point:(s,offset)=>snap(lineAt(s),base.point(s,offset))};
+    const display={point:(s,offset)=>snap(lineAt(s),base.point(s),s,offset)};
     const line=legs[0].section.line(0);
     return {id:'jr-'+group+'-'+day+'-'+index,day,number,type,legs,line,flags,mask,shinkansen:profile==='高速',
       origin:legs[0].from,destination:legs.at(-1).to,start:(flags.split??departure)*60,
@@ -144,39 +159,127 @@ export function jrWindow({routes,trains},group,day,paths,color,snap){
   }};
 }
 
-// The displayed map clips long lines and shifts parallel tracks with zoom.
-// Index only the currently displayed fragments and release them on redraw.
-export function laneSnap(displayed){
-  const cache=new WeakMap();
+// Index only rendered fragments. The weak key changes when the map redraws.
+function laneIndex(paths,zoom){
+  const grid=new Map(),cache=new WeakMap(),sources=new Set();
   const cell=(y,x)=>y*100000+x;
-  return (line,p)=>{
-    const paths=displayed(line);
-    if(!paths)return p;
-    let grid=cache.get(paths);
-    if(!grid){
-      grid=new Map();
-      for(const path of paths)for(let i=1;i<path.length;i++){
-        const a=path[i-1],b=path[i];
-        for(let y=Math.floor(Math.min(a[0],b[0])*200);y<=Math.floor(Math.max(a[0],b[0])*200);y++){
-          for(let x=Math.floor(Math.min(a[1],b[1])*200);x<=Math.floor(Math.max(a[1],b[1])*200);x++){
-            const k=cell(y,x);
-            if(!grid.has(k))grid.set(k,[]);
-            grid.get(k).push([a,b]);
-          }
+  const radius=zoom<13 ? .012 : .004;
+  const size=Math.floor(.8/radius);
+  for(const path of paths){
+    const at=new Float64Array(path.length);
+    const source=sourceOfLane(path);
+    sources.add(source);
+    const track={path,at,source};
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];
+      at[i]=at[i-1]+distance(a,b);
+      if(at[i]===at[i-1])continue;
+      for(let y=Math.floor(Math.min(a[0],b[0])*size);y<=Math.floor(Math.max(a[0],b[0])*size);y++){
+        for(let x=Math.floor(Math.min(a[1],b[1])*size);x<=Math.floor(Math.max(a[1],b[1])*size);x++){
+          const key=cell(y,x);
+          if(!grid.has(key))grid.set(key,[]);
+          grid.get(key).push([track,i]);
         }
       }
-      cache.set(paths,grid);
     }
-    let best=.001**2,result=p;
-    const y=Math.floor(p[0]*200),x=Math.floor(p[1]*200);
+  }
+  function nearest(p,source){
+    const restrict=source && sources.has(source);
+    let best=radius**2,result;
+    const y=Math.floor(p[0]*size),x=Math.floor(p[1]*size);
     for(let j=y-1;j<=y+1;j++)for(let k=x-1;k<=x+1;k++){
-      for(const [a,b] of grid.get(cell(j,k))??[]){
+      for(const [track,i] of grid.get(cell(j,k))??[]){
+        if(restrict&&track.source!==source)continue;
+        const {path,at}=track,a=path[i-1],b=path[i];
         const dy=b[0]-a[0],dx=b[1]-a[1];
-        const f=Math.min(1,Math.max(0,((p[0]-a[0])*dy+(p[1]-a[1])*dx*.66)/(dy*dy+dx*dx*.66||1)));
+        const f=Math.min(1,Math.max(0,((p[0]-a[0])*dy+(p[1]-a[1])*dx*.66)/(dy*dy+dx*dx*.66)));
         const d=(a[0]+dy*f-p[0])**2+(a[1]+dx*f-p[1])**2*.66;
-        if(d<best){best=d;result=lerp(a,b,f);}
+        if(d<best){
+          best=d;
+          result={track,m:at[i-1]+f*(at[i]-at[i-1])};
+        }
       }
     }
     return result;
+  }
+  // Project fixed anchors once, then advance by rendered arc length. Snapping
+  // every frame separately can reverse the train or skip bends in offset lanes.
+  function match({section,f,nextSection},indexFor){
+    const span=section.span(f);
+    let anchors=cache.get(span);
+    if(!anchors){anchors=new Map();cache.set(span,anchors);}
+    const length=span.end-span.start;
+    const count=Math.ceil(length/800);
+    const pos=(section.meters*f-span.start)/length*count;
+    const i=Math.min(count-1,Math.floor(pos));
+    function anchor(n){
+      if(!anchors.has(n)){
+        const d=span.start+length*n/count;
+        const p=n===0?span.first:n===count?span.last:section.point(d/section.meters,0);
+        anchors.set(n,nearest(p,span.source));
+      }
+      return anchors.get(n);
+    }
+    const a=anchor(i),b=anchor(i+1);
+    if(!a||!b||a.track!==b.track)return null;
+    const sign=Math.sign(b.m-a.m),run=Math.abs(b.m-a.m);
+    const next=i===count-1 && (span.next??nextSection?.span(0));
+    if(next && (next.source!==span.source||distance(span.last,next.first)>1)){
+      // Join only consecutive pieces of this itinerary, including a change
+      // of platform at a stop. Allocate the seam its share of running time.
+      const dest=indexFor(next.line)?.nearest(next.first,next.source);
+      if(dest){
+        const end=onTrack(b,0),start=onTrack(dest,0),gap=distance(end,start);
+        if(gap>1){
+          const d=(pos-i)*(run+gap);
+          return offset=>d+offset>run ? lerp(end,start,Math.min(1,(d+offset-run)/gap))
+            : onTrack(a,sign*(d+offset));
+        }
+      }
+    }
+    if(!sign)return null;
+    const m=(pos-i)*run;
+    return offset=>onTrack(a,sign*(m+offset));
+  }
+  return {nearest,match};
+}
+
+function onTrack({track:{path,at},m},offset){
+  const d=m+offset;
+  if(d<=0)return path[0];
+  if(d>=at.at(-1))return path.at(-1);
+  let lo=0,hi=at.length-1;
+  while(hi-lo>1){
+    const mid=(lo+hi)>>1;
+    if(at[mid]<=d)lo=mid;else hi=mid;
+  }
+  return lerp(path[lo],path[hi],(d-at[lo])/(at[hi]-at[lo]));
+}
+
+export function laneSnap(displayed,zoom=()=>18){
+  const cache=new WeakMap();
+  function indexFor(line){
+    const paths=displayed(line);
+    if(!paths)return null;
+    if(!cache.has(paths))cache.set(paths,laneIndex(paths,zoom()));
+    return cache.get(paths);
+  }
+  // locate() creates a new state each frame. Reuse its lane and heading
+  // lookup for the center and all four direction samples in that frame.
+  let lastState,lastIndex,sample;
+  return (line,p,state,offset=0)=>{
+    const index=indexFor(line);
+    const fallback=()=>offset?state.section.point(state.f,offset):p;
+    if(!index)return fallback();
+    if(state?.section.span){
+      if(state!==lastState||index!==lastIndex){
+        sample=index.match(state,indexFor);
+        lastState=state;
+        lastIndex=index;
+      }
+      if(sample)return sample(offset);
+    }
+    const closest=index.nearest(fallback(),state?.section.span?.(state.f).source);
+    return closest?onTrack(closest,0):fallback();
   };
 }

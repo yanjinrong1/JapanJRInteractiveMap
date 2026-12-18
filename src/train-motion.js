@@ -107,6 +107,7 @@ export function locate(train,time) {
   const f=last?1:leg.curve.fraction(time-leg.start);
   const state={from:leg.from,to:leg.to,f,next:f<1?leg.to:train.legs[train.legs.indexOf(leg)+1]?.to};
   if(leg.section)state.section=leg.section;
+  if(leg.nextSection)state.nextSection=leg.nextSection;
   return state;
 }
 

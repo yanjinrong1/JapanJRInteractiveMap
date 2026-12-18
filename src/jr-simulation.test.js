@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {serviceGeometry} from './japan-service-routes.js';
-import {jrWindow} from './jr-simulation.js';
+import {alignUenoCorridor} from './japan-ueno.js';
+import {alignNorthernCorridor} from './japan-northern.js';
+import {indexJapanDiagram,selectJapanDiagram,layoutJapanDiagram} from './japan-diagram.js';
+import {mapStroke} from './japan-map-scale.js';
+import {alignTokyoPlatform} from './japan-tokyo-platform.js';
+import {laneSnap,jrWindow} from './jr-simulation.js';
 import {buildServiceIndex} from './train-cache.js';
 import {locate,distance} from './train-motion.js';
 import coverage from './jr-index.json' with {type:'json'};
@@ -10,7 +15,7 @@ import coverage from './jr-index.json' with {type:'json'};
 const dir=new URL('../public-japan/japan/',import.meta.url);
 const read=name=>JSON.parse(readFileSync(new URL(name+'.json',dir)));
 const {routes}=read('diagram');
-const diagram=serviceGeometry(routes,read('batch05-approaches')).map(([line,,,points])=>({line,points}));
+const diagram=indexJapanDiagram(serviceGeometry(routes,read('batch05-approaches')));
 const {jr,query}=buildServiceIndex(routes,diagram);
 const sheet=(group,day='weekday')=>read('simulation/jr-'+group+'-'+day);
 const windowFor=(group,day='weekday')=>jrWindow(sheet(group,day),group,day,jr,()=>'',(_,point)=>point);
@@ -101,4 +106,74 @@ test('all JR day slices resolve into the reviewed diagram and have no duplicated
       }
     }
   }
+});
+
+test('Kagayaki 500 and 501 follow the rendered lane from Tokyo through Ueno and Akabane to north of Omiya',()=>{
+  const bounds={getSouth:()=>35.67,getNorth:()=>35.98,getWest:()=>139.59,getEast:()=>139.8};
+  const scene=selectJapanDiagram(diagram,bounds);
+  let paths,zoom;
+  const snap=laneSnap(line=>paths.get(line),()=>zoom);
+  const win=jrWindow(sheet('004'),'004','weekday',jr,()=>'',snap);
+  const inbound=[...win.at(508*60,15)].find(t=>t.number==='3500E');
+  const outbound=[...win.at(380*60,15)].find(t=>t.number==='3501E');
+  for(zoom of [11,13,15,17,18]){
+    const scale=256*2**zoom/360, gap=mapStroke(5,zoom).gap;
+    const project=([y,x])=>({x:x*scale,y:-y*scale/.812});
+    const unpack=p=>[-p.y*.812/scale,p.x/scale];
+    paths=layoutJapanDiagram(scene,gap,project,unpack);
+    const nippori=alignUenoCorridor(paths,gap,project,unpack);
+    alignTokyoPlatform(paths,gap,project,unpack);
+    alignNorthernCorridor(paths,gap,project,unpack,diagram,nippori);
+    for(const train of [inbound,outbound]){
+      const south=train===inbound;
+      const legs=south?train.legs.slice(-3):train.legs.slice(0,3);
+      const path=train.path.display();
+      let previous;
+      for(const {section} of legs){
+        const limit=Math.min(section.meters,section.from==='長野'||section.to==='長野'?4000:Infinity);
+        const count=Math.ceil(limit/10);
+        for(let i=0;i<=count;i++){
+          const f=section.from==='長野'?1-limit*(1-i/count)/section.meters:limit*(i/count)/section.meters;
+          const state={section,f},p=path.point(state);
+          assert.equal(train.path.lineAt(state),435);
+          if(previous)assert.ok(distance(previous,p)<30,zoom+' jump at '+p);
+          previous=p;
+          const a=path.point(state,-24),b=path.point(state,24);
+          assert.ok(distance(a,b)>1,zoom+' collapsed heading at '+p);
+          if(zoom>=15)assert.equal(b[0]<a[0],south,zoom+' heading at '+p);
+          assert.ok(distance(p,snap(435,p))<.01);
+        }
+      }
+    }
+  }
+});
+
+test('heading remains on the assigned fragment across a line change and redraw',()=>{
+  const a=[[35,139],[35.01,139]],b=[[35.005,139],[35.005,139.01]];
+  let paths=new Map([[1,[a]],[2,[b]]]);
+  const snap=laneSnap(id=>paths.get(id));
+  const state={section:{point:(_,m)=>m<0?[35.004,139]:[35.005,139.001]},f:.5};
+  const p=[35.005,139.0001];
+  assert.equal(snap(1,p,state,24)[1],139);
+  paths.set(1,[[[35,139.002],[35.01,139.002]]]);
+  assert.equal(snap(1,p,state)[1],139.002);
+  assert.equal(snap(2,p,{...state},24)[0],35.005);
+});
+
+test('a platform coordinate alone does not change branches, but a scheduled continuation connects',()=>{
+  const incoming=[[35,139,0],[35.01,139,0]];
+  const outgoing=[[35.01,139.001,0],[35.02,139.001,0]];
+  const routes=new Map([[400,[incoming]],[597,[outgoing]]]);
+  const data={
+    routes:[['A','B',[[400,0,0,1],[597,0,0,0]],1202],['B','C',[[597,0,0,1]],1112]],
+    trains:[['1M','普通',[],0,[0,3,3,1,6,6],{}],['2M','普通',[],0,[0,3,3],{}]]
+  };
+  const snap=laneSnap(id=>routes.get(id));
+  const [through,terminal]=jrWindow(data,'101','weekday',routes,()=>'',snap).at(1,15);
+  const atB=locate(through,179);
+  assert.equal(through.path.lineAt(atB),400);
+  const p=through.path.display().point(atB);
+  assert.ok(distance(p,through.path.display().point(locate(through,180)))<.01);
+  assert.ok(distance(p,outgoing[0])<.01);
+  assert.ok(distance(terminal.path.display().point(locate(terminal,180)),incoming[1])<.01);
 });

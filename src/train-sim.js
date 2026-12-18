@@ -20,7 +20,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
   const timeline=createTimeline(area,toast,refresh);
   const cache=createTrainCache({
     network,raw:index.raw,displayedPath,onChange:refresh,
-    jr:index.jr,color:id=>diagramColor(network.lines[id]),snap:laneSnap(displayedLines),
+    jr:index.jr,color:id=>diagramColor(network.lines[id]),snap:laneSnap(displayedLines,()=>map.getZoom()),
     onError(key,error){
       console.error(error);
       toast((key.startsWith('jr-')?'JR 东日本':key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
