@@ -77,8 +77,8 @@ export function createTrainCache({network,raw,jr,color,snap,displayedPath,onChan
       cache.set(name,entry);
       load(name,request.signal).then(sheets=>{
         if(cache.get(name)!==entry) return;
-        entry.window=key.startsWith('jr-')
-          ?jrWindow(sheets,key.slice(3),day,jr,color,snap)
+        entry.window=key==='keikyu'||key.startsWith('jr-')
+          ?jrWindow(sheets,key.replace(/^jr-/,''),day,jr,color,snap)
           :serviceWindow(sheets,simulationPath(key,raw,network,displayedPath));
         entry.request=null;
         onChange();

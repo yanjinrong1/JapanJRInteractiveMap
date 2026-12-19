@@ -1,3 +1,4 @@
+import {operatingService} from './keikyu.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -176,4 +177,25 @@ test('a platform coordinate alone does not change branches, but a scheduled cont
   assert.ok(distance(p,through.path.display().point(locate(through,180)))<.01);
   assert.ok(distance(p,outgoing[0])<.01);
   assert.ok(distance(terminal.path.display().point(locate(terminal,180)),incoming[1])<.01);
+});
+
+test('Keikyu through trains retain one identity across operators and Kamata reversal',()=>{
+  const win=jrWindow(read('simulation/keikyu-weekday'),'keikyu','weekday',jr,()=>'',(_,p)=>p);
+  const find=(number,minute)=>{
+    const matches=[...win.at(minute*60,15)].filter(t=>t.number===number);
+    assert.equal(matches.length,1,number);
+    return matches[0];
+  };
+  const airport=find('1100K',710);
+  assert.deepEqual(lines(airport),[583,65,60,378,72,69]);
+  assert.equal(operatingService(airport,684*60).type,'アクセス特急');
+  assert.equal(operatingService(airport,778*60).type,'エアポート快特');
+  const reverse=find('741T',442);
+  assert.deepEqual(lines(reverse),[69,72,70]);
+  assert.equal(operatingService(reverse,460*60).number,'740TX');
+  const outbound=find('1233T',740);
+  assert.deepEqual(lines(outbound),[69,72,378,60,65]);
+  assert.deepEqual(outbound.flags.changes.map(c=>c[2]),['普通','快速']);
+  assert.ok(!lines(find('528N',433)).includes(72));
+  assert.ok(!lines(find('728H',433)).includes(378));
 });

@@ -1,4 +1,5 @@
 import {sourceOfLane} from './japan-diagram.js';
+import keikyu from './keikyu-index.json' with {type:'json'};
 import coverage from './jr-index.json' with {type:'json'};
 import {motion,terminalDwellSeconds,distance} from './train-motion.js';
 
@@ -10,7 +11,7 @@ export function jrIndex(diagram,index){
     if(!paths.has(line))paths.set(line,[]);
     paths.get(line).push(points);
   }
-  for(const [group,spans] of Object.entries(coverage)){
+  for(const [group,spans] of Object.entries({...coverage,keikyu})){
     for(const [id,k,first,last] of spans){
       const path=paths.get(id)?.[k];
       if(!path)continue;
@@ -21,7 +22,7 @@ export function jrIndex(diagram,index){
         const y=part.map(p=>p[0]),x=part.map(p=>p[1]);
         boxes.push([Math.min(...y),Math.min(...x),Math.max(...y),Math.max(...x)]);
       }
-      index.push({key:'jr-'+group,id,boxes});
+      index.push({key:group==='keikyu'?group:'jr-'+group,id,boxes});
     }
   }
   return paths;
@@ -83,6 +84,7 @@ function segment([from,to,parts],paths){
 }
 
 function appearance(group,name){
+  if(group==='keikyu')return name==='普通'?['普通',100,null]:['急行',120,null];
   if(group==='003'||group==='004'||name.includes('新幹線'))return ['高速',320,'#096a85'];
   if(name.includes('特急'))return ['特急',130,'#bd283b'];
   if(/快速|特快|急行/.test(name))return ['急行',110,'#225ea8'];
@@ -110,13 +112,15 @@ export function jrWindow({routes,trains},group,day,paths,color,snap){
   }
   function compile(index){
     const [number,type,mask,departure,data,flags]=trains[index];
-    const [profile,limit,paint]=appearance(group,type);
+    const defaultMode=appearance(group,type);
+    const [profile,,paint]=defaultMode;
     const legs=[];
     let start=departure*60;
     for(let i=0;i<data.length;i+=3){
       const section=get(data[i]);
       const arrival=data[i+1]*60,leave=data[i+2]*60;
-      const curve=motion(section.meters,arrival-start,profile,limit/3.6,
+      const [mode,limit]=flags.changes?.length?appearance(group,flags.changes?.findLast(([idx])=>idx<=i/3)?.[2]??type):defaultMode;
+      const curve=motion(section.meters,arrival-start,mode,limit/3.6,
         arrival!==leave||i+3===data.length||flags.arrivals?.includes(i/3));
       const end=Math.max(leave,start+curve.run);
       if(legs.length)legs.at(-1).nextSection=section;
@@ -135,8 +139,10 @@ export function jrWindow({routes,trains},group,day,paths,color,snap){
   for(const [i,[,,mask,start,data,flags]] of trains.entries()){
     // Include the physical minimum running time if minute rounding causes delay.
     let end=start*60;
-    const [profile,limit]=appearance(group,trains[i][1]);
+    const base=appearance(group,trains[i][1]);
+
     for(let j=0;j<data.length;j+=3){
+      const [profile,limit]=flags.changes?.length?appearance(group,flags.changes?.findLast(([idx])=>idx<=j/3)?.[2]??trains[i][1]):base;
       const meters=routes[data[j]][3];
       end=Math.max(data[j+2]*60,end+motion(meters,0,profile,limit/3.6,true).run);
     }

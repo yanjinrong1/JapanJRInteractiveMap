@@ -1,3 +1,4 @@
+import {keikyuColors,operatingService} from './keikyu.js';
 import {trainTag} from './train-tag.js';
 import bulletIcon from './shinkansen-tag.svg';
 import {laneSnap,runsOn,serviceDate} from './jr-simulation.js';
@@ -23,7 +24,7 @@ export async function startSimulation(map, network, routes, displayedPath, color
     jr:index.jr,color:id=>diagramColor(network.lines[id]),snap:laneSnap(displayedLines,()=>map.getZoom()),
     onError(key,error){
       console.error(error);
-      toast((key.startsWith('jr-')?'JR 东日本':key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
+      toast((key==='keikyu'?'京急':key.startsWith('jr-')?'JR 东日本':key==='yamanote'?'山手线':'神户电铁')+'模拟加载失败，请稍后重试');
     },
   });
   let nearby=[],sampleSecond,frame,date;
@@ -99,33 +100,36 @@ export async function startSimulation(map, network, routes, displayedPath, color
       const operating=day===train.day&&runsOn(train.mask,date);
       const state=operating&&locate(train,time);
       const flags=train.flags;
+      const service=operatingService(train,time);
       const joined=flags?.join;
       const split=flags?.branch && time<flags.branch[0]*60;
-      const number=flags?.renumber&&time>=flags.renumber[1]*60?flags.renumber[0]:train.number;
+      const number=flags?.renumber&&time>=flags.renumber[1]*60?flags.renumber[0]:service.number;
       const destination=joined?joined[2]+'併結 → '+joined[3]:split?train.destination+'・'+flags.branch[2]:train.destination;
       function update(node){
-        if(node.dataset.service===number+destination)return;
-        node.dataset.service=number+destination;
+        if(node.dataset.service===number+service.type+destination)return;
+        node.dataset.service=number+service.type+destination;
         if(node!==card){
           const ends=split?[train.destination,flags.branch[2]]:[joined?joined[3]:train.destination];
-          const tag=trainTag(train,number,ends);
+          const tag=trainTag(service,number,ends);
           const grade=document.createElement(tag.grade?'b':'img');
           if(tag.grade) grade.textContent=tag.grade;
           else { grade.src=bulletIcon; grade.alt='新幹線'; }
-          const service=document.createElement('strong');
-          service.textContent=tag.service;
+          const label=document.createElement('strong');
+          label.textContent=tag.service;
           const end=document.createElement('small');
           end.textContent=tag.destination;
-          node.firstChild.replaceChildren(grade,service,end);
-          node.title=[number,train.type,train.origin+' → '+destination].filter(Boolean).join(' · ');
+          node.firstChild.replaceChildren(grade,label,end);
+          node.title=[number,service.type,train.origin+' → '+destination].filter(Boolean).join(' · ');
           node.setAttribute('aria-label',node.title);
           return;
         }
         if(!flags)return;
         node.querySelector('strong').textContent=number;
-        node.firstChild.lastChild.textContent=train.type+' · '+destination+' 行';
+        node.firstChild.lastChild.textContent=service.type+' · '+destination+' 行';
       }
+      const gradeColor=flags?.changes && keikyuColors[service.type];
       if (card) {
+        if(flags?.changes)card.style.setProperty('--train',gradeColor||train.color);
         update(card);
         const status=state ? (state.next?'下一站 '+state.next:joined?joined[2]+'併結 '+joined[1]:'终到 '+state.to)
           : !operating?'当日不开行':time<train.start?'尚未发车':joined?'已併結 '+joined[1]:'已到终点';
@@ -147,9 +151,9 @@ export async function startSimulation(map, network, routes, displayedPath, color
       }
       const marker=markers.get(train);
       update(marker);
-      if(train.lineColor&&marker.dataset.line!==String(line)){
-        marker.style.setProperty('--train',train.lineColor(line));
-        marker.dataset.line=line;
+      if(train.lineColor&&marker.dataset.line!==(gradeColor||String(line))){
+        marker.style.setProperty('--train',gradeColor||train.lineColor(line));
+        marker.dataset.line=gradeColor||line;
       }
       if (marker.getAttribute('aria-pressed')!==String(!!card)) marker.setAttribute('aria-pressed',String(!!card));
       // Two centered chords smooth bends without moving the tag center off the track.

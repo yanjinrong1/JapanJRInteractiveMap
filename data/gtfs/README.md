@@ -165,3 +165,9 @@ A train stores the published number, name, day mask, first departure, a flat
 list of [route index, arrival, departure] triples, and coupling metadata.
 Times are service-day minutes. A positive day mask lists inclusions, a negative
 mask records exceptions, and an empty list runs on every day of that sheet.
+
+### Keikyu, December 2026
+
+[Official all-line PDF](https://www.keikyu.co.jp/ride/kakueki/pdf/schedule_all.pdf), effective 2026-11-21. Run `python3 scripts/import-keikyu.py schedule_all.pdf` with PyMuPDF, fonttools and the project's Node dependencies. The importer checks the PDF digest because the publisher reuses the URL and the parser uses edition-specific row positions. It regenerates the ZIP, three timetable sources, both simulation days and the spatial index.
+
+The 3,510 source columns yield 2,585 trips. Each through trip uses one primary route. The extra files `source_columns.txt` and `train_changes.txt` map trips to PDF pages/columns and record the number and grade effective on departure from each change stop. The calendar assumes weekend service on December 30–31. The connecting timetable is partial. Missing times on Asakusa, Keisei and connecting routes do not establish nonstop service. Do not count these trips again when importing full operator feeds.

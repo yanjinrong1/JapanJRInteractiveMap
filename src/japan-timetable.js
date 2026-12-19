@@ -1,3 +1,4 @@
+import {keikyuColors} from './keikyu.js';
 import shintetsuColors from './shintetsu-colors.json' with {type:'json'};
 import {TOHOKU_MAIN} from './japan-northern.js';
 import {routeIdentity} from './japan-route-identity.js';
@@ -42,8 +43,8 @@ function sheetMarkup(sheet, stationName, escape, t) {
  const arrow='<td class="jp-tt-direction" aria-hidden="true"></td>';
  const header=(name,key)=>`<tr><th scope="row" class="jp-tt-station">${name}</th><td class="jp-tt-event"></td>${arrow}${tracks.map(track=>{
    const value=track[key]??'';
-   const color=key==='name' && sheet.line && track.name!=='普通' && shintetsuColors[track.name];
-   const style=color?` style="background:${color};color:black"`:'';
+   const color=key==='name' && sheet.line && track.name!=='普通' && (sheet.line==='keikyu'?keikyuColors:shintetsuColors)[track.name];
+   const style=color?` style="background:${color};color:${sheet.line==='keikyu'?'white':'black'}"`:'';
    return `<td${style} title="${escape(value)}">${escape(value)}</td>`;
   }).join('')}</tr>`;
  const pass=t('通过不停','Passes without stopping');
@@ -126,7 +127,7 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    }
    // The N’EX and Chuo tables use JR's own up/down directions even on a north/south line.
    const group=groups[groupIndex];
-   const labels=['023','223','101','240'].includes(group)?[t('下り','Outbound'),t('上り','Inbound')]:
+   const labels=group==='keikyu-link'?[t('泉岳寺方向','To Sengakuji'),t('押上方向','To Oshiage')]:['023','223','101','240'].includes(group)?[t('下り','Outbound'),t('上り','Inbound')]:
     group==='102'?[t('南行','Southbound'),t('北行','Northbound')]:directions;
    buttons.forEach((button,i)=>{
     button.textContent=(i<2?t('平日','Weekday'):t('土休日','Sat./holiday'))+' · '+labels[i%2];
@@ -134,7 +135,9 @@ export function createTimetablePanel(panel,{t,escape,onClose}) {
    const sheet=sheets.find(item=>item.day===day&&item.direction===direction);
    if(!sheet){message(t('该班表暂无数据。','This schedule is unavailable.'));return;}
    scroll.innerHTML=sheetMarkup(sheet,stationName,escape,t);
-   meta.innerHTML=line.operator==='神戸電鉄'
+   meta.innerHTML=group.startsWith('keikyu-')
+    ? `<time datetime="2026-11-21">2026-11-21</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('京急原表','Keikyu source')}</a>${group==='keikyu-link'?t('仅联络表所列时刻','Selected connecting services only'):''}`
+    : line.operator==='神戸電鉄'
     ? `<time datetime="2025-03-15">2025-03-15</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('神户电铁原表','Shintetsu source')}</a>`
     : `<time datetime="2026-12">${t('2026 年 12 月','December 2026')}</time><a href="${escape(sheet.url)}" target="_blank" rel="noreferrer">${t('JR 东日本原表','JR East source')}</a>`;
    rendered=true;

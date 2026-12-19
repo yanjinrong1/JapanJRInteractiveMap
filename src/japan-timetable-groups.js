@@ -25,6 +25,9 @@ const groups = {
 
 export const shintetsuGroups=['shintetsu-ari','shintetsu-ao','shintetsu-kou'];
 export const groupTitles = {
+ 'keikyu-main':'京急本線・空港線・逗子線・久里浜線',
+ 'keikyu-daishi':'京急大師線',
+ 'keikyu-link':'浅草線・京成線・北総線ほか（京急連絡分）',
  'shintetsu-ari':'有馬・三田線（新開地発着含む）',
  'shintetsu-ao':'粟生線',
  'shintetsu-kou':'公園都市線',
@@ -108,6 +111,9 @@ const brtStops = new Set([
 ]);
 
 export function timetableGroups(line) {
+ if([68,69,70,72].includes(line.id))return ['keikyu-main','keikyu-link'];
+ if(line.id===71)return ['keikyu-daishi'];
+ if([378,60,65,528,583,64,199].includes(line.id))return ['keikyu-link','keikyu-main'];
  if(line.operator==='神戸電鉄'){
   const [ari,ao,kou]=shintetsuGroups;
   return ({222:[ao],223:[kou],224:[ari,kou],225:[ari,ao],226:[ari,ao]})[line.id]??[];
@@ -123,9 +129,11 @@ export function timetableGroups(line) {
  return primary?[primary,...available.filter(group=>group!==primary)]:available;
 }
 
+const keikyuLoaders=import.meta.glob('../data/gtfs/sources/keikyu-*.json',{import:'default'});
 const kobeLoaders=import.meta.glob('../data/gtfs/sources/shintetsu-*.json',{import:'default'});
 
 export async function loadTimetableGroup(group) {
+ if(group.startsWith('keikyu-'))return keikyuLoaders[`../data/gtfs/sources/${group}.json`]();
  if(shintetsuGroups.includes(group))return kobeLoaders[`../data/gtfs/sources/${group}.json`]();
  const sheets=await loaders[`../data/gtfs/sources/jreast-${group}-2026-12.json`]();
  return sheets.map(sheet=>{
