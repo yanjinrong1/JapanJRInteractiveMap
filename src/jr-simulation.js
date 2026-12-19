@@ -83,9 +83,19 @@ function segment([from,to,parts],paths){
   }};
 }
 
+// Service routes share tracks south of Omiya. Keep the route color through junctions.
+// https://en.wikipedia.org/wiki/Module:Adjacent_stations/JR_East
+function shinkansenColor(group,name){
+  if(name.includes('こまち'))return '#ed4399'; // Akita
+  if(name.includes('つばさ'))return '#f36221'; // Yamagata
+  if(/かがやき|はくたか|あさま|つるぎ/.test(name))return '#800080'; // Hokuriku
+  if(group==='004'||/とき|たにがわ/.test(name))return '#f58d79'; // Joetsu
+  return '#41934c'; // Tohoku
+}
+
 function appearance(group,name){
   if(group==='keikyu')return name==='普通'?['普通',100,null]:['急行',120,null];
-  if(group==='003'||group==='004'||name.includes('新幹線'))return ['高速',320,'#096a85'];
+  if(group==='003'||group==='004'||name.includes('新幹線'))return ['高速',320,shinkansenColor(group,name)];
   if(name.includes('特急'))return ['特急',130,'#bd283b'];
   if(/快速|特快|急行/.test(name))return ['急行',110,'#225ea8'];
   return ['普通',90,null];

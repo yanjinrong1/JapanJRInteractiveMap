@@ -199,3 +199,25 @@ test('Keikyu through trains retain one identity across operators and Kamata reve
   assert.ok(!lines(find('528N',433)).includes(72));
   assert.ok(!lines(find('728H',433)).includes(378));
 });
+
+test('Shinkansen tags retain service colors on shared tracks on both calendars',()=>{
+  const groups=[
+    ['003',{'はやぶさ':'#41934c','はやて':'#41934c','やまびこ':'#41934c','なすの':'#41934c',
+      'つばさ':'#f36221','こまち':'#ed4399'}],
+    ['004',{'とき':'#f58d79','たにがわ':'#f58d79','あさま':'#800080','かがやき':'#800080',
+      'はくたか':'#800080','つるぎ':'#800080'}]
+  ];
+  for(const [group,expected] of groups)for(const day of ['weekday','holiday']){
+    const win=windowFor(group,day);
+    const seen=new Set();
+    for(let minute=360;minute<1440;minute+=20){
+      for(const train of win.at(minute*60,day==='weekday'?15:13)){
+        const name=train.type.replace(/^新幹線\s*/,'').replace(/[0-9０-９].*/,'');
+        assert.equal(train.color,expected[name],train.type);
+        assert.equal(train.lineColor,null);
+        seen.add(name);
+      }
+    }
+    assert.deepEqual(seen,new Set(Object.keys(expected)));
+  }
+});
